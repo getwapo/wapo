@@ -117,26 +117,19 @@ func run() error {
 		return nil
 	}
 
-	if c.AdminEmail != "" && c.AdminPassword != "" && !(len(os.Args) > 1 && os.Args[1] == "worker") {
+	mode := ""
+	if len(os.Args) > 1 {
+		mode = os.Args[1]
+	}
+
+	if c.AdminEmail != "" && c.AdminPassword != "" && mode != "worker" {
 		if e = s.BootstrapUser(ctx, c.AdminEmail, c.AdminPassword); e != nil {
 			return e
 		}
 	}
 
-	if len(os.Args) > 1 && os.Args[1] == "worker" {
-		go templatesync.Run(ctx, s, channel.WhatsApp{BaseURL: c.MetaURL, Version: c.MetaVersion})
-		go api.New(s, c).RunConnectionHealth(ctx)
-		go s.RunMaintenance(ctx)
-
-		var emailSender notification.Sender
-
-		if c.SMTPHost != "" {
-			emailSender = notification.SMTPSender{Config: notification.SMTPConfig{Host: c.SMTPHost, Port: c.SMTPPort, Username: c.SMTPUsername, Password: c.SMTPPassword, FromAddress: c.SMTPFromAddress, FromName: c.SMTPFromName, TLS: c.SMTPTLS, MinTLS: c.SMTPMinTLS}}
-		}
-
-		go notification.Run(ctx, s, emailSender, strings.TrimSpace(strings.Split(c.WebOrigin, ",")[0]))
-
-		delivery.Run(ctx, s, c.AllowPrivateWebhooks)
+	if mode == "worker" {
+		runWorkers(ctx, s, c, api.New(s, c))
 
 		return nil
 	}
@@ -144,12 +137,65 @@ func run() error {
 	apiServer := api.New(s, c)
 	defer apiServer.Close()
 
-	srv := &http.Server{Addr: c.Addr, Handler: apiServer.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 40 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
+	// "all" runs the API and every background worker in one process so a single
+	// container can serve a small deployment. Workers share the store and pool.
+	workersCtx, stopWorkers := context.WithCancel(ctx)
+	defer stopWorkers()
+
+	workersDone := make(chan struct{})
+
+	if mode == "all" {
+		go func() {
+			runWorkers(workersCtx, s, c, apiServer)
+			close(workersDone)
+		}()
+	} else {
+		close(workersDone)
+	}
+
+	err := serveAPI(ctx, c.Addr, apiServer)
+
+	// Stop workers when the API stops for any reason (signal or listen error)
+	// and wait briefly so in-flight jobs can persist results before the pool closes.
+	stopWorkers()
+
+	select {
+	case <-workersDone:
+	case <-time.After(15 * time.Second):
+		slog.Warn("background workers did not stop before the shutdown deadline")
+	}
+
+	return err
+}
+
+// runWorkers starts template sync, connection health, storage maintenance,
+// email notifications and webhook delivery. It blocks until ctx is canceled.
+func runWorkers(ctx context.Context, s *store.Store, c config.Config, health *api.Server) {
+	go templatesync.Run(ctx, s, channel.WhatsApp{BaseURL: c.MetaURL, Version: c.MetaVersion})
+	go health.RunConnectionHealth(ctx)
+	go s.RunMaintenance(ctx)
+
+	var emailSender notification.Sender
+
+	if c.SMTPHost != "" {
+		emailSender = notification.SMTPSender{Config: notification.SMTPConfig{Host: c.SMTPHost, Port: c.SMTPPort, Username: c.SMTPUsername, Password: c.SMTPPassword, FromAddress: c.SMTPFromAddress, FromName: c.SMTPFromName, TLS: c.SMTPTLS, MinTLS: c.SMTPMinTLS}}
+	}
+
+	go notification.Run(ctx, s, emailSender, c.ConsoleOrigin())
+
+	slog.Info("background workers started", "workers", "templates,connection_health,maintenance,email,webhooks", "email_enabled", emailSender != nil)
+	delivery.Run(ctx, s, c.AllowPrivateWebhooks)
+	slog.Info("background workers stopped")
+}
+
+// serveAPI serves HTTP until ctx is canceled and then drains open requests.
+func serveAPI(ctx context.Context, addr string, apiServer *api.Server) error {
+	srv := &http.Server{Addr: addr, Handler: apiServer.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 40 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
 	done := make(chan error, 1)
 
 	go func() { done <- srv.ListenAndServe() }()
 
-	slog.Info("API listening", "address", c.Addr)
+	slog.Info("API listening", "address", addr)
 
 	select {
 	case e := <-done:

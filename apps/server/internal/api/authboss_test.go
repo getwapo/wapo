@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
@@ -41,12 +42,13 @@ func authMailToken(t *testing.T, s *Server, email, param string) string {
 		t.Fatal(err)
 	}
 
-	query, err := url.ParseQuery(strings.SplitN(parsed.Fragment, "?", 2)[1])
-	if err != nil {
-		t.Fatal(err)
+	paths := map[string][]string{"cnf": {"/confirm"}, "token": {"/recover/end", "/join-project"}}
+
+	if parsed.Scheme+"://"+parsed.Host != s.Config.ConsoleOrigin() || parsed.Fragment != "" || !slices.Contains(paths[param], parsed.Path) {
+		t.Fatalf("email link is not a path-based console URL: %s", link)
 	}
 
-	token := query.Get(param)
+	token := parsed.Query().Get(param)
 	if token == "" || strings.Contains(sealed, token) {
 		t.Fatal("missing token or plaintext token in outbox")
 	}

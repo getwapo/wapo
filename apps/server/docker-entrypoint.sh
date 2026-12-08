@@ -3,7 +3,7 @@ set -eu
 
 # Serialize schema updates through Wapo's PostgreSQL advisory lock before serving
 # requests or processing jobs. One-off commands keep their original behavior.
-if [ "$#" -eq 0 ] || [ "$1" = "worker" ]; then
+if [ "$#" -eq 0 ] || [ "$1" = "worker" ] || [ "$1" = "all" ]; then
   wapo migrate
 fi
 

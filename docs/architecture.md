@@ -1,6 +1,8 @@
 # Architecture
 
 Wapo is a modular monolith with independent API and webhook-worker processes.
+The same binary can also run both roles in one process for small or single-container
+deployments.
 The first release is a developer preview, not full hosted-platform feature parity.
 
 ```text
@@ -126,6 +128,10 @@ subdomain wildcards with matching schemes and ports. HTTP localhost, 127.0.0.1
 and ::1 are aliases only on the same configured local port; production origins
 use the configured allowlists. Hosted onboarding
 completion additionally checks the exact PUBLIC_URL origin when Origin is present.
+WEB_ORIGIN is only required by the optional web console (CORS and the origin used
+for email links such as `/confirm`, `/recover/end`, `/accept-invitation` and
+`/join-project`, all path-based without `#`). The API is fully usable headless
+through project API keys and the SDK.
 Local Compose ports bind to loopback; public hosting needs HTTPS termination,
 network configuration, backups and an actual domain. No cloud deployment is
 performed by creating this repository.
@@ -140,6 +146,26 @@ must stay within the database connection budget.
 Webhook egress rejects private/reserved addresses during DNS resolution and pins
 the dialed IP to prevent DNS rebinding. Redirects and environment proxies are
 disabled. ALLOW_PRIVATE_WEBHOOKS is for isolated local tests only.
+
+## Process modes
+
+| Command        | Runs                                                                                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `wapo`         | HTTP API only.                                                                                                                            |
+| `wapo worker`  | Background workers only: webhook delivery, email notifications, WhatsApp template sync, connection health checks and storage maintenance. |
+| `wapo all`     | The HTTP API and every background worker in one process, sharing one PostgreSQL pool.                                                     |
+| `wapo migrate` | Applies the schema and exits. The container entrypoint runs it before `wapo`, `wapo worker` and `wapo all`.                               |
+
+Scale API and worker processes independently in larger deployments; use `all`
+when one container per environment is enough. On SIGTERM/SIGINT, `all` stops
+accepting requests, drains open requests for up to 15 seconds, then waits up to
+15 seconds for workers to finish their current job before closing the pool.
+
+The listen address resolves as: `HTTP_ADDR` when set; otherwise `:$PORT` when the
+platform injects `PORT` (must be 1–65535, Railway/Render/Heroku-style); otherwise
+`:8080`.
+
+## Maintenance and notifications
 
 The worker runs storage maintenance at startup and every six hours. Expired console
 sessions are removed immediately; API logs, completed request journals and completed

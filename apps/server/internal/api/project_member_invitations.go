@@ -3,7 +3,6 @@ package api
 import (
 	"net/http"
 	"net/url"
-	"strings"
 	"time"
 
 	"github.com/aarondl/authboss/v3"
@@ -70,7 +69,7 @@ func (s *Server) inviteProjectMember(w http.ResponseWriter, r *http.Request, pro
 		return
 	}
 
-	link := strings.TrimSpace(strings.Split(s.Config.WebOrigin, ",")[0]) + "/#/join-project?token=" + url.QueryEscape(token)
+	link := projectInvitationLink(s.Config.ConsoleOrigin(), token)
 	mailer := authMailer{store: s.Store, storage: authStorage{tx: tx}}
 
 	err = mailer.Send(r.Context(), authboss.Email{To: []string{email}, Subject: "Te invitaron a un proyecto en Wapo", TextBody: "Inicia sesión con este correo (o crea y verifica tu cuenta) para aceptar la invitación. El enlace vence en siete días.\n\n" + link})
@@ -84,4 +83,10 @@ func (s *Server) inviteProjectMember(w http.ResponseWriter, r *http.Request, pro
 	}
 
 	write(w, 201, store.Object{"data": store.Object{"id": id, "email": email, "role": role, "expires_at": expires}})
+}
+
+// projectInvitationLink points to the console route that accepts a project
+// invitation for an existing (or newly registered) account.
+func projectInvitationLink(consoleOrigin, token string) string {
+	return consoleOrigin + "/join-project?token=" + url.QueryEscape(token)
 }

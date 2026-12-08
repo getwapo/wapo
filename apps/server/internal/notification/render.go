@@ -14,7 +14,7 @@ import (
 
 var errInvitationUnavailable = errors.New("invitation is expired, accepted, or unavailable")
 
-func render(ctx context.Context, s *store.Store, delivery queuedDelivery, publicURL string) (Message, error) {
+func render(ctx context.Context, s *store.Store, delivery queuedDelivery, consoleOrigin string) (Message, error) {
 	var projectName string
 
 	if delivery.ProjectID != "" {
@@ -47,7 +47,7 @@ func render(ctx context.Context, s *store.Store, delivery queuedDelivery, public
 			return Message{}, fmt.Errorf("cannot decrypt invitation token")
 		}
 
-		link := publicURL + "/#/accept-invitation?token=" + url.QueryEscape(token)
+		link := invitationLink(consoleOrigin, token)
 		projects := stringList(delivery.Payload["projects"])
 		subject = "Te invitaron a Wapo"
 		intro = "Te invitaron a un nuevo proyecto en Wapo."
@@ -106,13 +106,19 @@ func render(ctx context.Context, s *store.Store, delivery queuedDelivery, public
 		return Message{}, fmt.Errorf("unsupported notification type %s", delivery.Type)
 	}
 
-	console := publicURL
+	console := consoleOrigin
 	plain := intro + "\n\n" + details + "\n\nAbrir Wapo: " + console
 	body := html.EscapeString(details)
 	body = replaceLines(body)
 	htmlBody := `<!doctype html><html><body style="margin:0;background:#f6f6f6;font-family:Arial,sans-serif;color:#18181b"><div style="max-width:600px;margin:32px auto;background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:28px"><div style="font-size:18px;font-weight:700;margin-bottom:18px">Wapo</div><h1 style="font-size:22px;margin:0 0 12px">` + html.EscapeString(subject) + `</h1><p style="color:#52525b">` + html.EscapeString(intro) + `</p><div style="line-height:1.8;background:#fafafa;border:1px solid #eee;border-radius:8px;padding:16px">` + body + `</div><p style="margin-top:24px"><a href="` + html.EscapeString(console) + `" style="color:#18181b;font-weight:600">Abrir Wapo</a></p></div></body></html>`
 
 	return Message{To: delivery.Recipients, Subject: subject, Text: plain, HTML: htmlBody}, nil
+}
+
+// invitationLink points to the console route where an invited user sets a
+// password and activates the account.
+func invitationLink(consoleOrigin, token string) string {
+	return consoleOrigin + "/accept-invitation?token=" + url.QueryEscape(token)
 }
 
 func stringList(value any) []string {

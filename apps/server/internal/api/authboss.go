@@ -64,7 +64,9 @@ func (s *Server) authFlow(w http.ResponseWriter, r *http.Request) {
 	ab.Modules.MailNoGoroutine = true
 	ab.Modules.RecoverTokenDuration = time.Hour
 	ab.Modules.RecoverLoginAfterRecovery = false
-	ab.Mail.RootURL = strings.TrimSpace(strings.Split(s.Config.WebOrigin, ",")[0]) + "/#"
+	// Authboss appends /confirm?cnf= and /recover/end?token= to this root, which
+	// the console serves as regular (non-hash) routes.
+	ab.Mail.RootURL = s.Config.ConsoleOrigin()
 	ab.Mail.From = s.Config.SMTPFromAddress
 	ab.Mail.FromName = s.Config.SMTPFromName
 	ab.Events.Before(authboss.EventAuth, func(_ http.ResponseWriter, r *http.Request, _ bool) (bool, error) {

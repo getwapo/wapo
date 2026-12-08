@@ -66,11 +66,11 @@ func TestSMTPUserInvitationCanBeAcceptedOnce(t *testing.T) {
 		t.Fatalf("unexpected invitation message: %#v", message)
 	}
 
-	marker := "token="
+	marker := "https://console.example.com/accept-invitation?token="
 	start := strings.Index(message.Text, marker)
 
-	if start < 0 {
-		t.Fatal("invitation link has no token")
+	if start < 0 || strings.Contains(message.Text, "/#/") || !strings.Contains(message.HTML, `href="`+marker) {
+		t.Fatalf("invitation link is not a path-based console URL: %s", message.Text)
 	}
 
 	token, err := url.QueryUnescape(strings.TrimSpace(message.Text[start+len(marker):]))

@@ -36,7 +36,7 @@ func TestAuthbossEmailWorkerDeliversAndErasesEncryptedBody(t *testing.T) {
 
 	select {
 	case message := <-captured:
-		if len(message.To) != 1 || message.To[0] != email || !strings.Contains(message.Text, "http://localhost:5173/#/confirm?cnf=") || !strings.Contains(message.HTML, "Continuar en Wapo") {
+		if len(message.To) != 1 || message.To[0] != email || !strings.Contains(message.Text, "http://localhost:5173/confirm?cnf=") || !strings.Contains(message.HTML, "Continuar en Wapo") {
 			t.Fatalf("unexpected authentication message: %#v", message)
 		}
 	case <-time.After(5 * time.Second):
