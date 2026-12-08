@@ -19,12 +19,12 @@ English as `x-default`. Static hosts should serve Astro's generated redirect pag
 for `/en` (or configure an equivalent permanent HTTP redirect).
 
 ```bash
-pnpm --filter @wapo/landing dev
-pnpm --filter @wapo/landing build
+pnpm --filter @wapo/web dev
+pnpm --filter @wapo/web build
 pnpm test:landing
 ```
 
-The build output is `apps/landing/dist` and can be published by any static host.
+The build output is `apps/web/dist` and can be published by any static host.
 Set `PUBLIC_CONSOLE_URL` at build time to show a console sign-in CTA; when omitted,
 the site uses the public contact email from `src/config.ts`.
 

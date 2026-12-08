@@ -1,6 +1,6 @@
 packages:
-  - apps/landing
   - apps/web
+  - apps/console
   - packages/sdk
 allowBuilds:
   esbuild: true

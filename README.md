@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="apps/web/public/favicon-512.png" alt="Wapo logo" width="96" height="96">
+  <img src="apps/console/public/favicon-512.png" alt="Wapo logo" width="96" height="96">
 </p>
 
 <h1 align="center">Wapo</h1>
@@ -136,7 +136,7 @@ Assignment labels are plain text, not user memberships.
 
 ```text
 apps/server/          Go API, workers, migrations and backend tests
-apps/web/             React management console, components and frontend tests
+apps/console/             React management console, components and frontend tests
 packages/sdk/         Typed native/operator clients
 packages/openapi/     Public API contract
 scripts/              Contract and specification validation
@@ -232,8 +232,8 @@ technical API keys are never persisted. The server still expires sessions after
 12 hours.
 
 The console uses shadcn/ui (New York / neutral), Radix primitives and Tailwind
-CSS v4. Components live in `apps/web/src/components/ui`; add them using
-`pnpm dlx shadcn@latest add <component>` from `apps/web`. Activity charts use
+CSS v4. Components live in `apps/console/src/components/ui`; add them using
+`pnpm dlx shadcn@latest add <component>` from `apps/console`. Activity charts use
 Recharts through the shadcn Chart component and load separately from the console.
 
 The login asks only for email and password. Set the initial administrator with

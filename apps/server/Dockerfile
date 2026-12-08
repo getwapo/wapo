@@ -2,7 +2,7 @@ FROM node:22-alpine AS docs
 WORKDIR /src
 RUN npm install --global pnpm@11.5.2
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY apps/web/package.json apps/web/package.json
+COPY apps/console/package.json apps/console/package.json
 COPY packages/sdk/package.json packages/sdk/package.json
 COPY scripts/copy-docs-assets.mjs scripts/copy-docs-assets.mjs
 RUN pnpm install --frozen-lockfile

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "packageManager": "pnpm@11.5.2",
   "scripts": {
-    "dev": "pnpm --filter @wapo/web dev",
+    "dev": "pnpm --filter @wapo/console dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.tools.json",
     "test:sdk": "node --test packages/sdk/test/*.test.mjs",
@@ -15,8 +15,8 @@
     "format": "prettier --write . && eslint . --fix",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
-    "test:web": "pnpm --filter @wapo/web test",
-    "test": "pnpm --filter @nubea-ecomm/wapo-sdk build && pnpm test:sdk && pnpm test:sdk-release && pnpm test:web && pnpm test:openapi && pnpm test:migrations",
+    "test:console": "pnpm --filter @wapo/console test",
+    "test": "pnpm --filter @nubea-ecomm/wapo-sdk build && pnpm test:sdk && pnpm test:sdk-release && pnpm test:console && pnpm test:openapi && pnpm test:migrations",
     "test:e2e": "playwright test",
     "test:landing": "playwright test --config playwright.landing.config.ts",
     "postinstall": "node scripts/copy-docs-assets.mjs"

@@ -93,8 +93,8 @@ jobs:
       - run: pnpm test:e2e
       - name: Build and test the production frontend
         run: |
-          docker build -t wapo-web-check -f apps/web/Dockerfile .
-          docker run --rm -d --name wapo-web-check -p 127.0.0.1:4173:8080 wapo-web-check
+          docker build -t wapo-console-check -f apps/console/Dockerfile .
+          docker run --rm -d --name wapo-console-check -p 127.0.0.1:4173:8080 wapo-console-check
           curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:4173/ -o /dev/null
           pnpm exec playwright test --config playwright.production.config.ts
       - name: Browser artifacts
@@ -107,5 +107,5 @@ jobs:
             artifacts/
       - if: always()
         run: |
-          docker rm -f wapo-web-check 2>/dev/null || true
+          docker rm -f wapo-console-check 2>/dev/null || true
           docker compose down

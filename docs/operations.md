@@ -165,7 +165,7 @@ a duplicate. Daily and weekly periods use UTC.
 
 ### Frontend asset delivery
 
-The frontend image uses `apps/web/nginx.conf`: HTML is `no-store`, successful
+The frontend image uses `apps/console/nginx.conf`: HTML is `no-store`, successful
 hashed `/assets/` files are immutable, and missing assets return an uncacheable
 404 rather than the SPA HTML. This prevents a transient rolling-deployment error
 from being retained by browsers or the CDN. Keep edge cache rules respecting
@@ -177,10 +177,10 @@ reload or discard an active draft.
 Verify the actual production image, not only the Vite development server:
 
 ```bash
-docker build -t wapo-web-check -f apps/web/Dockerfile .
-docker run --rm -d --name wapo-web-check -p 127.0.0.1:4173:8080 wapo-web-check
+docker build -t wapo-console-check -f apps/console/Dockerfile .
+docker run --rm -d --name wapo-console-check -p 127.0.0.1:4173:8080 wapo-console-check
 pnpm exec playwright test --config playwright.production.config.ts
-docker stop wapo-web-check
+docker stop wapo-console-check
 ```
 
 ### Separate services on Unbroker

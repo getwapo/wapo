@@ -37,10 +37,10 @@ services:
     command: ['worker']
     depends_on:
       migrate: { condition: service_completed_successfully }
-  web:
+  console:
     build:
       context: .
-      dockerfile: apps/web/Dockerfile
+      dockerfile: apps/console/Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
     profiles: ['dashboard']
