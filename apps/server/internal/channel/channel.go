@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"wapo.local/server/internal/store"
+	"wapo.local/server/internal/tlsobserve"
 )
 
 type Capabilities struct {
@@ -106,7 +107,7 @@ func (w WhatsApp) Call(ctx context.Context, method, path, token string, body []b
 
 	client := w.Client
 	if client == nil {
-		client = &http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+		client = &http.Client{Timeout: 25 * time.Second, Transport: tlsobserve.Transport(nil, "meta"), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	}
 
 	res, e := client.Do(req)

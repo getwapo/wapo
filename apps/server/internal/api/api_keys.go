@@ -76,7 +76,7 @@ func (s *Server) apiKeys(w http.ResponseWriter, r *http.Request, p, id string) {
 			return
 		}
 
-		secret := store.ID("wapo")
+		secret := store.Secret("wapo")
 		id := store.ID("key")
 		prefix := secret[:12]
 

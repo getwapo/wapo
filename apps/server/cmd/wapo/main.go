@@ -57,6 +57,10 @@ func run() error {
 
 	defer stop()
 
+	if e = store.CheckDatabaseTLS(c.DatabaseURL, c.DBTLSMode, strings.HasPrefix(c.PublicURL, "https://")); e != nil {
+		return e
+	}
+
 	connectCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	s, e := store.Open(connectCtx, c.DatabaseURL, c.EncryptionKey, store.Options{MaxConns: c.DBMaxConns, MinConns: c.DBMinConns, AuthCacheTTL: c.AuthCacheTTL, AuthCacheEntries: c.AuthCacheEntries})
 
@@ -129,7 +133,7 @@ func run() error {
 		var emailSender notification.Sender
 
 		if c.SMTPHost != "" {
-			emailSender = notification.SMTPSender{Config: notification.SMTPConfig{Host: c.SMTPHost, Port: c.SMTPPort, Username: c.SMTPUsername, Password: c.SMTPPassword, FromAddress: c.SMTPFromAddress, FromName: c.SMTPFromName, TLS: c.SMTPTLS}}
+			emailSender = notification.SMTPSender{Config: notification.SMTPConfig{Host: c.SMTPHost, Port: c.SMTPPort, Username: c.SMTPUsername, Password: c.SMTPPassword, FromAddress: c.SMTPFromAddress, FromName: c.SMTPFromName, TLS: c.SMTPTLS, MinTLS: c.SMTPMinTLS}}
 		}
 
 		go notification.Run(ctx, s, emailSender, strings.TrimSpace(strings.Split(c.WebOrigin, ",")[0]))

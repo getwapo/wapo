@@ -104,7 +104,7 @@ func (s *Server) authFlow(w http.ResponseWriter, r *http.Request) {
 			return true, err
 		}
 
-		token := store.ID("wapo_session")
+		token := store.Secret("wapo_session")
 		expires := time.Now().UTC().Add(12 * time.Hour)
 
 		_, err = tx.Exec(r.Context(), "INSERT INTO console_sessions(hash,user_id,expires_at) VALUES($1,$2,$3)", store.Hash(token), u.(*authUser).ID, expires)

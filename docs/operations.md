@@ -41,6 +41,33 @@ provide encrypted backups, monitoring, HTTPS termination and an edge rate limite
 The Compose commands below are local reference procedures; adapt them to the
 managed database and secret manager used by the deployment.
 
+## Transport security
+
+Wapo serves plain HTTP; terminate TLS at the edge. Use an edge that negotiates the
+hybrid post-quantum key exchange `X25519MLKEM768` (Cloudflare does by default) and
+verify it with OpenSSL 3.5 or later:
+
+```bash
+openssl s_client -connect api.example.com:443 -groups X25519MLKEM768 </dev/null 2>&1 | grep -i "negotiated\|group"
+```
+
+Outbound connections (Meta Graph API, webhook receivers and SMTP) use Go's default
+TLS configuration, which offers hybrid ML-KEM key exchange. The first connection to
+each host logs `outbound TLS negotiated` with the TLS version, `key_exchange` and
+`post_quantum`; the peer decides whether the hybrid exchange is used. Do not set
+`CurvePreferences` in application code.
+
+- PostgreSQL: use `sslmode=verify-full` in `DATABASE_URL`. `DB_TLS_MODE=warn` (default)
+  logs at startup when `PUBLIC_URL` is HTTPS and the DSN permits plaintext or skips
+  certificate verification; `require` refuses to start when plaintext is possible;
+  `off` disables the check. Local Compose keeps `sslmode=disable`.
+- SMTP: `SMTP_MIN_TLS=1.3` refuses relays without TLS 1.3, which hybrid key exchange
+  requires. The default `1.2` keeps compatibility with older relays.
+
+Bearer credentials (project API keys, console sessions, setup links and invitations)
+carry 256 random bits and are stored only as SHA-256 hashes. Credentials issued
+before this change keep working until revoked or expired.
+
 ## Backup and restore
 
 Create a PostgreSQL custom-format backup and immediately prove that it can be

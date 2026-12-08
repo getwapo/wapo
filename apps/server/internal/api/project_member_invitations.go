@@ -56,7 +56,7 @@ func (s *Server) inviteProjectMember(w http.ResponseWriter, r *http.Request, pro
 		return
 	}
 
-	id, token := store.ID("invitation"), store.ID("invite")
+	id, token := store.ID("invitation"), store.Secret("invite")
 	expires := time.Now().UTC().Add(7 * 24 * time.Hour)
 
 	if _, err = tx.Exec(r.Context(), "UPDATE project_invitations SET expires_at=LEAST(expires_at,now()) WHERE project_id=$1 AND email=$2 AND accepted_at IS NULL", project, email); err != nil {

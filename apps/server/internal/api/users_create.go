@@ -69,7 +69,7 @@ func (s *Server) createConsoleUser(w http.ResponseWriter, r *http.Request) {
 
 	if invitation {
 		invitationID := store.ID("invitation")
-		token := store.ID("invite")
+		token := store.Secret("invite")
 		expires := time.Now().UTC().Add(7 * 24 * time.Hour)
 
 		if _, e = tx.Exec(r.Context(), "INSERT INTO console_user_invitations(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,$4)", invitationID, id, store.Hash(token), expires); e != nil {

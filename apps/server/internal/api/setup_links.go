@@ -113,7 +113,7 @@ func (s *Server) setupLinks(w http.ResponseWriter, r *http.Request, customer str
 		types = []any{str(reconnect, "connection_type")}
 	}
 
-	token := store.ID("setup")
+	token := store.Secret("setup")
 	id := store.Hash(token)
 	now := time.Now().UTC()
 	o := store.Object{"id": id, "customer_id": customer, "status": "active", "whatsapp_setup_status": "pending", "token_hash": id, "onboarding_token": s.Store.Seal(token, p), "allowed_connection_types": types, "meta_billing_mode": "customer_managed", "provision_phone_number": false, "created_at": now.Format(time.RFC3339Nano), "expires_at": now.Add(30 * 24 * time.Hour).Format(time.RFC3339Nano)}

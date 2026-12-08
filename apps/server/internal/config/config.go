@@ -30,6 +30,8 @@ type Config struct {
 	RequestLogSampleRate                                           float64
 	SMTPHost, SMTPUsername, SMTPPassword, SMTPFromAddress          string
 	SMTPFromName, SMTPTLS                                          string
+	SMTPMinTLS                                                     string
+	DBTLSMode                                                      string
 	SMTPPort                                                       int
 }
 
@@ -55,6 +57,8 @@ func Load() (Config, error) {
 	c.SMTPFromAddress = strings.TrimSpace(os.Getenv("SMTP_FROM_ADDRESS"))
 	c.SMTPFromName = Env("SMTP_FROM_NAME", "Wapo")
 	c.SMTPTLS = strings.ToLower(Env("SMTP_TLS", "starttls"))
+	c.SMTPMinTLS = Env("SMTP_MIN_TLS", "1.2")
+	c.DBTLSMode = strings.ToLower(Env("DB_TLS_MODE", "warn"))
 
 	var err error
 
@@ -84,6 +88,14 @@ func Load() (Config, error) {
 
 	if c.SMTPTLS != "starttls" && c.SMTPTLS != "tls" && c.SMTPTLS != "none" {
 		return c, fmt.Errorf("SMTP_TLS must be starttls, tls or none")
+	}
+
+	if c.SMTPMinTLS != "1.2" && c.SMTPMinTLS != "1.3" {
+		return c, fmt.Errorf("SMTP_MIN_TLS must be 1.2 or 1.3")
+	}
+
+	if c.DBTLSMode != "off" && c.DBTLSMode != "warn" && c.DBTLSMode != "require" {
+		return c, fmt.Errorf("DB_TLS_MODE must be off, warn or require")
 	}
 
 	if c.SMTPHost != "" && c.SMTPFromAddress == "" {
