@@ -82,7 +82,7 @@ separate sidebar page and is still available before the first project is created
 
 The existing opaque bearer-session contract is retained for the SDK and console:
 tokens are hashed in PostgreSQL, expire after 12 hours, and are stored in browser
-sessionStorage (or localStorage with Remember me). Cookie sessions, social login,
+sessionStorage (or localStorage with “Keep me signed in”). Cookie sessions, social login,
 passkeys and MFA are not enabled by this integration.
 
 Profile name, language and avatar remain editable. Non-administrators, including
