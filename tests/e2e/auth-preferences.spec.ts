@@ -114,7 +114,7 @@ test('account language changes keep the Preferences tab open', async ({
 
     return route.fulfill({ json: { data: [] } })
   })
-  await page.goto('/#/settings')
+  await page.goto('/settings')
   await page.getByRole('tab', { name: 'Preferencias', exact: true }).click()
   await page.getByLabel('Idioma', { exact: true }).click()
   await page.getByRole('option', { name: 'English', exact: true }).click()

@@ -1,6 +1,6 @@
 import { PageTransition } from './motion/page-transition'
-import { Suspense, useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Suspense, useState, type ReactNode } from 'react'
+import { useLocation } from '@tanstack/react-router'
 import { Menu } from 'lucide-react'
 import { useSession } from '../app/session-context'
 import { navigation, navigationLabel } from '../app/navigation'
@@ -20,7 +20,7 @@ function savedSidebarState() {
   }
 }
 
-export function AppShell() {
+export function AppShell({ children }: { children: ReactNode }) {
   const { session } = useSession()
   const { t } = useI18n()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -101,11 +101,11 @@ export function AppShell() {
               fallback={
                 <RouteSkeleton
                   path={location.pathname}
-                  search={location.search}
+                  search={location.searchStr}
                 />
               }
             >
-              <Outlet />
+              {children}
             </Suspense>
           </PageTransition>
         </div>

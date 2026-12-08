@@ -1,6 +1,6 @@
 import { ProjectAvatar } from '../components/project-avatar'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { Plus, Search } from 'lucide-react'
 import type { Page, Project } from '@nubea-ecomm/wapo-sdk'
 import { useSession } from '../app/session-context'
@@ -52,7 +52,7 @@ export function TenantsPage() {
 
   function openTenant(tenant: Project) {
     selectTenant(tenant.id, tenant.name)
-    navigate('/')
+    void navigate({ to: '/' })
   }
 
   if (session?.role !== 'operator')
@@ -163,7 +163,7 @@ export function TenantsPage() {
                       onRename={() => setEditor(tenant)}
                       onConfigure={() => {
                         selectTenant(tenant.id, tenant.name)
-                        navigate('/settings')
+                        void navigate({ to: '/settings' })
                       }}
                     />
                   ) : (

@@ -1,3 +1,4 @@
+import { apiUrl } from '../app/runtime-config'
 import { useEffect, useState } from 'react'
 import { AuthLayout } from '../components/auth-layout'
 import { ErrorNotice, Field } from '../components/ui'
@@ -9,10 +10,8 @@ type Invitation = { name: string; email: string; expires_at: string }
 
 export function AcceptInvitationPage() {
   const { t } = useI18n()
-  const token = new URLSearchParams(location.hash.split('?')[1] || '').get(
-    'token',
-  )
-  const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+  const token = new URLSearchParams(window.location.search).get('token')
+  const baseURL = apiUrl()
   const [invitation, setInvitation] = useState<Invitation | null>(null)
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)

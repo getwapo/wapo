@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { TenantPicker } from './tenant-picker'
 import { BookOpen, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
 import { useSession } from '../app/session-context'
@@ -32,9 +33,9 @@ export function WorkspaceSidebar({
   return (
     <TooltipProvider delayDuration={250}>
       <div className="sidebar-brand-row">
-        <a
+        <Link
           className="brand"
-          href="#/"
+          to="/"
           aria-label="Wapo console"
         >
           <WapoLogo className="brand-full" />
@@ -42,7 +43,7 @@ export function WorkspaceSidebar({
             compact
             className="brand-compact"
           />
-        </a>
+        </Link>
         {onCollapsedChange && (
           <Tooltip>
             <TooltipTrigger asChild>

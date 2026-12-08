@@ -1,6 +1,6 @@
 import { permissions } from '../app/permissions'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { navigation, navigationLabel } from '../app/navigation'
 import { useSession } from '../app/session-context'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog'
@@ -71,7 +71,7 @@ export function NavigationSearch({
               variant="ghost"
               className="justify-start"
               onClick={() => {
-                navigate(item.to)
+                void navigate({ to: item.to })
                 onOpenChange(false)
                 setQuery('')
                 onNavigate()

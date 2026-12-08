@@ -1,6 +1,6 @@
 import { ConnectionHealth } from '../components/connection-health'
 import { CustomerMetrics } from '../components/customer-metrics'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { Connection, Customer } from '@nubea-ecomm/wapo-sdk'
 import { ArrowLeft, MessagesSquare } from 'lucide-react'
@@ -28,8 +28,9 @@ export function EntityDetailPage({
   kind: 'customers' | 'connections'
 }) {
   const { t } = useI18n()
-  const { id = '' } = useParams()
-  const [params, setParams] = useSearchParams()
+  const { id = '' } = useParams({ strict: false })
+  const search = useSearch({ strict: false })
+  const navigate = useNavigate()
   const entity = useApi<{ data: Customer & Connection }>(
     `/v1/${kind}/${encodeURIComponent(id)}`,
   )
@@ -54,7 +55,7 @@ export function EntityDetailPage({
   ]
   const selected =
     accounts.find((connection) => connection.id === chosen) || accounts[0]
-  const tab = params.get('tab') || 'overview'
+  const tab = search.tab || 'overview'
   const tabs =
     kind === 'customers'
       ? [
@@ -104,7 +105,9 @@ export function EntityDetailPage({
                 role="tab"
                 aria-selected={tab === value}
                 variant={tab === value ? 'secondary' : 'ghost'}
-                onClick={() => setParams({ tab: value })}
+                onClick={() =>
+                  void navigate({ to: '.', search: { tab: value } })
+                }
               >
                 {label}
               </Button>
@@ -150,7 +153,10 @@ export function EntityDetailPage({
                     asChild
                     className="mt-5"
                   >
-                    <Link to={`/inbox?connection=${encodeURIComponent(id)}`}>
+                    <Link
+                      to="/inbox"
+                      search={{ connection: id }}
+                    >
                       <MessagesSquare />
                       Ver chats
                     </Link>
@@ -180,7 +186,8 @@ export function EntityDetailPage({
                 >
                   <WhatsAppIcon />
                   <Link
-                    to={`/connections/${encodeURIComponent(connection.id)}`}
+                    to="/connections/$id"
+                    params={{ id: connection.id }}
                     className="flex-1 text-sm font-medium hover:underline"
                   >
                     {connection.name ||
@@ -194,7 +201,9 @@ export function EntityDetailPage({
                     asChild
                   >
                     <Link
-                      to={`/connections/${encodeURIComponent(connection.id)}?tab=templates`}
+                      to="/connections/$id"
+                      params={{ id: connection.id }}
+                      search={{ tab: 'templates' }}
                     >
                       Templates
                     </Link>

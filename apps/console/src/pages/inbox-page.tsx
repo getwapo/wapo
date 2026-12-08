@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { MessagesSquare, Plus, Search } from 'lucide-react'
 import type {
   Connection,
@@ -24,13 +24,16 @@ import { useI18n } from '../app/i18n'
 export function InboxPage() {
   const { session } = useSession()
   const { t } = useI18n()
-  const [params, setParams] = useSearchParams()
+  const params = useSearch({ strict: false })
+  const navigate = useNavigate()
+  const setParams = (search: Record<string, string>) =>
+    void navigate({ to: '.', search })
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('open')
   const [customer, setCustomer] = useState('')
   const [creating, setCreating] = useState(false)
-  const connection = params.get('connection') || ''
-  const selected = params.get('chat') || ''
+  const connection = params.connection || ''
+  const selected = params.chat || ''
   const query = new URLSearchParams()
 
   if (connection) query.set('connection_id', connection)

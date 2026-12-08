@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import { persistSession, restoreSession } from './session-storage'
 import type { Session } from './session-context'
 
@@ -25,13 +25,13 @@ const session: Session = {
 }
 
 afterEach(() => {
-  vi.unstubAllEnvs()
+  delete window.__WAPO_CONFIG__
   sessionStorage.clear()
   localStorage.clear()
 })
 
 it('requires login on the configured API after a domain change instead of forwarding the old token', () => {
-  vi.stubEnv('VITE_API_URL', 'https://api.getwapo.dev')
+  window.__WAPO_CONFIG__ = { apiUrl: 'https://api.getwapo.dev' }
   persistSession({
     ...session,
     url: 'https://old.apps.unbroker.cloud',

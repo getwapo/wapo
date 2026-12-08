@@ -113,7 +113,7 @@ test('connection diagnostics show billing errors and allow a fresh check', async
   await expect(
     page.getByRole('heading', { name: 'Vista general', exact: true }),
   ).toBeVisible()
-  await page.goto('/#/connections/health-ui?tab=health')
+  await page.goto('/connections/health-ui?tab=health')
   await expect(
     page.getByRole('heading', { name: 'Diagnóstico', exact: true }),
   ).toBeVisible()

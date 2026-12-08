@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { MessageCircle, Pencil } from 'lucide-react'
 import type { Connection } from '@nubea-ecomm/wapo-sdk'
 import { useI18n } from '../app/i18n'
@@ -45,7 +45,8 @@ export function ConnectionCards({
                 <div className="min-w-0">
                   <Link
                     className="block truncate text-sm font-semibold hover:underline"
-                    to={`/connections/${encodeURIComponent(connection.id)}`}
+                    to="/connections/$id"
+                    params={{ id: connection.id }}
                   >
                     {title}
                   </Link>
@@ -63,7 +64,9 @@ export function ConnectionCards({
               {connection.credential_status === 'expired' && (
                 <Link
                   className="connection-alert danger"
-                  to={`/connections/${encodeURIComponent(connection.id)}?tab=health`}
+                  to="/connections/$id"
+                  params={{ id: connection.id }}
+                  search={{ tab: 'health' }}
                 >
                   <span>{t('connections.tokenExpired')}</span>
                   <span>{t('connections.renew')} →</span>
@@ -74,7 +77,9 @@ export function ConnectionCards({
                   connection.health_status === 'warning') && (
                   <Link
                     className={`connection-alert ${connection.health_status === 'error' ? 'danger' : 'warning'}`}
-                    to={`/connections/${encodeURIComponent(connection.id)}?tab=health`}
+                    to="/connections/$id"
+                    params={{ id: connection.id }}
+                    search={{ tab: 'health' }}
                   >
                     <span>
                       {connection.health_issues || 1}{' '}
@@ -118,7 +123,10 @@ export function ConnectionCards({
                 size="sm"
                 asChild
               >
-                <Link to={`/connections/${encodeURIComponent(connection.id)}`}>
+                <Link
+                  to="/connections/$id"
+                  params={{ id: connection.id }}
+                >
                   {t('connections.viewDetail')}
                 </Link>
               </Button>
@@ -128,7 +136,8 @@ export function ConnectionCards({
                 asChild
               >
                 <Link
-                  to={`/inbox?connection=${encodeURIComponent(connection.id)}`}
+                  to="/inbox"
+                  search={{ connection: connection.id }}
                 >
                   <MessageCircle />
                   {t('connections.chats')}

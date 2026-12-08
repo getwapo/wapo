@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { WapoAuthClient } from '@nubea-ecomm/wapo-sdk'
 import { useSession } from '../app/session-context'
@@ -46,7 +47,14 @@ export function CreateProjectPage() {
     <AuthLayout
       title={t('auth.firstProject')}
       description={t('auth.projectDescription')}
-      footer={<a href="#/?profile=security">{t('auth.security')}</a>}
+      footer={
+        <Link
+          to="/"
+          search={{ profile: 'security' }}
+        >
+          {t('auth.security')}
+        </Link>
+      }
       secondary={
         <Button
           variant="ghost"

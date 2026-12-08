@@ -184,7 +184,7 @@ test('chat layout, quoted replies, reactions and loaders remain stable', async (
 
     await route.fulfill({ json: { data } })
   })
-  await page.goto('/#/inbox?chat=chat')
+  await page.goto('/inbox?chat=chat')
   await expect(
     page.getByRole('status', { name: 'Cargando mensajes' }),
   ).toBeVisible()

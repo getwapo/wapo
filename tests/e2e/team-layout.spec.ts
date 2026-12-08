@@ -85,7 +85,7 @@ test('team uses empty/table states and invitation/role dialogs without resizing 
 
     return route.fulfill({ json: { data: [] } })
   })
-  await page.goto('/#/members')
+  await page.goto('/members')
   await expect(
     page.getByText('Todavía no hay miembros', { exact: true }),
   ).toBeVisible()

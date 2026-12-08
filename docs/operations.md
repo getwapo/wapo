@@ -8,10 +8,10 @@ Set the canonical public API address explicitly on both API and worker:
 PUBLIC_URL=https://api.getwapo.dev
 ```
 
-Build the hosted console with `VITE_API_URL=https://api.getwapo.dev`. On Unbroker,
+Set `WAPO_API_URL=https://api.getwapo.dev` on the console service. On Unbroker,
 use this literal custom domain rather than `${{services.wapo-backend.url}}`, which
-resolves to the platform-generated hostname. Changing the frontend variable
-requires rebuilding the frontend; API/worker variables require redeployment.
+resolves to the platform-generated hostname. Changing the console variable only
+requires restarting the console; API/worker variables require redeployment.
 The custom domain must have active DNS and TLS before switching these values.
 Previously saved console sessions using a different API URL require a new login
 after the updated frontend loads. Tokens are not forwarded across API origins.
@@ -165,7 +165,8 @@ a duplicate. Daily and weekly periods use UTC.
 
 ### Frontend asset delivery
 
-The frontend image uses `apps/console/nginx.conf`: HTML is `no-store`, successful
+The console's Node server (TanStack Start on Nitro) serves HTML, `/runtime-config.js`
+and `/healthz` as `no-store`, successful
 hashed `/assets/` files are immutable, and missing assets return an uncacheable
 404 rather than the SPA HTML. This prevents a transient rolling-deployment error
 from being retained by browsers or the CDN. Keep edge cache rules respecting

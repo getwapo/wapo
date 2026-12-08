@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router'
+import { apiUrl } from '../app/runtime-config'
 import { useState } from 'react'
 import { WapoAuthClient } from '@nubea-ecomm/wapo-sdk'
 import { AuthLayout } from '../components/auth-layout'
@@ -32,10 +34,10 @@ export function AuthFlowPage({ flow }: { flow: string }) {
     setBusy(true)
     setError(null)
     const client = new WapoAuthClient({
-      baseUrl: import.meta.env.VITE_API_URL || 'http://localhost:8080',
+      baseUrl: apiUrl(),
       apiKey: '',
     })
-    const query = new URLSearchParams(location.hash.split('?')[1] || '')
+    const query = new URLSearchParams(window.location.search)
 
     try {
       if (registration)
@@ -77,10 +79,10 @@ export function AuthFlowPage({ flow }: { flow: string }) {
       footer={
         registration && !done ? (
           <>
-            {t('auth.haveAccount')} <a href="#/">{t('signInAction')}</a>
+            {t('auth.haveAccount')} <Link to="/">{t('signInAction')}</Link>
           </>
         ) : (
-          <a href="#/">{t('auth.backToLogin')}</a>
+          <Link to="/">{t('auth.backToLogin')}</Link>
         )
       }
     >

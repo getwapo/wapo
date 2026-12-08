@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from '../test/router'
 import { expect, it, vi } from 'vitest'
 import { WhatsAppSettings } from './whatsapp-settings'
 import { MotionProvider } from './motion/motion-provider'
@@ -38,9 +38,9 @@ vi.mock('../hooks/use-api', () => ({
 it('shows the same global callback across project switches and with no selected project', async () => {
   const { rerender } = render(
     <MotionProvider>
-      <MemoryRouter>
+      <TestRouter>
         <WhatsAppSettings />
-      </MemoryRouter>
+      </TestRouter>
     </MotionProvider>,
   )
 
@@ -54,9 +54,9 @@ it('shows the same global callback across project switches and with no selected 
     state.project = project
     rerender(
       <MotionProvider>
-        <MemoryRouter>
+        <TestRouter>
           <WhatsAppSettings />
-        </MemoryRouter>
+        </TestRouter>
       </MotionProvider>,
     )
     expect(screen.getByText('https://api.example.com/hooks/meta')).toBeVisible()

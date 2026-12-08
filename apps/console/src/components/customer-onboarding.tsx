@@ -1,6 +1,6 @@
 import { WhatsAppIcon } from './icons/whatsapp-icon'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { Info, Link2, Settings2, ChevronDown, LoaderCircle } from 'lucide-react'
 import type { Customer, Page, SetupLink } from '@nubea-ecomm/wapo-sdk'
 import { useSession } from '../app/session-context'

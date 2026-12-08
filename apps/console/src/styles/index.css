@@ -1,5 +1,5 @@
 @layer theme, base, legacy, components, utilities;
-@import 'tailwindcss';
+@import 'tailwindcss' source('..');
 @import 'tw-animate-css';
 @import './tokens.css' layer(base);
 @import './theme.css';

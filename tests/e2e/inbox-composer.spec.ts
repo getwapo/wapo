@@ -140,7 +140,7 @@ test('composer formats text, uploads attachments, sends buttons and clears unrea
 }) => {
   const state = await mockInbox(page)
 
-  await page.goto('/#/inbox')
+  await page.goto('/inbox')
   await expect(page.getByLabel('Mensajes sin leer')).toBeVisible()
   await page.getByRole('button', { name: /Contacto de prueba/ }).click()
   await expect(page.getByLabel('Responder conversación')).toBeVisible()
@@ -256,7 +256,7 @@ test('records, previews and uploads a voice note and releases the microphone', a
       },
     })
   })
-  await page.goto('/#/inbox?chat=chat')
+  await page.goto('/inbox?chat=chat')
   await page.getByRole('button', { name: 'Grabar audio' }).click()
   await expect(page.getByText(/Grabando 00:01/)).toBeVisible()
   await page.getByRole('button', { name: 'Detener grabación' }).click()

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { permissions } from '../app/permissions'
 import { ResourceActions } from '../components/resource-actions'
 import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
@@ -109,7 +109,10 @@ export function CustomersPage() {
                           <button
                             className="resource-name"
                             onClick={() =>
-                              navigate(`/customers/${encodeURIComponent(c.id)}`)
+                              void navigate({
+                                to: '/customers/$id',
+                                params: { id: c.id },
+                              })
                             }
                           >
                             {c.name}
@@ -143,9 +146,11 @@ export function CustomersPage() {
                             {
                               label: 'Ver templates',
                               onSelect: () =>
-                                navigate(
-                                  `/customers/${encodeURIComponent(c.id)}?tab=templates`,
-                                ),
+                                void navigate({
+                                  to: '/customers/$id',
+                                  params: { id: c.id },
+                                  search: { tab: 'templates' },
+                                }),
                             },
                             {
                               label: t('customers.edit'),

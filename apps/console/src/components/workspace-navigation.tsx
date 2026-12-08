@@ -1,7 +1,7 @@
 import { m } from 'motion/react'
 import { useId } from 'react'
 import { permissions } from '../app/permissions'
-import { NavLink } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import {
   navigation,
@@ -37,10 +37,10 @@ export function WorkspaceNavigation({
     return visible
       .filter((item) => item.group === group)
       .map((item) => (
-        <NavLink
+        <Link
           key={item.to}
           to={item.to}
-          end={item.to === '/'}
+          activeOptions={{ exact: item.to === '/', includeSearch: false }}
           onClick={onNavigate}
         >
           {({ isActive }) => (
@@ -60,7 +60,7 @@ export function WorkspaceNavigation({
               <span className="nav-item-label">{navigationLabel(item, t)}</span>
             </>
           )}
-        </NavLink>
+        </Link>
       ))
   }
 
@@ -74,9 +74,12 @@ export function WorkspaceNavigation({
           {visible.map((item) => (
             <Tooltip key={item.to}>
               <TooltipTrigger asChild>
-                <NavLink
+                <Link
                   to={item.to}
-                  end={item.to === '/'}
+                  activeOptions={{
+                    exact: item.to === '/',
+                    includeSearch: false,
+                  }}
                   onClick={onNavigate}
                 >
                   {({ isActive }) => (
@@ -96,7 +99,7 @@ export function WorkspaceNavigation({
                       </span>
                     </>
                   )}
-                </NavLink>
+                </Link>
               </TooltipTrigger>
               <TooltipContent side="right">
                 {navigationLabel(item, t)}

@@ -1,3 +1,4 @@
+import { apiUrl } from '../app/runtime-config'
 import { ExternalLink } from 'lucide-react'
 
 const steps = [
@@ -78,7 +79,7 @@ export function MetaCredentialsGuide() {
       <div className="px-4 py-3">
         <a
           className="mb-3 block text-xs underline underline-offset-4"
-          href={`${import.meta.env.VITE_API_URL || 'http://localhost:8080'}/docs#meta-setup`}
+          href={`${apiUrl()}/docs#meta-setup`}
           target="_blank"
           rel="noreferrer"
         >

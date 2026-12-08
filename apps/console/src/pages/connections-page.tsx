@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import {
   Activity,
   FileText,
@@ -101,17 +101,21 @@ export function ConnectionsPage() {
             label: t('connections.diagnostics'),
             icon: <Activity />,
             onSelect: () =>
-              navigate(
-                `/connections/${encodeURIComponent(connection.id)}?tab=health`,
-              ),
+              void navigate({
+                to: '/connections/$id',
+                params: { id: connection.id },
+                search: { tab: 'health' },
+              }),
           },
           {
             label: t('connections.manageTemplates'),
             icon: <FileText />,
             onSelect: () =>
-              navigate(
-                `/connections/${encodeURIComponent(connection.id)}?tab=templates`,
-              ),
+              void navigate({
+                to: '/connections/$id',
+                params: { id: connection.id },
+                search: { tab: 'templates' },
+              }),
           },
         ]}
         destructive={{

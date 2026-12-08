@@ -108,7 +108,7 @@ test('inbox shows pending replies immediately and only marks actual read receipt
 
     await route.fulfill({ json: { data } })
   })
-  await page.goto('/#/inbox?chat=chat')
+  await page.goto('/inbox?chat=chat')
   await expect(page.getByLabel('Responder conversación')).toBeVisible()
   await page.getByLabel('Responder conversación').fill('Respuesta inmediata')
   await page.getByRole('button', { name: 'Enviar', exact: true }).click()

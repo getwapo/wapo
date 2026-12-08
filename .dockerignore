@@ -9,3 +9,4 @@ packages/docs/vendor/
 .turbo
 **/.turbo
 apps/server/bin
+**/.tanstack

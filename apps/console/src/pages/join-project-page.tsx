@@ -1,3 +1,4 @@
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { WapoAuthClient } from '@nubea-ecomm/wapo-sdk'
 import { useSession } from '../app/session-context'
@@ -10,6 +11,7 @@ import { AuthLayout } from '../components/auth-layout'
 export function JoinProjectPage() {
   const { t } = useI18n()
   const { session, refreshAccess, disconnect } = useSession()
+  const navigate = useNavigate()
   const [acceptedProject, setAcceptedProject] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -24,8 +26,7 @@ export function JoinProjectPage() {
 
     try {
       const token =
-        new URLSearchParams(location.hash.split('?')[1] || '').get('token') ||
-        ''
+        new URLSearchParams(window.location.search).get('token') || ''
       let project = acceptedProject
 
       if (!project) {
@@ -39,7 +40,7 @@ export function JoinProjectPage() {
       }
 
       await refreshAccess(project)
-      location.hash = '#/'
+      await navigate({ to: '/', search: {} })
     } catch (error) {
       setError(error)
     } finally {
@@ -55,7 +56,7 @@ export function JoinProjectPage() {
           {t('auth.acceptAs')} {session.user?.email}
         </>
       }
-      footer={<a href="#/">{t('auth.back')}</a>}
+      footer={<Link to="/">{t('auth.back')}</Link>}
       secondary={
         <Button
           variant="ghost"

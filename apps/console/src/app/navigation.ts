@@ -15,13 +15,14 @@ import {
   ContactRound,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
+import type { LinkProps } from '@tanstack/react-router'
 import type { MessageKey } from './i18n'
 
 export type NavigationGroup =
   'main' | 'integrations' | 'multitenant' | 'project'
 
 export type NavigationItem = {
-  to: string
+  to: NonNullable<LinkProps['to']>
   icon: ComponentType<{ size?: number; strokeWidth?: number }>
   group: NavigationGroup
   operator: boolean

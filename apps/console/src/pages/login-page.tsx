@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router'
+import { apiUrl } from '../app/runtime-config'
 import { useState } from 'react'
 import { useSession } from '../app/session-context'
 import { useI18n } from '../app/i18n'
@@ -24,16 +26,16 @@ export function LoginPage({ description }: { description?: string } = {}) {
       description={description || t('auth.loginDescription')}
       footer={
         <>
-          {t('auth.noAccount')} <a href="#/register">{t('auth.register')}</a>
+          {t('auth.noAccount')} <Link to="/register">{t('auth.register')}</Link>
         </>
       }
       secondary={
-        <a
+        <Link
           className="login-link"
-          href="#/confirm/resend"
+          to="/confirm/resend"
         >
           {t('auth.resend')}
-        </a>
+        </Link>
       }
     >
       <form
@@ -41,12 +43,7 @@ export function LoginPage({ description }: { description?: string } = {}) {
           event.preventDefault()
           setBusy(true)
           setError(null)
-          void connectUser(
-            import.meta.env.VITE_API_URL || 'http://localhost:8080',
-            email,
-            password,
-            remember,
-          )
+          void connectUser(apiUrl(), email, password, remember)
             .catch(() => setError(new Error(t('signInError'))))
             .finally(() => setBusy(false))
         }}
@@ -65,12 +62,12 @@ export function LoginPage({ description }: { description?: string } = {}) {
         <div className="field">
           <div className="login-field-heading">
             <Label htmlFor="login-password">{t('password')}</Label>
-            <a
+            <Link
               className="login-link"
-              href="#/recover"
+              to="/recover"
             >
               {t('auth.forgot')}
-            </a>
+            </Link>
           </div>
           <PasswordInput
             id="login-password"

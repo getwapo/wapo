@@ -32,27 +32,27 @@ test('public registration, verification and recovery forms use the authenticatio
       language: 'es',
     },
   })
+  // Emails sent before path routing link to /#/…; the console must still accept them.
   await page.goto('/#/confirm?cnf=fake-confirm-token')
+  await expect(page).toHaveURL(/\/confirm\?cnf=fake-confirm-token$/)
   await page.getByRole('button', { name: 'Verificar correo' }).click()
   await expect(page.getByText(/Correo verificado/)).toBeVisible()
   expect(calls.at(-1)).toEqual({
     path: '/auth/v1/confirm',
     body: { token: 'fake-confirm-token' },
   })
-  await page.evaluate(() => {
-    location.hash = '#/confirm?cnf=another-confirm-token'
-  })
+  await page.goto('/confirm?cnf=another-confirm-token')
   await page.getByRole('button', { name: 'Verificar correo' }).click()
   await expect(page.getByText(/Correo verificado/)).toBeVisible()
   expect(calls.at(-1)).toEqual({
     path: '/auth/v1/confirm',
     body: { token: 'another-confirm-token' },
   })
-  await page.goto('/#/recover')
+  await page.goto('/recover')
   await page.getByLabel('Email', { exact: true }).fill('owner@example.com')
   await page.getByRole('button', { name: 'Recuperar contraseña' }).click()
   await expect(page.getByText(/Revisa tu correo/)).toBeVisible()
-  await page.goto('/#/recover/end?token=fake-reset-token')
+  await page.goto('/recover/end?token=fake-reset-token')
   await page
     .getByLabel('Contraseña', { exact: true })
     .fill('replacement-password-123')
@@ -105,7 +105,7 @@ test('verified scoped account creates its first project and manages its own team
     await expect(
       page.getByRole('tab', { name: 'Seguridad', exact: true }),
     ).toHaveAttribute('data-state', 'active')
-    await page.goto('/#/')
+    await page.goto('/')
     await page.getByLabel('Nombre del proyecto').fill('My new workspace')
     const response = page.waitForResponse(
       (response) =>

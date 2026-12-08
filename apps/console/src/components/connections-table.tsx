@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { MessageCircle } from 'lucide-react'
 import type { Connection } from '@nubea-ecomm/wapo-sdk'
 import { useI18n } from '../app/i18n'
@@ -57,7 +57,8 @@ export function ConnectionsTable({
                     <div>
                       <Link
                         className="resource-name"
-                        to={`/connections/${encodeURIComponent(connection.id)}`}
+                        to="/connections/$id"
+                        params={{ id: connection.id }}
                       >
                         {connection.name ||
                           connection.display_phone_number ||
@@ -98,7 +99,8 @@ export function ConnectionsTable({
                     >
                       <Link
                         aria-label={`${t('connections.viewChats')} ${connection.name || 'WhatsApp'}`}
-                        to={`/inbox?connection=${encodeURIComponent(connection.id)}`}
+                        to="/inbox"
+                        search={{ connection: connection.id }}
                       >
                         <MessageCircle />
                       </Link>

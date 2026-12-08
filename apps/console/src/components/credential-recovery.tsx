@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { KeyRound, RefreshCw } from 'lucide-react'
 import type { Connection } from '@nubea-ecomm/wapo-sdk'
 import { permissions } from '../app/permissions'
@@ -60,7 +60,9 @@ export function CredentialRecovery({ connection }: { connection: Connection }) {
                 asChild
               >
                 <Link
-                  to={`/connections/${encodeURIComponent(connection.id)}?tab=health`}
+                  to="/connections/$id"
+                  params={{ id: connection.id }}
+                  search={{ tab: 'health' }}
                 >
                   Ver diagnóstico
                 </Link>

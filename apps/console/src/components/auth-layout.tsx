@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useId, type ReactNode } from 'react'
 import {
   Card,
@@ -28,13 +29,13 @@ export function AuthLayout({
     <main className="login">
       <AuthPreferences />
       <div className="login-content">
-        <a
+        <Link
           className="login-brand"
-          href="#/"
+          to="/"
           aria-label="Wapo"
         >
           <WapoLogo />
-        </a>
+        </Link>
         <Card
           className="login-panel"
           role="region"
