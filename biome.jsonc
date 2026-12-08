@@ -1,0 +1,267 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  // Same base as trama-monorepo (Ultracite presets). Wapo-specific choices are
+  // documented next to each rule; docs/tooling.md has the overview.
+  "extends": [
+    "ultracite/biome/core",
+    "ultracite/biome/react",
+    "ultracite/biome/tanstack",
+    "ultracite/biome/vitest",
+    "ultracite/biome/astro"
+  ],
+  "files": {
+    // Ultracite already ignores dist, .turbo, .astro, *.gen.*, bun.lock,
+    // coverage and everything in .gitignore (vcs.useIgnoreFile), which covers
+    // packages/docs/vendor, artifacts, test-results and playwright-report.
+    "includes": [
+      // Go service: linted by golangci-lint. Its embedded docs/setup pages
+      // (HTML/CSS/JS under internal/api) are static assets served by Go; Biome's
+      // HTML support is still experimental and does not parse all of them.
+      "!apps/server",
+      "!**/.tanstack",
+      "!apps/console/src/routeTree.gen.ts",
+      // Static brand/icon assets, not code.
+      "!**/*.svg",
+      // CI and deploy manifests are YAML/TOML/JSON consumed by external tools;
+      // Biome does not format YAML/TOML and their JSON is schema-driven.
+      "!.github",
+      "!deploy",
+      // Written by Release Please in its own format.
+      "!.release-please-manifest.json"
+    ]
+  },
+  // Formatter tuned to match the previous .prettierrc.json (single quotes, no
+  // semicolons, trailing commas everywhere, one JSX attribute per line when the
+  // element breaks). Keeps the migration diff to a handful of files.
+  "formatter": {
+    "attributePosition": "multiline"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double",
+      "semicolons": "asNeeded",
+      "trailingCommas": "all"
+    }
+  },
+  "css": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "linter": {
+    "rules": {
+      "complexity": {
+        // 18 functions over the limit (forms, auth flow, e2e specs). Splitting
+        // them is a refactor, not a tooling migration; revisit separately.
+        "noExcessiveCognitiveComplexity": "off",
+        // `void promise` is how this codebase marks a fire-and-forget promise
+        // (58 call sites). Replacing it with `.catch()`/`await` changes behavior.
+        "noVoid": "off"
+      },
+      "correctness": {
+        // Owned by oxlint's react/exhaustive-deps, which keeps the semantics of
+        // eslint-plugin-react-hooks. Biome's version also rejects intentional
+        // "re-run when X changes" dependencies in useEffect.
+        "useExhaustiveDependencies": "off"
+      },
+      "performance": {
+        // Same rejections as trama-monorepo.
+        "noAwaitInLoops": "off",
+        "noJsxPropsBind": "off"
+      },
+      "style": {
+        // Nested ternaries in JSX are an established pattern here (75 sites).
+        "noNestedTernary": "off",
+        // CSS is organized per component; satisfying this means reordering
+        // selectors across files, with real risk of visual regressions.
+        "noDescendingSpecificity": "off",
+        // Same rejections as trama-monorepo.
+        "useDestructuring": "off",
+        "useErrorCause": "off"
+      },
+      "suspicious": {
+        // Without type information Biome flags booleans and even ternaries
+        // (`{isLoading && <Loading />}`, `{copied ? 'a' : 'b'}`): ~117 false
+        // positives, no autofix.
+        "noLeakedRender": "off",
+        // `x == null` intentionally matches null and undefined.
+        "noEqualsToNull": "off",
+        // Same rejection as trama-monorepo.
+        "noUnnecessaryConditions": "off"
+      }
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        // Same rejection as trama-monorepo: sorting object keys breaks TanStack
+        // Router inference (route options are order-sensitive).
+        "useSortedKeys": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // Astro templates are HTML, not React: `class`, SVG attributes, fragments
+      // around multiple children and PascalCase component files are correct.
+      // The formatter stays off for .astro: Biome's Astro formatting is partial
+      // and rewrites whitespace-sensitive markup (inline SVG, `{expr}` blocks).
+      "includes": ["**/*.astro"],
+      "formatter": {
+        "enabled": false
+      },
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noUselessFragments": "off"
+          },
+          "style": {
+            "useFilenamingConvention": "off"
+          },
+          "suspicious": {
+            "noUnknownAttribute": "off"
+          }
+        }
+      }
+    },
+    {
+      // The landing's code sample is a scrollable <pre role="region">; it needs
+      // tabindex="0" so keyboard users can scroll it. Biome 2.5 does not honor
+      // inline suppressions for this rule in .astro markup, hence the
+      // file-level override.
+      "includes": ["apps/web/src/components/HomePage.astro"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/*.test.{ts,tsx,mjs}",
+        "**/*.spec.ts",
+        "tests/**",
+        "scripts/**"
+      ],
+      "linter": {
+        "rules": {
+          // Test-only markup and no-op stubs (`setLanguage: async () => {}`).
+          "a11y": {
+            "useButtonType": "off"
+          },
+          "performance": {
+            "useTopLevelRegex": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off"
+          },
+          "suspicious": {
+            // Playwright serializes page.evaluate/addInitScript callbacks, so
+            // they must take outer values as same-named parameters.
+            "noShadow": "off",
+            "noEmptyBlockStatements": "off",
+            // Async mocks (`vi.fn(async ...)`, `route(async ...)`) must return
+            // promises even when they do not await anything.
+            "useAwait": "off"
+          }
+        }
+      }
+    },
+    {
+      // Inline startup scripts (theme, runtime config) must run synchronously
+      // before hydration to avoid a flash of the wrong theme.
+      "includes": ["apps/console/src/app/root-layout.tsx"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noSyncScripts": "off"
+          },
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          }
+        }
+      }
+    },
+    {
+      // shadcn/ui primitives (@wapo/ui), kept close to upstream.
+      "includes": ["packages/ui/src/components/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noNamespaceImport": "off"
+          },
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          }
+        }
+      }
+    },
+    {
+      // Static placeholder rows and a fixed letter grid: the index is the identity.
+      "includes": [
+        "apps/console/src/components/content-skeleton.tsx",
+        "apps/console/src/components/conversation-list-skeleton.tsx",
+        "apps/console/src/components/wapo-logo.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          }
+        }
+      }
+    },
+    {
+      // Hashing and RGB luminance math.
+      "includes": [
+        "apps/console/src/lib/avatar.ts",
+        "apps/console/src/components/project-branding-preview.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noBitwiseOperators": "off"
+          }
+        }
+      }
+    },
+    {
+      // Public entry points: re-exporting is their job.
+      "includes": [
+        "packages/sdk/src/index.ts",
+        "apps/console/src/components/ui.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "off"
+          }
+        }
+      }
+    },
+    {
+      // Tests assert on literal `${VAR}` placeholders in env files.
+      "includes": ["scripts/check-deploy-env.test.mjs"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noTemplateCurlyInString": "off"
+          }
+        }
+      }
+    },
+    {
+      // k6 script: __ENV is a k6 runtime global.
+      "includes": ["tests/load/**"],
+      "javascript": {
+        "globals": ["__ENV", "__VU", "__ITER"]
+      }
+    }
+  ]
+}

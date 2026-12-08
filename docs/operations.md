@@ -8,10 +8,10 @@ Set the canonical public API address explicitly on both API and worker:
 PUBLIC_URL=https://api.getwapo.dev
 ```
 
-Build the hosted console with `VITE_API_URL=https://api.getwapo.dev`. On Unbroker,
+Set `WAPO_API_URL=https://api.getwapo.dev` on the console service. On Unbroker,
 use this literal custom domain rather than `${{services.wapo-backend.url}}`, which
-resolves to the platform-generated hostname. Changing the frontend variable
-requires rebuilding the frontend; API/worker variables require redeployment.
+resolves to the platform-generated hostname. Changing the console variable only
+requires restarting the console; API/worker variables require redeployment.
 The custom domain must have active DNS and TLS before switching these values.
 Previously saved console sessions using a different API URL require a new login
 after the updated frontend loads. Tokens are not forwarded across API origins.
@@ -40,6 +40,33 @@ Wapo stores durable application state in PostgreSQL. Production deployments must
 provide encrypted backups, monitoring, HTTPS termination and an edge rate limiter.
 The Compose commands below are local reference procedures; adapt them to the
 managed database and secret manager used by the deployment.
+
+## Transport security
+
+Wapo serves plain HTTP; terminate TLS at the edge. Use an edge that negotiates the
+hybrid post-quantum key exchange `X25519MLKEM768` (Cloudflare does by default) and
+verify it with OpenSSL 3.5 or later:
+
+```bash
+openssl s_client -connect api.example.com:443 -groups X25519MLKEM768 </dev/null 2>&1 | grep -i "negotiated\|group"
+```
+
+Outbound connections (Meta Graph API, webhook receivers and SMTP) use Go's default
+TLS configuration, which offers hybrid ML-KEM key exchange. The first connection to
+each host logs `outbound TLS negotiated` with the TLS version, `key_exchange` and
+`post_quantum`; the peer decides whether the hybrid exchange is used. Do not set
+`CurvePreferences` in application code.
+
+- PostgreSQL: use `sslmode=verify-full` in `DATABASE_URL`. `DB_TLS_MODE=warn` (default)
+  logs at startup when `PUBLIC_URL` is HTTPS and the DSN permits plaintext or skips
+  certificate verification; `require` refuses to start when plaintext is possible;
+  `off` disables the check. Local Compose keeps `sslmode=disable`.
+- SMTP: `SMTP_MIN_TLS=1.3` refuses relays without TLS 1.3, which hybrid key exchange
+  requires. The default `1.2` keeps compatibility with older relays.
+
+Bearer credentials (project API keys, console sessions, setup links and invitations)
+carry 256 random bits and are stored only as SHA-256 hashes. Credentials issued
+before this change keep working until revoked or expired.
 
 ## Backup and restore
 
@@ -71,6 +98,9 @@ rotate it without exposing plaintext:
 1. Stop every API and worker replica.
 2. Create and verify a database backup.
 3. Keep the current `ENCRYPTION_KEY` configured and generate a new 32-byte key.
+   Both variables accept base64 (32 bytes), 64 hex characters or a random
+   passphrase of at least 43 characters (derived with HKDF-SHA256), so platform
+   secret generators that emit only alphanumeric text can be used directly.
 4. Run the atomic rotation command.
 5. Replace `ENCRYPTION_KEY` with the new value and remove `NEW_ENCRYPTION_KEY`.
 6. Restart all replicas and validate connection health and webhook delivery.
@@ -135,7 +165,8 @@ a duplicate. Daily and weekly periods use UTC.
 
 ### Frontend asset delivery
 
-The frontend image uses `apps/web/nginx.conf`: HTML is `no-store`, successful
+The console's Node server (TanStack Start on Nitro) serves HTML, `/runtime-config.js`
+and `/healthz` as `no-store`, successful
 hashed `/assets/` files are immutable, and missing assets return an uncacheable
 404 rather than the SPA HTML. This prevents a transient rolling-deployment error
 from being retained by browsers or the CDN. Keep edge cache rules respecting
@@ -147,10 +178,10 @@ reload or discard an active draft.
 Verify the actual production image, not only the Vite development server:
 
 ```bash
-docker build -t wapo-web-check -f apps/web/Dockerfile .
-docker run --rm -d --name wapo-web-check -p 127.0.0.1:4173:8080 wapo-web-check
-pnpm exec playwright test --config playwright.production.config.ts
-docker stop wapo-web-check
+docker build -t wapo-console-check -f apps/console/Dockerfile .
+docker run --rm -d --name wapo-console-check -p 127.0.0.1:4173:8080 wapo-console-check
+bunx playwright test --config playwright.production.config.ts
+docker stop wapo-console-check
 ```
 
 ### Separate services on Unbroker

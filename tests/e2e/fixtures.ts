@@ -1,5 +1,6 @@
-import { test as base, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+// biome-ignore lint/style/noExportedImports: specs import test and expect from this module (Playwright fixtures convention)
+import { test as base, expect } from '@playwright/test'
 
 export const env = Object.fromEntries(
   readFileSync(process.env.WAPO_E2E_ENV_FILE || '.env', 'utf8')
@@ -13,6 +14,7 @@ export const env = Object.fromEntries(
 )
 
 // Only remove records created by this test, even when a browser assertion fails.
+// biome-ignore lint/suspicious/noConfusingVoidType: Playwright's idiom for a fixture that provides no value
 export const test = base.extend<{ cleanupRecords: void }>({
   cleanupRecords: [
     async ({ page, request }, use) => {
@@ -26,8 +28,9 @@ export const test = base.extend<{ cleanupRecords: void }>({
           response.status() !== 201 ||
           response.request().method() !== 'POST' ||
           !['/admin/v1/tenants', '/admin/v1/users'].includes(path)
-        )
+        ) {
           return
+        }
 
         pending.push(
           response.json().then((body) => {

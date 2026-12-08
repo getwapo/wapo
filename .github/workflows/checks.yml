@@ -18,18 +18,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm build
-      - run: pnpm test
-      - run: pnpm audit --audit-level high
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26'
+          check-latest: true
+          cache-dependency-path: apps/server/go.sum
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run typecheck
+      - run: bun run build
+      - run: bun run test
+      - run: bun audit --audit-level=high
 
   go:
     name: Go quality and race checks
@@ -60,17 +65,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - name: Prepare isolated local configuration
         run: scripts/prepare-ci-env.sh
       - run: docker compose up --build -d api worker
       - run: make test-integration
-      - run: pnpm test:contract
+      - run: bun run test:contract
       - if: always()
         run: docker compose down
 
@@ -80,23 +86,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - name: Prepare isolated local configuration
         run: scripts/prepare-ci-env.sh
       - run: docker compose up --build -d api worker
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test:e2e
       - name: Build and test the production frontend
         run: |
-          docker build -t wapo-web-check -f apps/web/Dockerfile .
-          docker run --rm -d --name wapo-web-check -p 127.0.0.1:4173:8080 wapo-web-check
-          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:4173/ -o /dev/null
-          pnpm exec playwright test --config playwright.production.config.ts
+          docker build -t wapo-console-check -f apps/console/Dockerfile .
+          docker run --rm -d --name wapo-console-check --read-only --tmpfs /tmp --user 10001 -e WAPO_API_URL=http://localhost:8080 -p 127.0.0.1:4173:8080 wapo-console-check
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:4173/healthz -o /dev/null
+          bunx playwright test --config playwright.production.config.ts
       - name: Browser artifacts
         if: failure()
         uses: actions/upload-artifact@v7
@@ -107,5 +114,5 @@ jobs:
             artifacts/
       - if: always()
         run: |
-          docker rm -f wapo-web-check 2>/dev/null || true
+          docker rm -f wapo-console-check 2>/dev/null || true
           docker compose down

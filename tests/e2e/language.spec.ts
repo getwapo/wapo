@@ -1,4 +1,4 @@
-import { test, expect, env } from './fixtures'
+import { env, expect, test } from './fixtures'
 
 test('language preference updates translated product copy across the console', async ({
   page,

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import type { Message } from '../../packages/sdk/src/types'
 
 async function mockInbox(page: Page) {
@@ -27,7 +27,7 @@ async function mockInbox(page: Page) {
           tenantId: 'tenant',
           tenantName: 'Test',
           user,
-          expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+          expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
         }),
       ),
     user,
@@ -70,7 +70,7 @@ async function mockInbox(page: Page) {
     last_message: messages[0],
     updated_at: new Date().toISOString(),
     service_window_open: true,
-    service_window_expires_at: new Date(Date.now() + 3600_000).toISOString(),
+    service_window_expires_at: new Date(Date.now() + 3_600_000).toISOString(),
     has_unread: state.unread,
     last_inbound_message_id: 'incoming',
   })
@@ -80,14 +80,19 @@ async function mockInbox(page: Page) {
       path = new URL(request.url()).pathname
     let data: unknown = []
 
-    if (path === '/auth/v1/me') data = { user }
-    else if (path === '/admin/v1/tenants')
+    if (path === '/auth/v1/me') {
+      data = { user }
+    } else if (path === '/admin/v1/tenants') {
       data = [{ id: 'tenant', name: 'Test', status: 'active' }]
-    else if (path === '/v1/connections') data = [connection]
-    else if (path === '/v1/connections/con') data = connection
-    else if (path === '/v1/conversations') data = [conversation()]
-    else if (path === '/v1/conversations/chat') data = conversation()
-    else if (path === '/v1/conversations/chat/read') {
+    } else if (path === '/v1/connections') {
+      data = [connection]
+    } else if (path === '/v1/connections/con') {
+      data = connection
+    } else if (path === '/v1/conversations') {
+      data = [conversation()]
+    } else if (path === '/v1/conversations/chat') {
+      data = conversation()
+    } else if (path === '/v1/conversations/chat/read') {
       state.reads.push(request.postDataJSON().message_id)
       state.unread = false
       data = conversation()
@@ -140,7 +145,7 @@ test('composer formats text, uploads attachments, sends buttons and clears unrea
 }) => {
   const state = await mockInbox(page)
 
-  await page.goto('/#/inbox')
+  await page.goto('/inbox')
   await expect(page.getByLabel('Mensajes sin leer')).toBeVisible()
   await page.getByRole('button', { name: /Contacto de prueba/ }).click()
   await expect(page.getByLabel('Responder conversación')).toBeVisible()
@@ -245,7 +250,9 @@ test('records, previews and uploads a voice note and releases the microphone', a
         const originalStop = track.stop.bind(track)
 
         track.stop = () => {
-          if (track.readyState === 'ended') return
+          if (track.readyState === 'ended') {
+            return
+          }
 
           originalStop()
           oscillator.stop()
@@ -256,7 +263,7 @@ test('records, previews and uploads a voice note and releases the microphone', a
       },
     })
   })
-  await page.goto('/#/inbox?chat=chat')
+  await page.goto('/inbox?chat=chat')
   await page.getByRole('button', { name: 'Grabar audio' }).click()
   await expect(page.getByText(/Grabando 00:01/)).toBeVisible()
   await page.getByRole('button', { name: 'Detener grabación' }).click()

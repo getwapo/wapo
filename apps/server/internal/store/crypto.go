@@ -19,6 +19,19 @@ func ID(prefix string) string {
 
 	return prefix + "_" + hex.EncodeToString(b)
 }
+
+// Secret returns a bearer credential with 256 bits of entropy. Use it for values
+// that are presented back to the API and persisted only as hashes (API keys,
+// sessions, setup links and invitations); use ID for identifiers.
+func Secret(prefix string) string {
+	b := make([]byte, 32)
+	if _, e := rand.Read(b); e != nil {
+		panic(e)
+	}
+
+	return prefix + "_" + hex.EncodeToString(b)
+}
+
 func Hash(s string) string { h := sha256.Sum256([]byte(s)); return hex.EncodeToString(h[:]) }
 func (s *Store) Seal(plain, scope string) string {
 	n := make([]byte, s.aead.NonceSize())

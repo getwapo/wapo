@@ -1,4 +1,4 @@
-import { test, expect, env } from './fixtures'
+import { env, expect, test } from './fixtures'
 
 test('customers distinguish initial loading, pending deletion and an empty list', async ({
   page,

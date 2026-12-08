@@ -1,0 +1,115 @@
+import { useLocation } from '@tanstack/react-router'
+import { Button } from '@wapo/ui/button'
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@wapo/ui/sheet'
+import { Menu } from 'lucide-react'
+import { type ReactNode, Suspense, useState } from 'react'
+import { useI18n } from '../app/i18n'
+import { navigation, navigationLabel } from '../app/navigation'
+import { useSession } from '../app/session-context'
+import { AccountMenu } from './account-menu'
+import { RouteSkeleton } from './content-skeleton'
+import { PageTransition } from './motion/page-transition'
+import { NavigationSearch } from './navigation-search'
+import { WorkspaceSidebar } from './workspace-sidebar'
+
+function savedSidebarState() {
+  try {
+    return localStorage.getItem('wapo.sidebar-collapsed') === 'true'
+  } catch {
+    return false
+  }
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { session } = useSession()
+  const { t } = useI18n()
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(savedSidebarState)
+  const location = useLocation()
+  const current = navigation.find(
+    (item) =>
+      item.to === location.pathname ||
+      (item.to !== '/' && location.pathname.startsWith(`${item.to}/`)),
+  )
+
+  return (
+    <div className="app-shell">
+      <NavigationSearch
+        onNavigate={() => setMobileOpen(false)}
+        onOpenChange={setSearchOpen}
+        open={searchOpen}
+      />
+      <aside
+        className={`sidebar hidden md:flex ${sidebarCollapsed ? 'collapsed' : ''}`}
+      >
+        <WorkspaceSidebar
+          collapsed={sidebarCollapsed}
+          onCollapsedChange={(collapsed) => {
+            setSidebarCollapsed(collapsed)
+
+            try {
+              localStorage.setItem('wapo.sidebar-collapsed', String(collapsed))
+            } catch {
+              // The preference is optional in restricted browser contexts.
+            }
+          }}
+          onNavigate={() => setMobileOpen(false)}
+          onSearch={() => setSearchOpen(true)}
+        />
+      </aside>
+      <main className={`main ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+        <header className="workspace-header">
+          <Sheet
+            onOpenChange={setMobileOpen}
+            open={mobileOpen}
+          >
+            <SheetTrigger asChild>
+              <Button
+                aria-label={t('openNavigation')}
+                className="md:hidden"
+                size="icon-sm"
+                variant="ghost"
+              >
+                <Menu />
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              className="w-64 gap-0 bg-background p-3"
+              side="left"
+            >
+              <SheetTitle className="sr-only">{t('navigation')}</SheetTitle>
+              <WorkspaceSidebar
+                onNavigate={() => setMobileOpen(false)}
+                onSearch={() => setSearchOpen(true)}
+              />
+            </SheetContent>
+          </Sheet>
+          <span className="text-muted-foreground">
+            {session?.tenantName || 'Wapo'}
+          </span>
+          <span className="text-border">/</span>
+          <span>{current ? navigationLabel(current, t) : t('workspace')}</span>
+          <AccountMenu />
+        </header>
+        <div
+          className={`page-content ${location.pathname === '/inbox' ? 'inbox-page-content' : ''}`}
+          key={session?.id}
+        >
+          <PageTransition key={location.pathname}>
+            <Suspense
+              fallback={
+                <RouteSkeleton
+                  path={location.pathname}
+                  search={location.searchStr}
+                />
+              }
+            >
+              {children}
+            </Suspense>
+          </PageTransition>
+        </div>
+      </main>
+    </div>
+  )
+}

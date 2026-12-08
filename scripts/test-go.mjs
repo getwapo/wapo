@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
 const local = Object.fromEntries(
   readFileSync('.env', 'utf8')
@@ -39,6 +39,8 @@ const result = spawnSync(
   { stdio: 'inherit' },
 )
 
-if (result.error) throw result.error
+if (result.error) {
+  throw result.error
+}
 
 process.exitCode = result.status ?? 1

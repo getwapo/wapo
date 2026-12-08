@@ -1,4 +1,4 @@
-import { test, expect, env } from './fixtures'
+import { env, expect, test } from './fixtures'
 
 test('public registration, verification and recovery forms use the authentication API', async ({
   page,
@@ -32,27 +32,27 @@ test('public registration, verification and recovery forms use the authenticatio
       language: 'es',
     },
   })
+  // Emails sent before path routing link to /#/…; the console must still accept them.
   await page.goto('/#/confirm?cnf=fake-confirm-token')
+  await expect(page).toHaveURL(/\/confirm\?cnf=fake-confirm-token$/)
   await page.getByRole('button', { name: 'Verificar correo' }).click()
   await expect(page.getByText(/Correo verificado/)).toBeVisible()
   expect(calls.at(-1)).toEqual({
     path: '/auth/v1/confirm',
     body: { token: 'fake-confirm-token' },
   })
-  await page.evaluate(() => {
-    location.hash = '#/confirm?cnf=another-confirm-token'
-  })
+  await page.goto('/confirm?cnf=another-confirm-token')
   await page.getByRole('button', { name: 'Verificar correo' }).click()
   await expect(page.getByText(/Correo verificado/)).toBeVisible()
   expect(calls.at(-1)).toEqual({
     path: '/auth/v1/confirm',
     body: { token: 'another-confirm-token' },
   })
-  await page.goto('/#/recover')
+  await page.goto('/recover')
   await page.getByLabel('Email', { exact: true }).fill('owner@example.com')
   await page.getByRole('button', { name: 'Recuperar contraseña' }).click()
   await expect(page.getByText(/Revisa tu correo/)).toBeVisible()
-  await page.goto('/#/recover/end?token=fake-reset-token')
+  await page.goto('/recover/end?token=fake-reset-token')
   await page
     .getByLabel('Contraseña', { exact: true })
     .fill('replacement-password-123')
@@ -105,7 +105,7 @@ test('verified scoped account creates its first project and manages its own team
     await expect(
       page.getByRole('tab', { name: 'Seguridad', exact: true }),
     ).toHaveAttribute('data-state', 'active')
-    await page.goto('/#/')
+    await page.goto('/')
     await page.getByLabel('Nombre del proyecto').fill('My new workspace')
     const response = page.waitForResponse(
       (response) =>
@@ -129,7 +129,9 @@ test('verified scoped account creates its first project and manages its own team
     await page.getByRole('link', { name: 'Equipo', exact: true }).click()
     await expect(page.getByRole('row').filter({ hasText: email })).toBeVisible()
     await page.route('**/v1/members', async (route) => {
-      if (route.request().method() !== 'POST') return route.continue()
+      if (route.request().method() !== 'POST') {
+        return route.continue()
+      }
 
       expect(route.request().headers()['x-tenant-id']).toBe(project)
       expect(route.request().postDataJSON()).toEqual({
@@ -160,11 +162,12 @@ test('verified scoped account creates its first project and manages its own team
     await page.getByRole('tab', { name: 'Seguridad', exact: true }).click()
     await expect(page.getByText(/Esta sesión/)).toBeVisible()
   } finally {
-    if (project)
+    if (project) {
       await request.delete(
         `http://localhost:8080/admin/v1/tenants/${project}`,
         { headers },
       )
+    }
 
     await request.delete(
       `http://localhost:8080/admin/v1/users/${user.data.id}`,

@@ -67,7 +67,6 @@
   padding: 0 3px;
 }
 #docs-search-query {
-  border: 0;
   border: 1px solid var(--line);
   border-radius: 6px;
   width: calc(100% - 32px);

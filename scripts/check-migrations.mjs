@@ -26,7 +26,9 @@ export function validateMigrations(names) {
   }
 
   for (const [version, entries] of versions) {
-    if (entries.length < 2) continue
+    if (entries.length < 2) {
+      continue
+    }
 
     const allowed = legacyDuplicateVersions.get(version)
 

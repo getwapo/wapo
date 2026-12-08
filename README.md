@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="apps/web/public/favicon-512.png" alt="Wapo logo" width="96" height="96">
+  <img src="apps/console/public/favicon-512.png" alt="Wapo logo" width="96" height="96">
 </p>
 
 <h1 align="center">Wapo</h1>
@@ -16,7 +16,7 @@ complete hosted messaging-platform replacement or a deployed public cloud servic
 
 ## Start locally
 
-Requirements: Docker Compose, Node.js 22.12+ and pnpm 11.5.2. Go 1.26 is optional
+Requirements: Docker Compose, Bun 1.3.14+ and Node.js 22.12+ (repository scripts). Go 1.26 is optional
 when using the container commands.
 
 ```bash
@@ -26,9 +26,9 @@ make secrets
 # Generate a password and set it as ADMIN_PASSWORD (12–72 bytes):
 openssl rand -base64 24
 # ADMIN_EMAIL defaults to admin@wapo.local. ADMIN_API_KEY is optional technical access.
-pnpm install
+bun install
 make up
-pnpm dev
+bun run dev
 ```
 
 - Console: http://localhost:5173 (also http://127.0.0.1:5173)
@@ -53,6 +53,21 @@ The operator creates/renames/suspends tenants and issues/revokes project keys.
 Select an active tenant to manage its customers, channels, conversations, keys,
 webhooks and events. Suspending a tenant blocks API access but continues accepting
 provider webhooks to preserve incoming data.
+
+## Deploy
+
+The API (`ghcr.io/getwapo/wapo-server`) deploys on its own; the console
+(`ghcr.io/getwapo/wapo-console`) is an optional add-on configured at runtime with
+`WAPO_API_URL`. Ready-to-use recipes live in [`deploy/`](deploy) and are described in
+[Deployment](docs/deployment.md):
+
+- **Fly.io**: `deploy/fly/deploy.sh` (dry-run first with `--dry-run`).
+- **Unbroker Cloud**: one-click template in `deploy/unbroker/wapo`.
+- **Railway**: template definition in `deploy/railway/TEMPLATE.md`.
+- **VPS / Docker Compose + Caddy**: `deploy/compose/install.sh`.
+
+Coding agents (Claude Code, Codex and similar) can follow
+[`skills/deploy-wapo`](skills/deploy-wapo/SKILL.md).
 
 ## Included
 
@@ -83,7 +98,7 @@ provider webhooks to preserve incoming data.
 - Project email alerts and daily/weekly summaries through SMTP or Amazon SES SMTP,
   with durable retries and configurable notification switches.
 - TypeScript SDK, OpenAPI reference and optional project-scoped upstream bridge.
-- Prettier, ESLint, TypeScript checks, Go unit/integration tests, frontend tests,
+- Biome (Ultracite) and oxlint, TypeScript checks, Go unit/integration tests, frontend tests,
   upstream API contracts and Playwright management-flow tests.
 
 The console's visual reference is [Mailcheap](https://github.com/marclou/mailcheap):
@@ -136,7 +151,7 @@ Assignment labels are plain text, not user memberships.
 
 ```text
 apps/server/          Go API, workers, migrations and backend tests
-apps/web/             React management console, components and frontend tests
+apps/console/             React management console, components and frontend tests
 packages/sdk/         Typed native/operator clients
 packages/openapi/     Public API contract
 scripts/              Contract and specification validation
@@ -147,16 +162,15 @@ docs/                Architecture, Meta setup and upstream compatibility
 ## Checks
 
 ```bash
-pnpm format:check
-pnpm lint
-pnpm typecheck
-pnpm build
-pnpm test
+bun run check            # Biome (Ultracite) + oxlint; `bun run fix` applies safe fixes.
+bun run typecheck
+bun run build
+bun run test
 make lint-go             # Go formatting and logical whitespace checks.
 make test-go             # Unit tests; database integration tests skip without TEST_DATABASE_URL.
 make test-integration    # Requires the local Compose PostgreSQL service.
-pnpm test:contract      # Requires built wapo-api image and local Compose PostgreSQL.
-pnpm test:e2e           # Requires running API + local .env and full request logging; starts Vite automatically.
+bun run test:contract     # Requires built wapo-api image and local Compose PostgreSQL.
+bun run test:e2e         # Requires running API + local .env and full request logging; starts Vite automatically.
 ```
 
 Set `REQUEST_LOG_SAMPLE_RATE=1` and `LOGIN_RATE_LIMIT_PER_MINUTE=100` for the
@@ -173,7 +187,7 @@ BASE_URL=http://localhost:8080 API_KEY='<project-key>' \
 ```
 
 Playwright uses Chrome on macOS by default when available. On Linux/CI install
-Chromium with `pnpm exec playwright install --with-deps chromium`; the configuration
+Chromium with `bunx playwright install --with-deps chromium`; the configuration
 then uses Playwright's bundled browser. Set CHROME_PATH to use another executable.
 Browser artifacts go in ignored `artifacts/` and `test-results/` directories.
 Set `WAPO_E2E_ENV_FILE` to use an isolated test environment file instead of `.env`.
@@ -232,13 +246,16 @@ technical API keys are never persisted. The server still expires sessions after
 12 hours.
 
 The console uses shadcn/ui (New York / neutral), Radix primitives and Tailwind
-CSS v4. Components live in `apps/web/src/components/ui`; add them using
-`pnpm dlx shadcn@latest add <component>` from `apps/web`. Activity charts use
+CSS v4. Shared primitives live in the `@wapo/ui` package (`packages/ui/src/components`)
+and are imported as `@wapo/ui/<component>` (`cn` from `@wapo/ui/lib/utils`). Add one
+with `bunx shadcn@latest add <component>` from `packages/ui`; if the CLI emits
+`import { cn } from "cn"`, point it at `@wapo/ui/lib/utils`. Activity charts use
 Recharts through the shadcn Chart component and load separately from the console.
 
 The login asks only for email and password. Set the initial administrator with
-`ADMIN_EMAIL` and `ADMIN_PASSWORD` in the server environment. Set `VITE_API_URL`
-for the public API address (restart Vite or rebuild the dashboard after changing it).
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` in the server environment. The console
+server reads `WAPO_API_URL` at runtime (default `http://localhost:8080`); restart it
+after changing the value, no rebuild needed.
 
 Sidebar navigation groups the main screens, Integraciones, Multitenant and
 Proyecto in one place. Sections collapse independently; `Cmd+K` / `Ctrl+K`
@@ -263,7 +280,7 @@ at `/hooks/meta`. Wapo resolves projects internally by WABA/phone ownership.
 Documentation is served at `/docs`: server-rendered guides, a searchable sidebar,
 and a locally bundled interactive reference split into Messaging, Administration
 and Compatibility APIs. OpenAPI is the source of truth; descriptions, examples
-and security details must match server behavior. `pnpm install` copies the pinned
+and security details must match server behavior. `bun install` copies the pinned
 Scalar browser bundle into ignored `packages/docs/vendor/`; Docker builds include
 it automatically. No CDN, analytics or request proxy is required to use the docs.
 

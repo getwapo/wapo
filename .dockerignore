@@ -6,3 +6,7 @@ node_modules
 .env.*
 
 packages/docs/vendor/
+.turbo
+**/.turbo
+apps/server/bin
+**/.tanstack

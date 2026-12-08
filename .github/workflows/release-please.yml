@@ -1,4 +1,4 @@
-name: Prepare SDK release
+name: Prepare releases
 
 on:
   push:

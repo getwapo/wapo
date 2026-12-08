@@ -1,0 +1,58 @@
+# Wapo server on Fly.io: an API process group and a worker process group from the
+# same image. deploy.sh sets `app` and passes --image (or builds from source);
+# secrets (DATABASE_URL, ENCRYPTION_KEY, ADMIN_*, BOOTSTRAP_API_KEY, PUBLIC_URL,
+# WEB_ORIGIN, DB_TLS_MODE) are set with `fly secrets`, never in this file.
+#
+# Manual deploy from the repository root:
+#   fly deploy --config deploy/fly/fly.toml --app <app> --image ghcr.io/getwapo/wapo-server:<version>
+
+app = "wapo"
+primary_region = "iad"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+
+[env]
+  # The image entrypoint migrates before `app` and `worker` start; the advisory
+  # lock serializes concurrent starts.
+  LOGIN_RATE_LIMIT_PER_MINUTE = "10"
+  REQUEST_LOG_SAMPLE_RATE = "0.01"
+  # Size the pools for small Managed Postgres plans (Basic allows ~100 connections).
+  DB_MAX_CONNS = "20"
+  DB_MIN_CONNS = "2"
+
+[processes]
+  # Empty command: the image default (API only).
+  app = ""
+  worker = "worker"
+
+[http_service]
+  processes = ["app"]
+  internal_port = 8080
+  force_https = true
+  # A messaging API receives provider webhooks at any time; keep one Machine up.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "15s"
+    timeout = "5s"
+    method = "GET"
+    path = "/readyz"
+
+[[vm]]
+  processes = ["app"]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
+[[vm]]
+  # No services, so the worker is never auto-stopped.
+  processes = ["worker"]
+  size = "shared-cpu-1x"
+  memory = "256mb"

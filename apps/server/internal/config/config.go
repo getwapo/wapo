@@ -1,7 +1,6 @@
 package config
 
 import (
-	"encoding/base64"
 	"fmt"
 	"math"
 	"net/mail"
@@ -30,6 +29,8 @@ type Config struct {
 	RequestLogSampleRate                                           float64
 	SMTPHost, SMTPUsername, SMTPPassword, SMTPFromAddress          string
 	SMTPFromName, SMTPTLS                                          string
+	SMTPMinTLS                                                     string
+	DBTLSMode                                                      string
 	SMTPPort                                                       int
 }
 
@@ -42,7 +43,7 @@ func Env(name, fallback string) string {
 }
 
 func Load() (Config, error) {
-	c := Config{Addr: Env("HTTP_ADDR", ":8080"), DatabaseURL: os.Getenv("DATABASE_URL"), APIKey: os.Getenv("BOOTSTRAP_API_KEY"), ProjectID: Env("BOOTSTRAP_PROJECT_ID", "default"), PublicURL: Env("PUBLIC_URL", "http://localhost:8080"), WebOrigin: Env("WEB_ORIGIN", "http://localhost:5173"), BridgeKey: os.Getenv("UPSTREAM_API_KEY"), BridgeProject: Env("UPSTREAM_BRIDGE_PROJECT_ID", "default"), BridgePlatformURL: Env("UPSTREAM_PLATFORM_URL", "https://example.invalid/platform/v1"), BridgeWhatsAppURL: Env("UPSTREAM_WHATSAPP_URL", "https://example.invalid/meta/whatsapp"), MetaURL: Env("META_BASE_URL", "https://graph.facebook.com"), MetaVersion: Env("META_GRAPH_VERSION", "v24.0"), MetaAppSecret: os.Getenv("META_APP_SECRET"), MetaVerifyToken: os.Getenv("META_VERIFY_TOKEN"), AllowPrivateWebhooks: os.Getenv("ALLOW_PRIVATE_WEBHOOKS") == "true"}
+	c := Config{DatabaseURL: os.Getenv("DATABASE_URL"), APIKey: os.Getenv("BOOTSTRAP_API_KEY"), ProjectID: Env("BOOTSTRAP_PROJECT_ID", "default"), PublicURL: Env("PUBLIC_URL", "http://localhost:8080"), WebOrigin: Env("WEB_ORIGIN", "http://localhost:5173"), BridgeKey: os.Getenv("UPSTREAM_API_KEY"), BridgeProject: Env("UPSTREAM_BRIDGE_PROJECT_ID", "default"), BridgePlatformURL: Env("UPSTREAM_PLATFORM_URL", "https://example.invalid/platform/v1"), BridgeWhatsAppURL: Env("UPSTREAM_WHATSAPP_URL", "https://example.invalid/meta/whatsapp"), MetaURL: Env("META_BASE_URL", "https://graph.facebook.com"), MetaVersion: Env("META_GRAPH_VERSION", "v24.0"), MetaAppSecret: os.Getenv("META_APP_SECRET"), MetaVerifyToken: os.Getenv("META_VERIFY_TOKEN"), AllowPrivateWebhooks: os.Getenv("ALLOW_PRIVATE_WEBHOOKS") == "true"}
 	c.AdminEmail = os.Getenv("ADMIN_EMAIL")
 	c.AdminPassword = os.Getenv("ADMIN_PASSWORD")
 	c.AdminKey = os.Getenv("ADMIN_API_KEY")
@@ -55,8 +56,14 @@ func Load() (Config, error) {
 	c.SMTPFromAddress = strings.TrimSpace(os.Getenv("SMTP_FROM_ADDRESS"))
 	c.SMTPFromName = Env("SMTP_FROM_NAME", "Wapo")
 	c.SMTPTLS = strings.ToLower(Env("SMTP_TLS", "starttls"))
+	c.SMTPMinTLS = Env("SMTP_MIN_TLS", "1.2")
+	c.DBTLSMode = strings.ToLower(Env("DB_TLS_MODE", "warn"))
 
 	var err error
+
+	if c.Addr, err = httpAddr(); err != nil {
+		return c, err
+	}
 
 	if c.PublicRateLimit, err = envInt("PUBLIC_RATE_LIMIT_PER_MINUTE", 0); err != nil || c.PublicRateLimit < 0 {
 		return c, fmt.Errorf("PUBLIC_RATE_LIMIT_PER_MINUTE must be a non-negative integer")
@@ -86,6 +93,14 @@ func Load() (Config, error) {
 		return c, fmt.Errorf("SMTP_TLS must be starttls, tls or none")
 	}
 
+	if c.SMTPMinTLS != "1.2" && c.SMTPMinTLS != "1.3" {
+		return c, fmt.Errorf("SMTP_MIN_TLS must be 1.2 or 1.3")
+	}
+
+	if c.DBTLSMode != "off" && c.DBTLSMode != "warn" && c.DBTLSMode != "require" {
+		return c, fmt.Errorf("DB_TLS_MODE must be off, warn or require")
+	}
+
 	if c.SMTPHost != "" && c.SMTPFromAddress == "" {
 		return c, fmt.Errorf("SMTP_FROM_ADDRESS is required when SMTP_HOST is configured")
 	}
@@ -110,10 +125,8 @@ func Load() (Config, error) {
 
 	c.DBMaxConns, c.DBMinConns = int32(maxConns), int32(minConns)
 
-	c.EncryptionKey, err = base64.StdEncoding.DecodeString(os.Getenv("ENCRYPTION_KEY"))
-
-	if err != nil || len(c.EncryptionKey) != 32 {
-		return c, fmt.Errorf("ENCRYPTION_KEY must be 32 random bytes encoded as base64")
+	if c.EncryptionKey, err = ParseEncryptionKey(os.Getenv("ENCRYPTION_KEY")); err != nil {
+		return c, fmt.Errorf("ENCRYPTION_KEY %w", err)
 	}
 
 	if c.AdminKey != "" && len(c.AdminKey) < 32 {
@@ -154,6 +167,33 @@ func Load() (Config, error) {
 	}
 
 	return c, nil
+}
+
+// httpAddr resolves the API listen address. An explicit HTTP_ADDR wins so
+// operators can bind a specific interface; otherwise the PORT variable injected
+// by platforms such as Railway, Render or Heroku-style runtimes is honored.
+func httpAddr() (string, error) {
+	if addr := os.Getenv("HTTP_ADDR"); addr != "" {
+		return addr, nil
+	}
+
+	port := strings.TrimSpace(os.Getenv("PORT"))
+	if port == "" {
+		return ":8080", nil
+	}
+
+	number, err := strconv.Atoi(port)
+	if err != nil || number < 1 || number > 65535 {
+		return "", fmt.Errorf("PORT must be between 1 and 65535")
+	}
+
+	return ":" + strconv.Itoa(number), nil
+}
+
+// ConsoleOrigin returns the origin used for links in emails sent to console
+// users. WEB_ORIGIN may list several origins for CORS; links use the first.
+func (c Config) ConsoleOrigin() string {
+	return strings.TrimRight(strings.TrimSpace(strings.Split(c.WebOrigin, ",")[0]), "/")
 }
 
 func envInt(name string, fallback int) (int, error) {

@@ -1,0 +1,17 @@
+@layer theme, base, legacy, components, utilities;
+@import 'tailwindcss' source('..');
+@import './tokens.css' layer(base);
+@import '@wapo/ui/styles.css';
+@import './shell.css' layer(legacy);
+@import './components.css' layer(legacy);
+@import './inbox.css' layer(legacy);
+@import './login.css';
+@import './account-controls.css';
+@import './chat-composer.css';
+@import './chat-history.css';
+
+@import './resource-tables.css';
+
+@import './navigation-active.css';
+
+@import './motion.css';

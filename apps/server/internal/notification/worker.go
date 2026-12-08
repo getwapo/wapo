@@ -18,7 +18,7 @@ type queuedDelivery struct {
 	Attempts            int
 }
 
-func Run(ctx context.Context, s *store.Store, sender Sender, publicURL string) {
+func Run(ctx context.Context, s *store.Store, sender Sender, consoleOrigin string) {
 	ticker := time.NewTicker(time.Minute)
 	defer ticker.Stop()
 
@@ -44,7 +44,7 @@ func Run(ctx context.Context, s *store.Store, sender Sender, publicURL string) {
 				return
 			}
 
-			message, err := render(workCtx, s, delivery, publicURL)
+			message, err := render(workCtx, s, delivery, consoleOrigin)
 			if err == nil {
 				err = sender.Send(workCtx, message)
 			}

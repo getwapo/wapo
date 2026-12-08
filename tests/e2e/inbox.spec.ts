@@ -1,4 +1,4 @@
-import { test, expect, env } from './fixtures'
+import { env, expect, test } from './fixtures'
 
 test('inbox uses the 24-hour state machine and responsive conversation layout', async ({
   page,

@@ -1,0 +1,73 @@
+.panel:has(table) {
+  padding: 0;
+  overflow: hidden;
+}
+.panel:has(table) > .panel-heading {
+  padding: 16px 20px;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+}
+.panel:has(table) th {
+  height: 40px;
+  padding: 10px 20px;
+  background: var(--muted);
+}
+.panel:has(table) td {
+  padding: 14px 20px;
+  font-size: 12px;
+}
+.panel:has(table) td:last-child {
+  text-align: right;
+}
+.resource-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.resource-name {
+  font-weight: 500;
+  color: var(--foreground);
+  text-align: left;
+}
+.resource-name:hover {
+  text-decoration: underline;
+}
+.search-input {
+  position: relative;
+  width: 260px;
+  max-width: 100%;
+}
+.search-input > svg {
+  position: absolute;
+  left: 10px;
+  z-index: 1;
+  pointer-events: none;
+}
+.search-input input {
+  padding-left: 32px;
+  background: var(--background);
+}
+@media (max-width: 600px) {
+  .panel-heading {
+    flex-wrap: wrap;
+  }
+  .panel-heading .search-input {
+    width: 100%;
+  }
+}
+.dark .notice.error {
+  color: #f4b3aa;
+  background: #321e1c;
+  border-color: #63352e;
+}
+.dark .channel-avatar.whatsapp {
+  color: #9cceaa;
+  background: #1c3023;
+  border-color: #2b4834;
+}

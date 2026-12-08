@@ -1,6 +1,7 @@
 package notification
 
 import (
+	"crypto/tls"
 	"strings"
 	"testing"
 )
@@ -28,5 +29,15 @@ func TestBuildMIMEHidesMultipleRecipientAddresses(t *testing.T) {
 
 	if !strings.Contains(raw, "To: undisclosed-recipients:;") || strings.Contains(raw, "first@example.com") || strings.Contains(raw, "second@example.com") {
 		t.Fatalf("multiple recipient addresses leaked in message headers: %s", raw)
+	}
+}
+
+func TestSMTPMinimumTLSVersion(t *testing.T) {
+	if (SMTPConfig{}).minTLSVersion() != tls.VersionTLS12 || (SMTPConfig{MinTLS: "1.2"}).minTLSVersion() != tls.VersionTLS12 {
+		t.Fatal("default minimum must remain TLS 1.2")
+	}
+
+	if (SMTPConfig{MinTLS: "1.3"}).minTLSVersion() != tls.VersionTLS13 {
+		t.Fatal("SMTP_MIN_TLS=1.3 not applied")
 	}
 }

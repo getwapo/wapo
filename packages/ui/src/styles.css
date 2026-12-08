@@ -1,0 +1,10 @@
+/*
+ * Wapo design system: shadcn animations, theme tokens (light + dark) and the
+ * base layer the primitives rely on. Import it from the app stylesheet right
+ * after `@import 'tailwindcss'`.
+ */
+@import 'tw-animate-css';
+@import './theme.css';
+
+/* Generate the utilities used by the primitives in this package. */
+@source './components';

@@ -1,11 +1,11 @@
-import { defineConfig } from '@playwright/test'
 import { existsSync } from 'node:fs'
+import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   workers: 1,
-  timeout: 30000,
+  timeout: 30_000,
   use: {
     locale: 'es-AR',
     baseURL: 'http://localhost:5173',
@@ -23,7 +23,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'pnpm dev --host 127.0.0.1',
+    command: 'bun run dev',
+    cwd: 'apps/console',
     url: 'http://127.0.0.1:5173',
     reuseExistingServer: !process.env.CI,
   },

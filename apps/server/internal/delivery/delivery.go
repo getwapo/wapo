@@ -19,6 +19,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"wapo.local/server/internal/store"
+	"wapo.local/server/internal/tlsobserve"
 )
 
 func Signature(body []byte, secret string) string {
@@ -112,7 +113,7 @@ func Client(allowPrivate bool) *http.Client {
 		return nil, last
 	}
 
-	return &http.Client{Timeout: 10 * time.Second, Transport: &http.Transport{DialContext: dial, Proxy: nil, TLSHandshakeTimeout: 5 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	return &http.Client{Timeout: 10 * time.Second, Transport: tlsobserve.Transport(&http.Transport{DialContext: dial, Proxy: nil, TLSHandshakeTimeout: 5 * time.Second}, "webhook"), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 }
 
 // Record atomically persists a source event and its delivery outbox. Duplicate source keys are harmless.

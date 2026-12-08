@@ -13,6 +13,7 @@ import (
 	"wapo.local/server/internal/channel"
 	"wapo.local/server/internal/config"
 	"wapo.local/server/internal/store"
+	"wapo.local/server/internal/tlsobserve"
 )
 
 type contextKey string
@@ -44,7 +45,7 @@ func New(s *store.Store, c config.Config) *Server {
 		logEvery = uint64(math.Ceil(1 / c.RequestLogSampleRate))
 	}
 
-	server := &Server{Store: s, Config: c, Meta: channel.WhatsApp{BaseURL: c.MetaURL, Version: c.MetaVersion}, HTTP: &http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, adminKeyHash: adminKeyHash, logQueue: make(chan requestLogCommand, 65536), logDone: make(chan struct{}), logEvery: logEvery}
+	server := &Server{Store: s, Config: c, Meta: channel.WhatsApp{BaseURL: c.MetaURL, Version: c.MetaVersion}, HTTP: &http.Client{Timeout: 25 * time.Second, Transport: tlsobserve.Transport(nil, "meta"), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, adminKeyHash: adminKeyHash, logQueue: make(chan requestLogCommand, 65536), logDone: make(chan struct{}), logEvery: logEvery}
 
 	return server
 }

@@ -8,9 +8,9 @@ required.
 
 ## Public signup
 
-1. Configure SMTP in the API and worker. Set the first `WEB_ORIGIN` entry to the
-   public console origin; authentication emails link to this origin, never an
-   untrusted request header.
+1. Configure SMTP in the API and worker (or the combined `wapo all` process). Set
+   the first `WEB_ORIGIN` entry to the public console origin; authentication emails
+   link to this origin, never an untrusted request header.
 2. Open **Create account** on the sign-in page and enter name, email and password.
 3. Open the verification email and explicitly confirm. The single-use link expires
    after 24 hours. **Resend verification** issues a replacement.
@@ -22,6 +22,25 @@ email-sending routes return `503 email_unavailable`; already-issued verification
 and recovery links still work. Bootstrap and existing
 account login continue to work. No test sends real email: tests inspect the encrypted
 outbox or use a fake sender.
+
+## Email links and the optional console
+
+Email links use path-based console routes (no `#` fragment) on the first
+`WEB_ORIGIN` entry:
+
+| Email                      | Link                                           |
+| -------------------------- | ---------------------------------------------- |
+| Account verification       | `<WEB_ORIGIN>/confirm?cnf=<token>`             |
+| Password recovery          | `<WEB_ORIGIN>/recover/end?token=<token>`       |
+| Console account invitation | `<WEB_ORIGIN>/accept-invitation?token=<token>` |
+| Project team invitation    | `<WEB_ORIGIN>/join-project?token=<token>`      |
+
+The console must serve these paths directly (for example with an SPA fallback to
+`index.html`). `WEB_ORIGIN` is only needed for these links and for CORS of the
+optional web console; it is unrelated to `PUBLIC_URL`, which is the API's own
+public base URL. The API runs headless without any console: integrations use
+project API keys over HTTP or the TypeScript SDK, and the default
+`http://localhost:5173` value is harmless when no console is deployed.
 
 ## Passwords, sessions and profile
 
@@ -58,7 +77,7 @@ replacement requests. Unknown, disabled and unverified accounts receive the same
 accepted recovery response. Resetting or changing a password revokes every session
 in the same transaction. **Edit profile → Security** lists active sessions, supports
 individual revocation and allows password changes after checking the current password.
-The legacy `/#/account-security` link opens this modal; security is no longer a
+The `/account-security` link (and the older `/#/account-security`) opens this modal; security is no longer a
 separate sidebar page and is still available before the first project is created.
 
 The existing opaque bearer-session contract is retained for the SDK and console:

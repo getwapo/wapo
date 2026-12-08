@@ -27,14 +27,15 @@ jobs:
         with:
           ref: ${{ inputs.release_tag || github.event.release.tag_name }}
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: pnpm
       - name: Use an OIDC-capable npm CLI
         run: npm install --global npm@11.19.1
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - name: Verify release source and version
         env:
           RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
@@ -43,8 +44,8 @@ jobs:
           RELEASE_COMMIT=$(git rev-parse "$RELEASE_TAG^{commit}")
           git merge-base --is-ancestor "$RELEASE_COMMIT" origin/main
           node scripts/check-sdk-release.mjs "$RELEASE_TAG"
-      - run: pnpm --filter @nubea-ecomm/wapo-sdk build
-      - run: pnpm test:sdk
+      - run: bun run --filter @nubea-ecomm/wapo-sdk build
+      - run: bun run test:sdk
       - name: Inspect package contents
         working-directory: packages/sdk
         run: npm pack --dry-run

@@ -1,0 +1,139 @@
+import type { Page, Webhook } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@wapo/ui/table'
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
+import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import {
+  ConfirmButton,
+  Empty,
+  ErrorNotice,
+  Loading,
+  LoadMore,
+  PageHeader,
+  Panel,
+  Status,
+} from '../components/ui'
+import { WebhookEditor } from '../components/webhook-editor'
+import { WebhookSubscriptions } from '../components/webhook-subscriptions'
+import { useAction, useApi } from '../hooks/use-api'
+import { usePaged } from '../hooks/use-paged'
+
+interface Delivery {
+  attempts: number
+  event: string
+  id: string
+  last_status?: number
+  state: string
+  subscription_id: string
+}
+
+export function WebhooksPage() {
+  const { client, session } = useSession()
+  const { t } = useI18n()
+  const [creating, setCreating] = useState(false)
+  const hooks = usePaged<Webhook>('/v1/webhooks')
+  const deliveries = useApi<Page<Delivery>>('/v1/deliveries', { poll: true })
+  const remove = useAction((id: string) => client.deleteWebhook(id))
+  const retry = useAction((id: string) =>
+    client.request('POST', `/v1/deliveries/${encodeURIComponent(id)}/retry`),
+  )
+
+  return (
+    <>
+      <PageHeader
+        action={
+          <Button
+            disabled={!session?.tenantId}
+            onClick={() => setCreating(true)}
+            size="default"
+            variant="default"
+          >
+            <Plus size={15} /> {t('webhooks.new')}
+          </Button>
+        }
+        description="Suscripciones y entregas de eventos."
+        title="Webhooks"
+      />
+      <ErrorNotice error={hooks.error || remove.error} />
+      {hooks.isLoading && <Loading variant="table" />}
+      {!hooks.isLoading && (
+        <WebhookSubscriptions
+          busy={remove.isPending}
+          hooks={hooks.items}
+          onDelete={(id) => remove.mutateAsync(id)}
+        />
+      )}
+      <Panel
+        className="resource-table"
+        title={t('webhooks.deliveries')}
+      >
+        <ErrorNotice error={deliveries.error || retry.error} />
+        {deliveries.isLoading ? (
+          <Loading variant="table" />
+        ) : deliveries.error ? null : deliveries.data?.data.length ? (
+          <div className="table-scroll">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('webhooks.event')}</TableHead>
+                  <TableHead>{t('common.status')}</TableHead>
+                  <TableHead>{t('webhooks.attempts')}</TableHead>
+                  <TableHead>HTTP</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {deliveries.data.data.map((d) => (
+                  <TableRow key={d.id}>
+                    <TableCell>
+                      <b>{d.event}</b>
+                      <small className="mono">{d.id}</small>
+                    </TableCell>
+                    <TableCell>
+                      <Status value={d.state} />
+                    </TableCell>
+                    <TableCell>{d.attempts}</TableCell>
+                    <TableCell>{d.last_status || '-'}</TableCell>
+                    <TableCell>
+                      {d.state === 'failed' && (
+                        <ConfirmButton
+                          disabled={retry.isPending}
+                          message={t('webhooks.retryDescription')}
+                          onConfirm={() => retry.mutateAsync(d.id)}
+                        >
+                          Reintentar
+                        </ConfirmButton>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        ) : (
+          <Empty title={t('webhooks.noneDeliveries')}>
+            {t('webhooks.noneDeliveriesDescription')}
+          </Empty>
+        )}
+      </Panel>
+      <p className="hint">{t('webhooks.securityHint')}</p>
+      <LoadMore
+        available={hooks.hasNextPage}
+        busy={hooks.isFetchingNextPage}
+        load={() => {
+          void hooks.fetchNextPage()
+        }}
+      />
+      {creating && <WebhookEditor onClose={() => setCreating(false)} />}
+    </>
+  )
+}

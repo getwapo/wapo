@@ -1,0 +1,13 @@
+{
+  "extends": "@wapo/tsconfig/react-app.json",
+  "compilerOptions": {
+    "paths": {
+      "@nubea-ecomm/wapo-sdk": ["../../packages/sdk/src/index.ts"],
+      "@wapo/ui": ["../../packages/ui/src/components"],
+      "@wapo/ui/lib/*": ["../../packages/ui/src/lib/*"],
+      "@wapo/ui/*": ["../../packages/ui/src/components/*"],
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "scripts", "vite.config.ts", "vitest.config.ts"]
+}

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 test.use({ locale: 'en-US', colorScheme: 'dark' })
 test('system defaults, explicit preferences and password feedback work before signup', async ({
@@ -76,7 +76,7 @@ test('account language changes keep the Preferences tab open', async ({
           tenantId: 'preferences-project',
           tenantName: 'Project',
           user,
-          expiresAt: new Date(Date.now() + 3600000).toISOString(),
+          expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
         }),
       ),
     user,
@@ -86,13 +86,14 @@ test('account language changes keep the Preferences tab open', async ({
     const path = new URL(request.url()).pathname
 
     if (path === '/auth/v1/me') {
-      if (request.method() === 'PATCH')
+      if (request.method() === 'PATCH') {
         user = { ...user, ...request.postDataJSON() }
+      }
 
       return route.fulfill({ json: { data: { user } } })
     }
 
-    if (path === '/admin/v1/tenants')
+    if (path === '/admin/v1/tenants') {
       return route.fulfill({
         json: {
           data: [
@@ -100,8 +101,9 @@ test('account language changes keep the Preferences tab open', async ({
           ],
         },
       })
+    }
 
-    if (path === '/v1/project')
+    if (path === '/v1/project') {
       return route.fulfill({
         json: {
           data: {
@@ -111,10 +113,11 @@ test('account language changes keep the Preferences tab open', async ({
           },
         },
       })
+    }
 
     return route.fulfill({ json: { data: [] } })
   })
-  await page.goto('/#/settings')
+  await page.goto('/settings')
   await page.getByRole('tab', { name: 'Preferencias', exact: true }).click()
   await page.getByLabel('Idioma', { exact: true }).click()
   await page.getByRole('option', { name: 'English', exact: true }).click()

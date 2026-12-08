@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 test('documentation guides are readable and the reference loads entirely from this instance', async ({
   page,
@@ -11,8 +11,9 @@ test('documentation guides are readable and the reference loads entirely from th
     if (
       /^https?:/.test(request.url()) &&
       !request.url().startsWith('http://localhost:8080/')
-    )
+    ) {
       external.push(request.url())
+    }
   })
   await page.goto('http://localhost:8080/docs')
   await expect(
@@ -46,7 +47,7 @@ test('documentation guides are readable and the reference loads entirely from th
     .click()
   await expect(
     page.getByRole('heading', { name: 'Messaging API', exact: true }),
-  ).toBeVisible({ timeout: 20000 })
+  ).toBeVisible({ timeout: 20_000 })
   await expect(
     page.getByText('Customers', { exact: true }).first(),
   ).toBeVisible()

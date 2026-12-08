@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import type { Message, MessageReaction } from '../../packages/sdk/src/types'
 
 test('chat layout, quoted replies, reactions and loaders remain stable', async ({
@@ -30,7 +30,7 @@ test('chat layout, quoted replies, reactions and loaders remain stable', async (
           tenantId: 'tenant',
           tenantName: 'Test',
           user,
-          expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+          expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
         }),
       ),
     user,
@@ -78,7 +78,7 @@ test('chat layout, quoted replies, reactions and loaders remain stable', async (
     {
       ...incoming,
       id: 'yesterday',
-      timestamp: new Date(noon.getTime() - 86400_000).toISOString(),
+      timestamp: new Date(noon.getTime() - 86_400_000).toISOString(),
       payload: { type: 'text', text: { body: 'Primer contacto' } },
     },
   ]
@@ -102,7 +102,7 @@ test('chat layout, quoted replies, reactions and loaders remain stable', async (
     last_message: messages[0],
     updated_at: new Date().toISOString(),
     service_window_open: true,
-    service_window_expires_at: new Date(Date.now() + 3600_000).toISOString(),
+    service_window_expires_at: new Date(Date.now() + 3_600_000).toISOString(),
     has_unread: false,
   })
 
@@ -111,16 +111,20 @@ test('chat layout, quoted replies, reactions and loaders remain stable', async (
       path = new URL(request.url()).pathname
     let data: unknown = []
 
-    if (path === '/auth/v1/me') data = { user }
-    else if (path === '/admin/v1/tenants')
+    if (path === '/auth/v1/me') {
+      data = { user }
+    } else if (path === '/admin/v1/tenants') {
       data = [{ id: 'tenant', name: 'Test', status: 'active' }]
-    else if (path === '/v1/connections') data = [connection]
-    else if (path === '/v1/connections/con') data = connection
-    else if (path === '/v1/conversations') {
+    } else if (path === '/v1/connections') {
+      data = [connection]
+    } else if (path === '/v1/connections/con') {
+      data = connection
+    } else if (path === '/v1/conversations') {
       await listReady
       data = [conversation()]
-    } else if (path === '/v1/conversations/chat') data = conversation()
-    else if (path === '/v1/conversations/chat/messages') {
+    } else if (path === '/v1/conversations/chat') {
+      data = conversation()
+    } else if (path === '/v1/conversations/chat/messages') {
       if (request.method() === 'POST') {
         const payload = request.postDataJSON().payload as Record<
           string,
@@ -159,13 +163,14 @@ test('chat layout, quoted replies, reactions and loaders remain stable', async (
             (item) => item.id === context?.message_id,
           )
 
-          if (parent)
+          if (parent) {
             message.reply_to = {
               message_id: parent.id,
               direction: parent.direction,
               payload: parent.payload,
               unavailable: false,
             }
+          }
 
           messages.unshift(message)
         }
@@ -184,7 +189,7 @@ test('chat layout, quoted replies, reactions and loaders remain stable', async (
 
     await route.fulfill({ json: { data } })
   })
-  await page.goto('/#/inbox?chat=chat')
+  await page.goto('/inbox?chat=chat')
   await expect(
     page.getByRole('status', { name: 'Cargando mensajes' }),
   ).toBeVisible()

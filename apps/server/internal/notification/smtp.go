@@ -11,6 +11,8 @@ import (
 	"net/smtp"
 	"strings"
 	"time"
+
+	"wapo.local/server/internal/tlsobserve"
 )
 
 type Message struct {
@@ -26,7 +28,18 @@ type Sender interface {
 
 type SMTPConfig struct {
 	Host, Username, Password, FromAddress, FromName, TLS string
-	Port                                                 int
+	// MinTLS is "1.2" (default) or "1.3". Hybrid post-quantum key exchange
+	// requires TLS 1.3, so "1.3" refuses relays that cannot negotiate it.
+	MinTLS string
+	Port   int
+}
+
+func (c SMTPConfig) minTLSVersion() uint16 {
+	if c.MinTLS == "1.3" {
+		return tls.VersionTLS13
+	}
+
+	return tls.VersionTLS12
 }
 
 type SMTPSender struct{ Config SMTPConfig }
@@ -44,7 +57,7 @@ func (s SMTPSender) Send(ctx context.Context, message Message) error {
 		err        error
 	)
 
-	tlsConfig := &tls.Config{MinVersion: tls.VersionTLS12, ServerName: s.Config.Host}
+	tlsConfig := &tls.Config{MinVersion: s.Config.minTLSVersion(), ServerName: s.Config.Host}
 
 	if s.Config.TLS == "tls" {
 		connection, err = tls.DialWithDialer(&dialer, "tcp", address, tlsConfig)
@@ -79,6 +92,10 @@ func (s SMTPSender) Send(ctx context.Context, message Message) error {
 		if err = client.StartTLS(tlsConfig); err != nil {
 			return err
 		}
+	}
+
+	if state, ok := client.TLSConnectionState(); ok {
+		tlsobserve.Record("smtp", s.Config.Host, &state)
 	}
 
 	if s.Config.Username != "" {

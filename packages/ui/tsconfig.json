@@ -1,0 +1,11 @@
+{
+  "extends": "@wapo/tsconfig/react-library.json",
+  "compilerOptions": {
+    "paths": {
+      "@wapo/ui": ["./src/components"],
+      "@wapo/ui/lib/*": ["./src/lib/*"],
+      "@wapo/ui/*": ["./src/components/*"]
+    }
+  },
+  "include": ["src", "vitest.config.ts"]
+}

@@ -1,0 +1,110 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Biome (via Ultracite, see biome.jsonc) is the main linter and the only
+  // formatter. oxlint only hosts what Biome cannot do, carried over from the old
+  // eslint.config.mjs, so its own categories stay off and the `rules` below are
+  // the complete surface of this file:
+  //   - eslint-plugin-react-hooks v7 (rules of hooks + React Compiler checks)
+  //   - eslint-plugin-react-refresh only-export-components
+  //   - padding-line-between-statements (via @stylistic, a JS plugin)
+  // Unused variables/imports are covered by Biome (noUnusedVariables/Imports).
+  "plugins": ["react"],
+  "jsPlugins": ["@stylistic/eslint-plugin"],
+  "categories": {
+    "correctness": "off",
+    "suspicious": "off",
+    "pedantic": "off",
+    "perf": "off",
+    "style": "off",
+    "restriction": "off",
+    "nursery": "off"
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.astro/**",
+    "**/.tanstack/**",
+    "apps/server/**",
+    "packages/docs/vendor/**",
+    "apps/console/src/routeTree.gen.ts"
+  ],
+  "overrides": [
+    {
+      "files": ["**/*.{ts,tsx,js,mjs}"],
+      "rules": {
+        "@stylistic/padding-line-between-statements": [
+          "error",
+          { "blankLine": "always", "prev": "import", "next": "*" },
+          { "blankLine": "never", "prev": "import", "next": "import" },
+          {
+            "blankLine": "always",
+            "prev": ["const", "let", "var"],
+            "next": "*"
+          },
+          {
+            "blankLine": "never",
+            "prev": ["const", "let", "var"],
+            "next": ["const", "let", "var"]
+          },
+          {
+            "blankLine": "always",
+            "prev": "*",
+            "next": ["if", "for", "while", "do", "switch", "try"]
+          },
+          {
+            "blankLine": "always",
+            "prev": ["if", "for", "while", "do", "switch", "try"],
+            "next": "*"
+          },
+          { "blankLine": "always", "prev": "*", "next": "return" },
+          { "blankLine": "always", "prev": "*", "next": ["function", "class"] },
+          { "blankLine": "always", "prev": ["function", "class"], "next": "*" },
+          { "blankLine": "always", "prev": "*", "next": "export" },
+          { "blankLine": "always", "prev": "export", "next": "*" },
+          // Biome's organizeImports also sorts `export … from` blocks and joins
+          // them; requiring blank lines between them would fight it.
+          { "blankLine": "any", "prev": "export", "next": "export" }
+        ]
+      }
+    },
+    {
+      // Same scope as the old eslint.config.mjs: the console and the shared
+      // shadcn/ui package (@wapo/ui).
+      "files": [
+        "apps/console/src/**/*.{ts,tsx}",
+        "packages/ui/src/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        // eslint-plugin-react-hooks 7 `recommended`, minus set-state-in-effect
+        // (disabled in the old config too). `config`/`gating` only configure the
+        // compiler and have no oxlint equivalent. exhaustive-deps lives here,
+        // not in Biome, to keep ESLint's semantics.
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+        "react/static-components": "error",
+        "react/use-memo": "error",
+        "react/preserve-manual-memoization": "error",
+        "react/incompatible-library": "error",
+        "react/immutability": "error",
+        "react/globals": "error",
+        "react/refs": "error",
+        "react/error-boundaries": "error",
+        "react/purity": "error",
+        "react/set-state-in-render": "error",
+        "react/unsupported-syntax": "error",
+        "react/only-export-components": [
+          "error",
+          {
+            "allowConstantExport": true,
+            "allowExportNames": ["buttonVariants", "badgeVariants"]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "react/only-export-components": "off"
+      }
+    }
+  ]
+}

@@ -1,40 +1,71 @@
 {
   "name": "wapo",
-  "private": true,
   "version": "0.1.0",
-  "packageManager": "pnpm@11.5.2",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "typescript": "~5.9.3",
+      "@types/node": "^22.20.5",
+      "react": "^19.2.0",
+      "react-dom": "^19.2.0",
+      "@types/react": "^19.2.0",
+      "@types/react-dom": "^19.2.0",
+      "vite": "^8.3.4",
+      "vitest": "^5.0.5",
+      "tailwindcss": "^4.3.3",
+      "@tailwindcss/vite": "^4.3.3",
+      "@tanstack/react-start": "1.169.4",
+      "@tanstack/react-router": "1.170.46",
+      "@vitejs/plugin-react": "^6.1.2",
+      "radix-ui": "^1.8.1",
+      "lucide-react": "^1.59.0",
+      "motion": "^14.3.0",
+      "recharts": "^3.10.1",
+      "jsdom": "^30.1.3",
+      "@testing-library/jest-dom": "^7.0.1",
+      "@testing-library/react": "^16.3.3",
+      "@testing-library/user-event": "^14.6.8"
+    }
+  },
   "scripts": {
-    "dev": "pnpm --filter @wapo/web dev",
-    "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck && tsc -p tsconfig.tools.json",
-    "test:sdk": "node --test packages/sdk/test/*.test.mjs",
+    "build": "turbo run build",
+    "check": "ultracite check && oxlint --deny-warnings apps packages scripts tests",
+    "dev": "turbo run dev --filter=@wapo/console",
+    "fix": "ultracite fix",
+    "postinstall": "node scripts/copy-docs-assets.mjs",
+    "test": "turbo run build --filter=@nubea-ecomm/wapo-sdk && bun run test:sdk && bun run test:sdk-release && bun run test:console && bun run test:openapi && bun run test:migrations && bun run test:deploy",
+    "test:console": "turbo run test --filter=@wapo/console --filter=@wapo/ui",
     "test:contract": "node --test scripts/upstream-contract.test.mjs",
-    "test:openapi": "node scripts/check-openapi.mjs",
-    "test:migrations": "node --test scripts/check-migrations.test.mjs && node scripts/check-migrations.mjs",
-    "test:sdk-release": "node --test scripts/check-sdk-release.test.mjs && node scripts/check-sdk-release.mjs",
-    "format": "prettier --write . && eslint . --fix",
-    "format:check": "prettier --check .",
-    "lint": "eslint . --max-warnings 0",
-    "test:web": "pnpm --filter @wapo/web test",
-    "test": "pnpm --filter @nubea-ecomm/wapo-sdk build && pnpm test:sdk && pnpm test:sdk-release && pnpm test:web && pnpm test:openapi && pnpm test:migrations",
+    "test:deploy": "node --test scripts/check-deploy-env.test.mjs && node scripts/check-deploy-env.mjs",
     "test:e2e": "playwright test",
     "test:landing": "playwright test --config playwright.landing.config.ts",
-    "postinstall": "node scripts/copy-docs-assets.mjs"
+    "test:migrations": "node --test scripts/check-migrations.test.mjs && node scripts/check-migrations.mjs",
+    "test:openapi": "node scripts/check-openapi.mjs",
+    "test:sdk": "node --test packages/sdk/test/*.test.mjs",
+    "test:sdk-release": "node --test scripts/check-sdk-release.test.mjs && node scripts/check-sdk-release.mjs",
+    "typecheck": "turbo run typecheck && tsc -p tsconfig.tools.json"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
-    "@eslint/js": "^10.0.1",
+    "@biomejs/biome": "2.5.15",
     "@playwright/test": "^1.64.1",
-    "@scalar/api-reference": "1.75.0",
-    "@types/node": "^22.20.5",
-    "eslint": "^10.13.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.7",
-    "globals": "^17.13.0",
-    "prettier": "^3.9.10",
-    "prettier-plugin-astro": "^0.14.1",
-    "typescript": "~5.9.3",
-    "typescript-eslint": "^8.71.2"
-  }
+    "@scalar/api-reference": "1.87.0",
+    "@stylistic/eslint-plugin": "6.0.1",
+    "@types/node": "catalog:",
+    "oxlint": "1.83.0",
+    "turbo": "^2.11.14",
+    "typescript": "catalog:",
+    "ultracite": "7.10.6"
+  },
+  "packageManager": "bun@1.3.14",
+  "trustedDependencies": [
+    "esbuild"
+  ]
 }

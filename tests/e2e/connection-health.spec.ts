@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures'
+import { expect, test } from './fixtures'
 
 test('connection diagnostics show billing errors and allow a fresh check', async ({
   page,
@@ -30,7 +30,7 @@ test('connection diagnostics show billing errors and allow a fresh check', async
         data: {
           user,
           token: 'health-test-session',
-          expires_at: new Date(Date.now() + 3600000).toISOString(),
+          expires_at: new Date(Date.now() + 3_600_000).toISOString(),
         },
       },
     }),
@@ -61,7 +61,9 @@ test('connection diagnostics show billing errors and allow a fresh check', async
     const url = new URL(route.request().url())
 
     if (url.pathname.endsWith('/health')) {
-      if (route.request().method() === 'POST') refreshed = true
+      if (route.request().method() === 'POST') {
+        refreshed = true
+      }
 
       return route.fulfill({
         json: {
@@ -99,8 +101,9 @@ test('connection diagnostics show billing errors and allow a fresh check', async
       })
     }
 
-    if (url.pathname.endsWith('/health-ui'))
+    if (url.pathname.endsWith('/health-ui')) {
       return route.fulfill({ json: { data: connection } })
+    }
 
     return route.fulfill({ json: { data: [connection] } })
   })
@@ -113,7 +116,7 @@ test('connection diagnostics show billing errors and allow a fresh check', async
   await expect(
     page.getByRole('heading', { name: 'Vista general', exact: true }),
   ).toBeVisible()
-  await page.goto('/#/connections/health-ui?tab=health')
+  await page.goto('/connections/health-ui?tab=health')
   await expect(
     page.getByRole('heading', { name: 'Diagnóstico', exact: true }),
   ).toBeVisible()

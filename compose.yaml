@@ -37,12 +37,14 @@ services:
     command: ['worker']
     depends_on:
       migrate: { condition: service_completed_successfully }
-  web:
+  console:
     build:
       context: .
-      dockerfile: apps/web/Dockerfile
-      args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+      dockerfile: apps/console/Dockerfile
+    environment:
+      WAPO_API_URL: ${WAPO_API_URL:-http://localhost:8080}
+    read_only: true
+    tmpfs: ['/tmp']
     profiles: ['dashboard']
     ports: ['127.0.0.1:5173:8080']
     restart: unless-stopped

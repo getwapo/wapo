@@ -1,0 +1,28 @@
+# Optional Wapo console on Fly.io. deploy.sh sets `app`, WAPO_API_URL and the image.
+#   fly deploy --config deploy/fly/fly.console.toml --app <app>-console \
+#     --image ghcr.io/getwapo/wapo-console:<version> --env WAPO_API_URL=https://<app>.fly.dev
+
+app = "wapo-console"
+primary_region = "iad"
+
+[env]
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Stateless; it can sleep between visits.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/healthz"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

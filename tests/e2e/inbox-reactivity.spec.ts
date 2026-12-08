@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import type { Message } from '../../packages/sdk/src/types'
 
 test('inbox shows pending replies immediately and only marks actual read receipts blue', async ({
@@ -61,7 +61,7 @@ test('inbox shows pending replies immediately and only marks actual read receipt
     last_message: messages[0],
     updated_at: new Date().toISOString(),
     service_window_open: true,
-    service_window_expires_at: new Date(Date.now() + 3600_000).toISOString(),
+    service_window_expires_at: new Date(Date.now() + 3_600_000).toISOString(),
   })
   let release!: () => void
   const sendReady = new Promise<void>((resolve) => {
@@ -72,14 +72,19 @@ test('inbox shows pending replies immediately and only marks actual read receipt
     const path = new URL(route.request().url()).pathname
     let data: unknown = []
 
-    if (path === '/auth/v1/me') data = { user }
-    else if (path === '/admin/v1/tenants')
+    if (path === '/auth/v1/me') {
+      data = { user }
+    } else if (path === '/admin/v1/tenants') {
       data = [{ id: 'tenant', name: 'Test', status: 'active' }]
-    else if (path === '/v1/connections') data = [connection]
-    else if (path === '/v1/connections/con') data = connection
-    else if (path === '/v1/conversations') data = [conversation()]
-    else if (path === '/v1/conversations/chat') data = conversation()
-    else if (path === '/v1/conversations/chat/messages') {
+    } else if (path === '/v1/connections') {
+      data = [connection]
+    } else if (path === '/v1/connections/con') {
+      data = connection
+    } else if (path === '/v1/conversations') {
+      data = [conversation()]
+    } else if (path === '/v1/conversations/chat') {
+      data = conversation()
+    } else if (path === '/v1/conversations/chat/messages') {
       if (route.request().method() === 'POST') {
         await sendReady
         const body = route.request().postDataJSON() as {
@@ -108,7 +113,7 @@ test('inbox shows pending replies immediately and only marks actual read receipt
 
     await route.fulfill({ json: { data } })
   })
-  await page.goto('/#/inbox?chat=chat')
+  await page.goto('/inbox?chat=chat')
   await expect(page.getByLabel('Responder conversación')).toBeVisible()
   await page.getByLabel('Responder conversación').fill('Respuesta inmediata')
   await page.getByRole('button', { name: 'Enviar', exact: true }).click()

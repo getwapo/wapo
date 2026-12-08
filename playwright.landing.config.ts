@@ -1,10 +1,10 @@
-import { defineConfig } from '@playwright/test'
 import { existsSync } from 'node:fs'
+import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests/landing',
   workers: 1,
-  timeout: 30000,
+  timeout: 30_000,
   use: {
     baseURL: 'http://127.0.0.1:4322',
     viewport: { width: 1440, height: 1000 },
@@ -21,8 +21,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command:
-      'pnpm --filter @wapo/landing exec astro preview --ignore-lock --host 127.0.0.1 --port 4322',
+    command: 'bunx astro preview --ignore-lock --host 127.0.0.1 --port 4322',
+    cwd: 'apps/web',
     url: 'http://127.0.0.1:4322',
     reuseExistingServer: false,
   },
