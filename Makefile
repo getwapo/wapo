@@ -23,11 +23,11 @@ lint-go:
 	$(GOLANGCI_LINT_RUN) fmt --diff
 	$(GOLANGCI_LINT_RUN) run ./...
 check:
-	pnpm format:check
-	pnpm lint
-	pnpm typecheck
-	pnpm build
-	pnpm test
+	bun run format:check
+	bun run lint
+	bun run typecheck
+	bun run build
+	bun run test
 	$(MAKE) lint-go
 	$(MAKE) test-go
 

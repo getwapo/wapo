@@ -13,3 +13,5 @@ test-results/
 playwright-report/
 
 packages/docs/vendor/
+.turbo/
+apps/server/bin/

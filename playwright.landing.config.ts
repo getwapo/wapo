@@ -21,8 +21,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command:
-      'pnpm --filter @wapo/web exec astro preview --ignore-lock --host 127.0.0.1 --port 4322',
+    command: 'bunx astro preview --ignore-lock --host 127.0.0.1 --port 4322',
+    cwd: 'apps/web',
     url: 'http://127.0.0.1:4322',
     reuseExistingServer: false,
   },

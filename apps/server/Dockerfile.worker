@@ -1,11 +1,12 @@
-FROM node:22-alpine AS docs
+FROM oven/bun:1.3.14-alpine AS docs
 WORKDIR /src
-RUN npm install --global pnpm@11.5.2
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json bun.lock bunfig.toml ./
 COPY apps/console/package.json apps/console/package.json
+COPY apps/server/package.json apps/server/package.json
+COPY apps/web/package.json apps/web/package.json
 COPY packages/sdk/package.json packages/sdk/package.json
 COPY scripts/copy-docs-assets.mjs scripts/copy-docs-assets.mjs
-RUN pnpm install --frozen-lockfile
+RUN bun install --frozen-lockfile
 FROM golang:1.26-alpine AS build
 WORKDIR /src
 COPY apps/server/go.mod apps/server/go.sum ./

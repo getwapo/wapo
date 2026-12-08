@@ -1,0 +1,4 @@
+[install]
+# Match pnpm's supply-chain default: ignore versions published less than a day ago.
+# CI installs with --frozen-lockfile, so pinned versions in bun.lock are unaffected.
+minimumReleaseAge = 86400

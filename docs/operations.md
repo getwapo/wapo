@@ -179,7 +179,7 @@ Verify the actual production image, not only the Vite development server:
 ```bash
 docker build -t wapo-console-check -f apps/console/Dockerfile .
 docker run --rm -d --name wapo-console-check -p 127.0.0.1:4173:8080 wapo-console-check
-pnpm exec playwright test --config playwright.production.config.ts
+bunx playwright test --config playwright.production.config.ts
 docker stop wapo-console-check
 ```
 

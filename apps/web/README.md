@@ -19,9 +19,9 @@ English as `x-default`. Static hosts should serve Astro's generated redirect pag
 for `/en` (or configure an equivalent permanent HTTP redirect).
 
 ```bash
-pnpm --filter @wapo/web dev
-pnpm --filter @wapo/web build
-pnpm test:landing
+bun run --filter @wapo/web dev
+bun run --filter @wapo/web build
+bun run test:landing
 ```
 
 The build output is `apps/web/dist` and can be published by any static host.

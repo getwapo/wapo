@@ -90,7 +90,7 @@ async function loadReference() {
     await new Promise((resolve, reject) => {
       const script = window.document.createElement('script')
 
-      script.src = '/docs/assets/scalar.js?v=1.75.0'
+      script.src = '/docs/assets/scalar.js?v=1.87.0'
       script.onload = resolve
       script.onerror = reject
       window.document.head.append(script)

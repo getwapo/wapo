@@ -23,7 +23,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'pnpm dev --host 127.0.0.1',
+    command: 'bun run dev',
+    cwd: 'apps/console',
     url: 'http://127.0.0.1:5173',
     reuseExistingServer: !process.env.CI,
   },

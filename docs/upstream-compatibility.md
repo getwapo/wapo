@@ -41,7 +41,7 @@ time. Historical coexistence snapshots are exposed separately through `/v1/event
 
 ## Verification
 
-`pnpm test:contract` exercises message, template, customer, phone, setup, webhook
+`bun run test:contract` exercises message, template, customer, phone, setup, webhook
 and media requests against a local fake upstream server. It checks routing,
 authentication and payload compatibility without contacting a production service.
 
