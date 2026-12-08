@@ -26,25 +26,25 @@ export function UserAvatar({
 
   return (
     <svg
-      role="img"
       aria-label={`Avatar de ${name}`}
-      viewBox="0 0 40 40"
       className={`shrink-0 rounded-lg ${className}`}
+      role="img"
+      viewBox="0 0 40 40"
     >
       <rect
-        width="40"
+        fill={bg}
         height="40"
         rx="8"
-        fill={bg}
+        width="40"
       />
       <g transform={`rotate(${tilt} 20 20)`}>
         <rect
-          x="7"
-          y="6"
-          width="26"
+          fill={face}
           height="31"
           rx={hash % 2 ? 13 : 9}
-          fill={face}
+          width="26"
+          x="7"
+          y="6"
         />
         {hash % 2 ? (
           <path
@@ -60,21 +60,21 @@ export function UserAvatar({
         <circle
           cx="15"
           cy="22"
-          r="1.5"
           fill={ink}
+          r="1.5"
         />
         <circle
           cx="25"
           cy="22"
-          r="1.5"
           fill={ink}
+          r="1.5"
         />
         <path
           d={hash % 3 ? 'M16 28Q20 32 24 28' : 'M17 29H23'}
           fill="none"
           stroke={ink}
-          strokeWidth="1.6"
           strokeLinecap="round"
+          strokeWidth="1.6"
         />
       </g>
     </svg>

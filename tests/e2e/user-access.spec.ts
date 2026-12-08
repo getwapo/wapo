@@ -1,4 +1,4 @@
-import { test, expect, env } from './fixtures'
+import { env, expect, test } from './fixtures'
 
 test('admin assigns a viewer to one project and the viewer cannot write or access other projects', async ({
   page,

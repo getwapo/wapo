@@ -1,12 +1,12 @@
+import { Button } from '@wapo/ui/button'
+import { SelectField } from '@wapo/ui/select-field'
 import { useState } from 'react'
 import { useI18n } from '../app/i18n'
 import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
-import { teamRoles, type TeamMember } from '../lib/team'
+import { type TeamMember, teamRoles } from '../lib/team'
 import { FormDialog } from './form-dialog'
 import { ErrorNotice, Field } from './ui'
-import { Button } from '@wapo/ui/button'
-import { SelectField } from '@wapo/ui/select-field'
 
 export function MemberRoleDialog({
   member,
@@ -25,12 +25,14 @@ export function MemberRoleDialog({
 
   return (
     <FormDialog
-      title={t('team.editAccess')}
+      contentClassName="sm:max-w-md"
       description={`${member.name} · ${member.email}`}
       onClose={() => {
-        if (!save.isPending) onClose()
+        if (!save.isPending) {
+          onClose()
+        }
       }}
-      contentClassName="sm:max-w-md"
+      title={t('team.editAccess')}
     >
       <form
         className="form-stack"
@@ -41,9 +43,9 @@ export function MemberRoleDialog({
       >
         <Field label={t('team.memberRole')}>
           <SelectField
-            value={role}
-            onValueChange={setRole}
             disabled={save.isPending}
+            onValueChange={setRole}
+            value={role}
           >
             {teamRoles.map(([value, key]) => (
               <option
@@ -58,10 +60,10 @@ export function MemberRoleDialog({
         <ErrorNotice error={save.error} />
         <div className="flex justify-end gap-2">
           <Button
-            type="button"
-            variant="outline"
             disabled={save.isPending}
             onClick={onClose}
+            type="button"
+            variant="outline"
           >
             {t('common.cancel')}
           </Button>

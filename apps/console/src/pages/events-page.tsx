@@ -1,29 +1,29 @@
-import { useEffect, useState } from 'react'
 import type { LogEntry } from '@nubea-ecomm/wapo-sdk'
-import { Search, RefreshCw, Pause, Play, AlertTriangle } from 'lucide-react'
-import { usePaged } from '../hooks/use-paged'
-import {
-  PageHeader,
-  Empty,
-  ErrorNotice,
-  Loading,
-  LoadMore,
-} from '../components/ui'
 import { Button } from '@wapo/ui/button'
 import { Input } from '@wapo/ui/input'
 import { NativeSelect } from '@wapo/ui/native-select'
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@wapo/ui/table'
-import { LogDetail } from '../components/log-detail'
+import { AlertTriangle, Pause, Play, RefreshCw, Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useI18n } from '../app/i18n'
-import { currentLocale } from '../lib/locale'
+import { LogDetail } from '../components/log-detail'
 import { LogSource } from '../components/log-presentation'
+import {
+  Empty,
+  ErrorNotice,
+  Loading,
+  LoadMore,
+  PageHeader,
+} from '../components/ui'
+import { usePaged } from '../hooks/use-paged'
+import { currentLocale } from '../lib/locale'
 import { logSources, logStatus } from '../lib/logs'
 
 export function EventsPage() {
@@ -43,11 +43,17 @@ export function EventsPage() {
   }, [search])
   const params = new URLSearchParams({ range })
 
-  if (source) params.set('source', source)
+  if (source) {
+    params.set('source', source)
+  }
 
-  if (query) params.set('search', query)
+  if (query) {
+    params.set('search', query)
+  }
 
-  if (errors) params.set('errors_only', 'true')
+  if (errors) {
+    params.set('errors_only', 'true')
+  }
 
   const logs = usePaged<LogEntry>(`/v1/logs?${params}`, live)
   const entries = [
@@ -57,44 +63,45 @@ export function EventsPage() {
   return (
     <>
       <PageHeader
-        readOnlyAction
-        title="Observabilidad"
-        description={t('events.description')}
         action={
           <div className="flex gap-2">
             <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setLive(!live)}
               aria-pressed={live}
+              onClick={() => setLive(!live)}
+              size="sm"
+              variant="outline"
             >
               {live ? <Pause /> : <Play />}
               {live ? 'Pausar' : 'Reanudar'}
             </Button>
             <Button
-              variant="outline"
-              size="icon-sm"
               aria-label="Actualizar registros"
               disabled={logs.isFetching}
               onClick={() => void logs.refetch()}
+              size="icon-sm"
+              variant="outline"
             >
               <RefreshCw className={logs.isFetching ? 'animate-spin' : ''} />
             </Button>
           </div>
         }
+        description={t('events.description')}
+        readOnlyAction
+        title="Observabilidad"
       />
+      {/* biome-ignore lint/a11y/useSemanticElements: a group of toggle buttons, not a form <fieldset> */}
       <div
+        aria-label="Origen de registros"
         className="mb-4 flex flex-wrap gap-2"
         role="group"
-        aria-label="Origen de registros"
       >
         {logSources.map((item) => (
           <Button
+            aria-pressed={source === item.id}
             key={item.id}
+            onClick={() => setSource(item.id)}
             size="sm"
             variant={source === item.id ? 'secondary' : 'outline'}
-            aria-pressed={source === item.id}
-            onClick={() => setSource(item.id)}
           >
             {item.color && (
               <span className={`size-2 rounded-full ${item.color}`} />
@@ -107,19 +114,19 @@ export function EventsPage() {
         <div className="relative min-w-48 flex-1">
           <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
           <Input
-            className="pl-9"
             aria-label={t('events.search')}
-            placeholder={t('events.searchPlaceholder')}
+            className="pl-9"
             maxLength={200}
-            value={search}
             onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('events.searchPlaceholder')}
+            value={search}
           />
         </div>
         <div className="w-40">
           <NativeSelect
             aria-label={t('events.period')}
-            value={range}
             onChange={(event) => setRange(event.target.value)}
+            value={range}
           >
             <option value="1h">{t('events.lastHour')}</option>
             <option value="24h">{t('events.last24Hours')}</option>
@@ -128,9 +135,9 @@ export function EventsPage() {
           </NativeSelect>
         </div>
         <Button
-          variant={errors ? 'secondary' : 'outline'}
           aria-pressed={errors}
           onClick={() => setErrors(!errors)}
+          variant={errors ? 'secondary' : 'outline'}
         >
           <AlertTriangle />
           {t('events.onlyErrors')}
@@ -154,11 +161,11 @@ export function EventsPage() {
           <TableBody>
             {entries.map((entry) => (
               <TableRow
-                key={entry.id}
                 className="cursor-pointer"
+                key={entry.id}
                 onClick={() => setSelected(entry)}
               >
-                <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+                <TableCell className="whitespace-nowrap font-mono text-muted-foreground text-xs">
                   {new Date(entry.created_at).toLocaleString(currentLocale(), {
                     month: 'short',
                     day: '2-digit',
@@ -172,30 +179,31 @@ export function EventsPage() {
                 </TableCell>
                 <TableCell>
                   <button
-                    className="max-w-96 truncate text-left text-sm font-medium text-foreground hover:underline"
+                    className="max-w-96 truncate text-left font-medium text-foreground text-sm hover:underline"
                     onClick={(event) => {
                       event.stopPropagation()
                       setSelected(entry)
                     }}
+                    type="button"
                   >
                     {entry.summary}
                   </button>
                 </TableCell>
                 <TableCell>
                   <span
-                    className="block max-w-80 truncate text-xs text-muted-foreground"
+                    className="block max-w-80 truncate text-muted-foreground text-xs"
                     title={entry.details}
                   >
                     {entry.details || '-'}
                   </span>
                 </TableCell>
-                <TableCell className="font-mono text-xs text-muted-foreground">
+                <TableCell className="font-mono text-muted-foreground text-xs">
                   {entry.duration_ms === null
                     ? '-'
                     : `${entry.duration_ms.toFixed(1)} ms`}
                 </TableCell>
                 <TableCell
-                  className={`text-right font-mono text-xs whitespace-nowrap ${entry.is_error ? 'text-destructive' : 'text-muted-foreground'}`}
+                  className={`whitespace-nowrap text-right font-mono text-xs ${entry.is_error ? 'text-destructive' : 'text-muted-foreground'}`}
                 >
                   {logStatus(entry)}
                 </TableCell>
@@ -204,11 +212,11 @@ export function EventsPage() {
           </TableBody>
         </Table>
         {logs.isLoading && <Loading variant="table" />}
-        {!logs.isLoading && !logs.error && !entries.length && (
+        {!(logs.isLoading || logs.error || entries.length) && (
           <Empty title={t('events.none')}>{t('noResults')}</Empty>
         )}
       </div>
-      <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+      <div className="mt-3 flex items-center justify-between text-muted-foreground text-xs">
         <span>{entries.length} registros cargados</span>
         <span>{live ? t('events.live') : t('events.paused')}</span>
       </div>

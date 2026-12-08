@@ -15,17 +15,29 @@ export function permissions(session: Session | null) {
   const canWrite = role === 'admin' || role === 'member'
 
   function canVisit(path: string) {
-    if (path === '/account-security') return Boolean(session?.user)
+    if (path === '/account-security') {
+      return Boolean(session?.user)
+    }
 
-    if (path === '/users') return canManagePlatform
+    if (path === '/users') {
+      return canManagePlatform
+    }
 
-    if (path === '/tenants') return session?.role === 'operator'
+    if (path === '/tenants') {
+      return session?.role === 'operator'
+    }
 
-    if (path === '/members') return canManageProject && Boolean(session?.user)
+    if (path === '/members') {
+      return canManageProject && Boolean(session?.user)
+    }
 
-    if (path === '/api-keys') return canManageProject
+    if (path === '/api-keys') {
+      return canManageProject
+    }
 
-    if (role === 'billing') return ['/', '/settings'].includes(path)
+    if (role === 'billing') {
+      return ['/', '/settings'].includes(path)
+    }
 
     return true
   }

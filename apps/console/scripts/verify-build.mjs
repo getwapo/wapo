@@ -2,7 +2,7 @@
 // build did not emit. Stylesheets imported with `?url` are compiled once per
 // Vite environment, so any difference between them (e.g. Tailwind scanning
 // other files) would ship a console without styles.
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = new URL('../dist/', import.meta.url).pathname
@@ -12,12 +12,17 @@ function scan(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
 
-    if (entry.isDirectory()) scan(path)
-    else if (entry.name.endsWith('.mjs'))
+    if (entry.isDirectory()) {
+      scan(path)
+    } else if (entry.name.endsWith('.mjs')) {
       for (const [asset] of readFileSync(path, 'utf8').matchAll(
         /\/assets\/[\w.-]+\.css/g,
-      ))
-        if (!existsSync(join(root, 'public', asset))) missing.add(asset)
+      )) {
+        if (!existsSync(join(root, 'public', asset))) {
+          missing.add(asset)
+        }
+      }
+    }
   }
 }
 

@@ -1,11 +1,11 @@
-import { FormDialog } from './form-dialog'
-import { Textarea } from '@wapo/ui/textarea'
-import { Input } from '@wapo/ui/input'
-import { Button } from '@wapo/ui/button'
-import { useState } from 'react'
 import type { Customer } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { Textarea } from '@wapo/ui/textarea'
+import { useState } from 'react'
 import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
+import { FormDialog } from './form-dialog'
 import { ErrorNotice, Field } from './ui'
 
 export function CustomerEditor({
@@ -25,8 +25,13 @@ export function CustomerEditor({
   const save = useAction(async () => {
     const parsed: unknown = JSON.parse(metadata)
 
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
       throw new Error('Metadata debe ser un objeto JSON.')
+    }
 
     const input = {
       name,
@@ -35,16 +40,19 @@ export function CustomerEditor({
       metadata: parsed as Record<string, unknown>,
     }
 
-    if (customer) await client.updateCustomer(customer.id, input)
-    else await client.createCustomer(input)
+    if (customer) {
+      await client.updateCustomer(customer.id, input)
+    } else {
+      await client.createCustomer(input)
+    }
 
     onClose()
   })
 
   return (
     <FormDialog
-      title={customer ? 'Editar customer' : 'Nuevo customer'}
       onClose={onClose}
+      title={customer ? 'Editar customer' : 'Nuevo customer'}
     >
       <form
         className="form-stack"
@@ -56,49 +64,49 @@ export function CustomerEditor({
         <Field label="Nombre">
           <Input
             autoFocus
-            value={name}
             onChange={(e) => setName(e.target.value)}
             required
+            value={name}
           />
         </Field>
         <div className="form-grid">
           <Field label="ID externo">
             <Input
-              value={external}
               onChange={(e) => setExternal(e.target.value)}
               placeholder="store-123"
+              value={external}
             />
           </Field>
           <Field label="Email">
             <Input
+              onChange={(e) => setEmail(e.target.value)}
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
             />
           </Field>
         </div>
         <Field label="Metadata (JSON)">
           <Textarea
             className="code-input"
+            onChange={(e) => setMetadata(e.target.value)}
             rows={5}
             value={metadata}
-            onChange={(e) => setMetadata(e.target.value)}
           />
         </Field>
         <ErrorNotice error={save.error} />
         <div className="row-actions">
           <Button
-            variant="outline"
+            onClick={onClose}
             size="default"
             type="button"
-            onClick={onClose}
+            variant="outline"
           >
             Cancelar
           </Button>
           <Button
-            variant="default"
-            size="default"
             disabled={save.isPending}
+            size="default"
+            variant="default"
           >
             {save.isPending ? 'Guardando…' : 'Guardar customer'}
           </Button>

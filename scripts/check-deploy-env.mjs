@@ -26,11 +26,14 @@ export function tomlEnvKeys(text) {
   for (const raw of text.split('\n')) {
     const line = raw.trim()
 
-    if (line.startsWith('[')) inEnv = line === '[env]'
-    else if (inEnv) {
+    if (line.startsWith('[')) {
+      inEnv = line === '[env]'
+    } else if (inEnv) {
       const m = /^([A-Z_][A-Z0-9_]*)\s*=/.exec(line)
 
-      if (m) keys.add(m[1])
+      if (m) {
+        keys.add(m[1])
+      }
     }
   }
 
@@ -49,13 +52,16 @@ export function flyScriptVars(text) {
       re.lastIndex = 0
       const m = re.exec(part)
 
-      if (m) out[m[1] === 'put' ? m[2] : 'server'].add(m[3])
+      if (m) {
+        out[m[1] === 'put' ? m[2] : 'server'].add(m[3])
+      }
     }
   }
 
   // `fly mpg attach` sets DATABASE_URL unless --variable-name says otherwise.
-  if (/fly mpg attach\b(?![^\n]*--variable-name)/.test(text))
+  if (/fly mpg attach\b(?![^\n]*--variable-name)/.test(text)) {
     out.server.add('DATABASE_URL')
+  }
 
   return out
 }
@@ -74,7 +80,9 @@ export function readYamlRecipe(text) {
   let blockIndent = 0
 
   for (const raw of text.split('\n')) {
-    if (!raw.trim() || raw.trim().startsWith('#')) continue
+    if (!raw.trim() || raw.trim().startsWith('#')) {
+      continue
+    }
 
     const indent = raw.length - raw.trimStart().length
     const line = raw.trim()
@@ -87,13 +95,16 @@ export function readYamlRecipe(text) {
       continue
     }
 
-    if (!kv) continue
+    if (!kv) {
+      continue
+    }
 
     const [, key, value] = kv
 
     if (section === 'variables') {
       if (indent === 2) {
-        current = variables[key] = {}
+        current = {}
+        variables[key] = current
       } else if (current && (key === 'minLength' || key === 'maxLength')) {
         current[key] = Number(value)
       }
@@ -101,16 +112,21 @@ export function readYamlRecipe(text) {
       continue
     }
 
-    if (section !== 'services') continue
+    if (section !== 'services') {
+      continue
+    }
 
     if (indent === 2) {
-      current = services[key] = { env: new Map() }
+      current = { env: new Map() }
+      services[key] = current
       block = null
     } else if (current && indent === 4) {
       block = key === 'env' || key === 'environment' ? key : null
       blockIndent = indent
 
-      if (key === 'image' || key === 'preset') current[key] = unquote(value)
+      if (key === 'image' || key === 'preset') {
+        current[key] = unquote(value)
+      }
     } else if (current && block && indent > blockIndent && NAME.test(key)) {
       current.env.set(key, unquote(value))
     }
@@ -125,13 +141,17 @@ function unquote(value) {
 
 /** Role of a recipe service: server, console or null (database, proxy). */
 export function roleOf(name, service) {
-  if (service.preset) return null
+  if (service.preset) {
+    return null
+  }
 
-  if ((service.image ?? '').includes('/wapo-server:') || name === 'server')
+  if ((service.image ?? '').includes('/wapo-server:') || name === 'server') {
     return 'server'
+  }
 
-  if ((service.image ?? '').includes('/wapo-console:') || name === 'console')
+  if ((service.image ?? '').includes('/wapo-console:') || name === 'console') {
     return 'console'
+  }
 
   return null
 }
@@ -142,7 +162,8 @@ export function markdownEnv(text) {
   const re = /<!--\s*env:(\w+)\s*-->([\s\S]*?)<!--\s*\/env:\1\s*-->/g
 
   for (const [, role, body] of text.matchAll(re)) {
-    const vars = (out[role] ??= new Map())
+    out[role] ??= new Map()
+    const vars = out[role]
 
     for (const row of body.matchAll(
       /^\|\s*`([A-Z_][A-Z0-9_]*)`\s*\|\s*([^|]*)\|/gm,
@@ -158,8 +179,9 @@ export function markdownEnv(text) {
 export function dotenvKeys(text) {
   const keys = new Map()
 
-  for (const m of text.matchAll(/^([A-Z_][A-Z0-9_]*)=(.*)$/gm))
+  for (const m of text.matchAll(/^([A-Z_][A-Z0-9_]*)=(.*)$/gm)) {
     keys.set(m[1], m[2])
+  }
 
   return keys
 }
@@ -172,7 +194,9 @@ export function composeInterpolations(text) {
   for (const m of text.matchAll(/\$\{([A-Z_][A-Z0-9_]*)(:?[-?])?/g)) {
     all.add(m[1])
 
-    if (m[2]?.endsWith('?')) required.add(m[1])
+    if (m[2]?.endsWith('?')) {
+      required.add(m[1])
+    }
   }
 
   return { all, required }
@@ -182,7 +206,9 @@ export function composeInterpolations(text) {
 function secretLength(value) {
   const m = /\$\{\{\s*secret(?:\((\d+)?[^)]*\))?\s*\}\}/.exec(value ?? '')
 
-  if (!m) return null
+  if (!m) {
+    return null
+  }
 
   return m[1] ? Number(m[1]) : 32
 }
@@ -217,8 +243,9 @@ export function checkVars(
         )
       }
 
-      if (spec.deprecated)
+      if (spec.deprecated) {
         warnings.push(`${recipe}: ${name} is deprecated: ${spec.deprecated}`)
+      }
 
       const length = secretLength(value)
 
@@ -258,7 +285,9 @@ const asMap = (names) => new Map([...names].map((n) => [n, undefined]))
 function read(root, path) {
   const file = join(root, path)
 
-  if (!existsSync(file)) throw new Error(`${path} not found`)
+  if (!existsSync(file)) {
+    throw new Error(`${path} not found`)
+  }
 
   return readFileSync(file, 'utf8')
 }
@@ -291,14 +320,18 @@ export function checkUnbroker(root, schema) {
   for (const [name, service] of Object.entries(services)) {
     const role = roleOf(name, service)
 
-    if (role) vars[role] = service.env
+    if (role) {
+      vars[role] = service.env
+    }
   }
 
   // Deploy-form rules must match the schema so the form refuses what the server would.
   for (const [name, rules] of Object.entries(variables)) {
     const spec = schema.get(name)
 
-    if (!spec) continue
+    if (!spec) {
+      continue
+    }
 
     for (const key of ['minLength', 'maxLength']) {
       if (spec[key] && rules[key] !== spec[key]) {
@@ -323,22 +356,26 @@ export function checkRailway(root, schema) {
   const snippetVars = new Map()
 
   for (const [, body] of text.matchAll(/```env\n([\s\S]*?)```/g)) {
-    for (const [name, value] of dotenvKeys(body)) snippetVars.set(name, value)
+    for (const [name, value] of dotenvKeys(body)) {
+      snippetVars.set(name, value)
+    }
   }
 
   for (const [name, value] of tableVars) {
     const snippet = snippetVars.get(name)
     const expected = value.startsWith('_(') ? '' : value
 
-    if (snippet === undefined)
+    if (snippet === undefined) {
       result.errors.push(`railway: ${name} is missing from the env snippets`)
-    else if (snippet !== expected)
+    } else if (snippet !== expected) {
       result.errors.push(`railway: ${name} differs between table and snippet`)
+    }
   }
 
   for (const name of snippetVars.keys()) {
-    if (!tableVars.has(name))
+    if (!tableVars.has(name)) {
       result.errors.push(`railway: snippet sets ${name} but no table lists it`)
+    }
   }
 
   return result
@@ -352,7 +389,9 @@ export function checkCompose(root, schema) {
   for (const [name, service] of Object.entries(services)) {
     const role = roleOf(name, service)
 
-    if (role) vars[role] = service.env
+    if (role) {
+      vars[role] = service.env
+    }
   }
 
   const result = checkVars('compose', vars, schema)
@@ -360,13 +399,15 @@ export function checkCompose(root, schema) {
   const { all, required } = composeInterpolations(composeText)
 
   for (const name of new Set([...all, ...envExample.keys()])) {
-    if (!schema.has(name))
+    if (!schema.has(name)) {
       result.errors.push(`compose: unknown variable ${name}`)
+    }
   }
 
   for (const name of required) {
-    if (!envExample.has(name))
+    if (!envExample.has(name)) {
       result.errors.push(`compose: .env.example lacks required ${name}`)
+    }
   }
 
   for (const spec of schema.values()) {
@@ -398,12 +439,13 @@ export function checkRootEnvExample(root, schema) {
   for (const name of keys.keys()) {
     const spec = schema.get(name)
 
-    if (!spec)
+    if (!spec) {
       errors.push(
         `.env.example: unknown variable ${name} (add it to deploy/env.schema.json)`,
       )
-    else if (spec.deprecated)
+    } else if (spec.deprecated) {
       warnings.push(`.env.example: ${name} is deprecated: ${spec.deprecated}`)
+    }
   }
 
   for (const spec of schema.values()) {
@@ -448,10 +490,14 @@ if (
   const root = resolve(fileURLToPath(import.meta.url), '../..')
   const { errors, warnings } = runChecks(root)
 
-  for (const warning of warnings) console.warn(`warning: ${warning}`)
+  for (const warning of warnings) {
+    console.warn(`warning: ${warning}`)
+  }
 
   if (errors.length) {
-    for (const error of errors) console.error(`error: ${error}`)
+    for (const error of errors) {
+      console.error(`error: ${error}`)
+    }
 
     process.exitCode = 1
   } else {

@@ -1,10 +1,10 @@
 import { Transport } from './transport.js'
 import type {
-  UserRole,
   ApiKey,
+  ConsoleUser,
   Page,
   Project,
-  ConsoleUser,
+  UserRole,
   WhatsAppSettings,
 } from './types.js'
 

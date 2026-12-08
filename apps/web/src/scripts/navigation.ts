@@ -4,7 +4,9 @@ const toggle = header?.querySelector<HTMLButtonElement>('.menu-toggle')
 if (header && toggle) {
   const languages = header.querySelector<HTMLDetailsElement>('.language-menu')
   const close = () => {
-    if (languages) languages.open = false
+    if (languages) {
+      languages.open = false
+    }
 
     header.removeAttribute('data-menu-open')
     toggle.setAttribute('aria-expanded', 'false')
@@ -12,15 +14,19 @@ if (header && toggle) {
   }
 
   toggle.addEventListener('click', () => {
-    if (header.hasAttribute('data-menu-open')) return close()
+    if (header.hasAttribute('data-menu-open')) {
+      return close()
+    }
 
     header.setAttribute('data-menu-open', '')
     toggle.setAttribute('aria-expanded', 'true')
     toggle.setAttribute('aria-label', toggle.dataset.closeLabel ?? 'Close menu')
   })
-  header
-    .querySelectorAll('.header-links a')
-    .forEach((link) => link.addEventListener('click', close))
+
+  for (const link of header.querySelectorAll('.header-links a')) {
+    link.addEventListener('click', close)
+  }
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && languages?.open) {
       languages.open = false
@@ -29,7 +35,9 @@ if (header && toggle) {
       return
     }
 
-    if (event.key !== 'Escape' || !header.hasAttribute('data-menu-open')) return
+    if (event.key !== 'Escape' || !header.hasAttribute('data-menu-open')) {
+      return
+    }
 
     close()
     toggle.focus()
@@ -39,10 +47,13 @@ if (header && toggle) {
       languages &&
       event.target instanceof Node &&
       !languages.contains(event.target)
-    )
+    ) {
       languages.open = false
+    }
 
-    if (event.target instanceof Node && !header.contains(event.target)) close()
+    if (event.target instanceof Node && !header.contains(event.target)) {
+      close()
+    }
   })
   header.addEventListener('focusout', (event) => {
     // A null target can occur between pointer-down and link activation in Safari.
@@ -50,8 +61,9 @@ if (header && toggle) {
     if (
       event.relatedTarget instanceof Node &&
       !header.contains(event.relatedTarget)
-    )
+    ) {
       close()
+    }
   })
   languages?.addEventListener('focusout', (event) => {
     if (
@@ -72,7 +84,9 @@ if (header && toggle) {
   window.addEventListener(
     'scroll',
     () => {
-      if (queued) return
+      if (queued) {
+        return
+      }
 
       queued = true
       window.requestAnimationFrame(update)

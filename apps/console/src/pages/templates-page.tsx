@@ -1,16 +1,16 @@
-import { useState } from 'react'
 import type { Connection } from '@nubea-ecomm/wapo-sdk'
-import { usePaged } from '../hooks/use-paged'
-import {
-  PageHeader,
-  Loading,
-  ErrorNotice,
-  Empty,
-  LoadMore,
-} from '../components/ui'
 import { NativeSelect } from '@wapo/ui/native-select'
-import { TemplateList } from '../components/template-list'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { TemplateList } from '../components/template-list'
+import {
+  Empty,
+  ErrorNotice,
+  Loading,
+  LoadMore,
+  PageHeader,
+} from '../components/ui'
+import { usePaged } from '../hooks/use-paged'
 
 export function TemplatesPage() {
   const { t } = useI18n()
@@ -29,8 +29,8 @@ export function TemplatesPage() {
   return (
     <>
       <PageHeader
-        title={t('templates')}
         description={t('templates.description')}
+        title={t('templates')}
       />
       <ErrorNotice error={connections.error} />
       {connections.isLoading && <Loading variant="table" />}
@@ -39,13 +39,13 @@ export function TemplatesPage() {
           <div className="mb-5 max-w-sm">
             <NativeSelect
               aria-label="Cuenta de templates"
-              value={selected.id}
               onChange={(event) => setChosen(event.target.value)}
+              value={selected.id}
             >
               {accounts.map((connection) => (
                 <option
-                  value={connection.id}
                   key={connection.id}
+                  value={connection.id}
                 >
                   {connection.name ||
                     connection.display_phone_number ||
@@ -55,13 +55,13 @@ export function TemplatesPage() {
             </NativeSelect>
           </div>
           <TemplateList
-            key={selected.id}
             connection={selected}
             connectionId={selected.id}
+            key={selected.id}
           />
         </>
       )}
-      {!connections.isLoading && !connections.error && !accounts.length && (
+      {!(connections.isLoading || connections.error || accounts.length) && (
         <Empty title={t('templates.noAccounts')}>
           {t('templates.noAccountsDescription')}
         </Empty>

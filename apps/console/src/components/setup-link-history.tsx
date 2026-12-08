@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
 import type { SetupLink } from '@nubea-ecomm/wapo-sdk'
-import { ConfirmButton, Status } from './ui'
+import { useEffect, useState } from 'react'
 import { dateLabel } from '../lib/message-format'
+import { ConfirmButton, Status } from './ui'
 
 export function SetupLinkHistory({
   links,
@@ -25,7 +25,7 @@ export function SetupLinkHistory({
       {' '}
       {!!links.length && (
         <details className="border-t pt-3">
-          <summary className="cursor-pointer text-xs text-muted-foreground">
+          <summary className="cursor-pointer text-muted-foreground text-xs">
             Enlaces anteriores ({links.length})
           </summary>
           {links.map((item) => {
@@ -46,7 +46,7 @@ export function SetupLinkHistory({
                 key={item.id}
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium">
+                  <p className="font-medium text-xs">
                     {item.allowed_connection_types.length === 2
                       ? 'A elección del cliente'
                       : item.allowed_connection_types[0] === 'coexistence'
@@ -60,8 +60,8 @@ export function SetupLinkHistory({
                 <Status value={visibleStatus} />
                 {active && (
                   <ConfirmButton
-                    message="¿Revocar este enlace de conexión?"
                     disabled={busy}
+                    message="¿Revocar este enlace de conexión?"
                     onConfirm={() => onRevoke(item.id)}
                   >
                     Revocar

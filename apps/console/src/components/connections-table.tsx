@@ -1,11 +1,6 @@
-import type { ReactNode } from 'react'
-import { Link } from '@tanstack/react-router'
-import { MessageCircle } from 'lucide-react'
 import type { Connection } from '@nubea-ecomm/wapo-sdk'
-import { useI18n } from '../app/i18n'
+import { Link } from '@tanstack/react-router'
 import { Button } from '@wapo/ui/button'
-import { Panel, Status } from './ui'
-import { WhatsAppIcon } from './icons/whatsapp-icon'
 import {
   Table,
   TableBody,
@@ -14,7 +9,12 @@ import {
   TableHeader,
   TableRow,
 } from '@wapo/ui/table'
+import { MessageCircle } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { useI18n } from '../app/i18n'
 import { connectionTypeKey } from './connection-display'
+import { WhatsAppIcon } from './icons/whatsapp-icon'
+import { Panel, Status } from './ui'
 
 export function ConnectionsTable({
   connections,
@@ -29,8 +29,8 @@ export function ConnectionsTable({
 
   return (
     <Panel
-      title={t('connections.whatsapp')}
       className="resource-table"
+      title={t('connections.whatsapp')}
     >
       <div className="table-scroll">
         <Table>
@@ -57,8 +57,8 @@ export function ConnectionsTable({
                     <div>
                       <Link
                         className="resource-name"
-                        to="/connections/$id"
                         params={{ id: connection.id }}
+                        to="/connections/$id"
                       >
                         {connection.name ||
                           connection.display_phone_number ||
@@ -93,14 +93,14 @@ export function ConnectionsTable({
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     <Button
-                      variant="ghost"
-                      size="icon-sm"
                       asChild
+                      size="icon-sm"
+                      variant="ghost"
                     >
                       <Link
                         aria-label={`${t('connections.viewChats')} ${connection.name || 'WhatsApp'}`}
-                        to="/inbox"
                         search={{ connection: connection.id }}
+                        to="/inbox"
                       >
                         <MessageCircle />
                       </Link>
@@ -120,14 +120,16 @@ export function ConnectionsTable({
 function ConnectionHealthStatus({ connection }: { connection: Connection }) {
   const { t } = useI18n()
 
-  if (connection.credential_status === 'expired')
+  if (connection.credential_status === 'expired') {
     return <Status value="credential_expired" />
+  }
 
-  if (connection.health_status)
+  if (connection.health_status) {
     return <Status value={connection.health_status} />
+  }
 
   return (
-    <span className="text-xs text-muted-foreground">
+    <span className="text-muted-foreground text-xs">
       {t('common.notChecked')}
     </span>
   )

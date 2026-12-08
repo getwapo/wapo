@@ -1,8 +1,8 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
-import { ThemeProvider } from './theme-provider'
 import { useTheme } from './theme-context'
+import { ThemeProvider } from './theme-provider'
 
 function Probe() {
   const { setTheme } = useTheme()

@@ -1,5 +1,5 @@
 import { Badge } from '@wapo/ui/badge'
-import { useI18n, type MessageKey } from '../app/i18n'
+import { type MessageKey, useI18n } from '../app/i18n'
 
 const statusKeys: Record<string, MessageKey> = {
   active: 'status.active',
@@ -70,17 +70,21 @@ const danger = new Set([
 ])
 
 function statusClass(value: string) {
-  if (positive.has(value))
+  if (positive.has(value)) {
     return 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+  }
 
-  if (progress.has(value))
+  if (progress.has(value)) {
     return 'border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300'
+  }
 
-  if (caution.has(value))
+  if (caution.has(value)) {
     return 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+  }
 
-  if (danger.has(value))
+  if (danger.has(value)) {
     return 'border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300'
+  }
 
   return 'border-border bg-muted/40 text-muted-foreground'
 }
@@ -91,8 +95,8 @@ export function Status({ value, label }: { value: string; label?: string }) {
 
   return (
     <Badge
-      variant="outline"
       className={statusClass(normalized)}
+      variant="outline"
     >
       <span className="size-1.5 rounded-full bg-current" />
       {label ||

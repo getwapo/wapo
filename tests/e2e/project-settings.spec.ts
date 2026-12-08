@@ -1,4 +1,4 @@
-import { test, expect, env } from './fixtures'
+import { env, expect, test } from './fixtures'
 
 test('project identity saves the name, logo and hosted-link appearance', async ({
   page,

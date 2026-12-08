@@ -1,26 +1,26 @@
-import { useSession } from '../app/session-context'
-import { permissions } from '../app/permissions'
-import { ErrorNotice } from './ui'
-import { useState, type ReactNode } from 'react'
-import { MoreHorizontal, Trash2 } from 'lucide-react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@wapo/ui/alert-dialog'
 import { Button } from '@wapo/ui/button'
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@wapo/ui/dropdown-menu'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from '@wapo/ui/alert-dialog'
+import { MoreHorizontal, Trash2 } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
+import { permissions } from '../app/permissions'
+import { useSession } from '../app/session-context'
+import { ErrorNotice } from './ui'
 
 export function ResourceActions({
   name,
@@ -33,7 +33,7 @@ export function ResourceActions({
     label: string
     description: string
     disabled?: boolean
-    onConfirm: () => void | Promise<unknown>
+    onConfirm: () => unknown
   }
 }) {
   const [confirming, setConfirming] = useState(false)
@@ -41,16 +41,18 @@ export function ResourceActions({
   const [error, setError] = useState<unknown>(null)
   const { session } = useSession()
 
-  if (!permissions(session).canWrite) return null
+  if (!permissions(session).canWrite) {
+    return null
+  }
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
-            variant="ghost"
-            size="icon-sm"
             aria-label={`Acciones de ${name}`}
+            size="icon-sm"
+            variant="ghost"
           >
             <MoreHorizontal />
           </Button>
@@ -67,9 +69,9 @@ export function ResourceActions({
           ))}
           {actions.length > 0 && <DropdownMenuSeparator />}
           <DropdownMenuItem
-            variant="destructive"
             disabled={destructive.disabled}
             onSelect={() => setConfirming(true)}
+            variant="destructive"
           >
             <Trash2 />
             {destructive.label}
@@ -77,13 +79,13 @@ export function ResourceActions({
         </DropdownMenuContent>
       </DropdownMenu>
       <AlertDialog
-        open={confirming}
         onOpenChange={(open) => {
           if (!pending) {
             setConfirming(open)
             setError(null)
           }
         }}
+        open={confirming}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -105,8 +107,8 @@ export function ResourceActions({
                 try {
                   await destructive.onConfirm()
                   setConfirming(false)
-                } catch (error) {
-                  setError(error)
+                } catch (cause) {
+                  setError(cause)
                 } finally {
                   setPending(false)
                 }

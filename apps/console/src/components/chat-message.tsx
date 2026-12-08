@@ -1,10 +1,10 @@
 import type { Message, MessageReference } from '@nubea-ecomm/wapo-sdk'
 import { contactInitials, messageTime } from '../lib/chat-time'
-import { dateLabel } from '../lib/message-format'
 import { failureReason } from '../lib/message-failure'
+import { dateLabel } from '../lib/message-format'
+import { MessageActions } from './message-actions'
 import { MessageContent } from './message-content'
 import { MessageDeliveryStatus } from './message-delivery-status'
-import { MessageActions } from './message-actions'
 import { MessageQuote } from './message-quote'
 
 export function ChatMessage({
@@ -40,7 +40,7 @@ export function ChatMessage({
       own: false,
     }
 
-    item.count++
+    item.count += 1
     item.actors.push(reaction.direction === 'outbound' ? 'Vos' : contactName)
     item.own ||= reaction.direction === 'outbound'
     reactions.set(reaction.emoji, item)
@@ -48,13 +48,13 @@ export function ChatMessage({
 
   return (
     <article
-      className={`message-row ${message.direction}${grouped ? ' is-grouped' : ''}`}
+      className={`message-row ${message.direction}${grouped ? 'is-grouped' : ''}`}
       data-message-id={message.id}
     >
       {message.direction === 'inbound' && (
         <span
-          className={`participant-avatar${grouped ? ' is-placeholder' : ''}`}
           aria-hidden="true"
+          className={`participant-avatar${grouped ? 'is-placeholder' : ''}`}
         >
           {contactInitials(contactName)}
         </span>
@@ -63,9 +63,9 @@ export function ChatMessage({
         <div className={`message-bubble ${message.direction}`}>
           {reference && (
             <MessageQuote
-              reference={reference}
               contactName={contactName}
               onJump={onJump}
+              reference={reference}
             />
           )}
           <MessageContent message={message} />
@@ -75,25 +75,28 @@ export function ChatMessage({
             </time>
             {message.direction === 'outbound' && (
               <MessageDeliveryStatus
-                status={message.status}
                 reason={failureReason(
                   (message as { statuses?: unknown }).statuses,
                 )}
+                status={message.status}
               />
             )}
           </small>
         </div>
         {reactions.size > 0 && (
+          // biome-ignore lint/a11y/useSemanticElements: a labelled group of reaction chips, not a form <fieldset>
           <div
-            className="message-reactions"
             aria-label="Reacciones"
+            className="message-reactions"
+            role="group"
           >
             {[...reactions].map(([emoji, item]) => (
               <span
-                key={emoji}
-                className={item.own ? 'reaction-chip is-own' : 'reaction-chip'}
-                title={item.actors.join(', ')}
                 aria-label={`${emoji}: ${item.actors.join(', ')}`}
+                className={item.own ? 'reaction-chip is-own' : 'reaction-chip'}
+                key={emoji}
+                role="img"
+                title={item.actors.join(', ')}
               >
                 {emoji}
                 {item.count > 1 && <b>{item.count}</b>}
@@ -103,11 +106,11 @@ export function ChatMessage({
         )}
         {canReply && (
           <MessageActions
-            message={message}
-            canReply={canReply}
             canReact={canReact}
-            onReply={onReply}
+            canReply={canReply}
+            message={message}
             onReact={onReact}
+            onReply={onReply}
           />
         )}
       </div>

@@ -1,10 +1,10 @@
 import type { MessageTemplate } from '@nubea-ecomm/wapo-sdk'
 
 export interface TemplateParameterField {
-  key: string
   component: 'header' | 'body'
-  position: number
+  key: string
   label: string
+  position: number
 }
 
 export function templateParameterFields(template: MessageTemplate) {
@@ -16,8 +16,9 @@ export function templateParameterFields(template: MessageTemplate) {
     if (
       (type !== 'header' && type !== 'body') ||
       typeof component.text !== 'string'
-    )
+    ) {
       continue
+    }
 
     const positions = [
       ...new Set(
@@ -78,9 +79,7 @@ export function templatePreview(
       const type = String(component.type || '').toLowerCase()
       const text = String(component.text).replace(
         /\{\{(\d+)\}\}/g,
-        (_, position) => {
-          return values[`${type}:${position}`] || `{{${position}}}`
-        },
+        (_, position) => values[`${type}:${position}`] || `{{${position}}}`,
       )
 
       return { type, text }

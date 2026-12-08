@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
-import { act, renderHook, waitFor } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { afterEach, expect, it, vi } from 'vitest'
 import type { Conversation } from '@nubea-ecomm/wapo-sdk'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { afterEach, expect, it, vi } from 'vitest'
 import { useConversationRead } from './use-conversation-read'
 
 const state = vi.hoisted(() => ({ request: vi.fn() }))

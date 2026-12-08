@@ -1,15 +1,15 @@
-import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
-import { ArrowRight, ChevronRight, KeyRound } from 'lucide-react'
 import type { Customer, Page } from '@nubea-ecomm/wapo-sdk'
-import { useApi } from '../hooks/use-api'
-import { FormDialog } from './form-dialog'
-import { CustomerOnboarding } from './customer-onboarding'
-import { ManualConnectionEditor } from './manual-connection-editor'
-import { WhatsAppIcon } from './icons/whatsapp-icon'
-import { ErrorNotice, Field } from './ui'
-import { NativeSelect } from '@wapo/ui/native-select'
+import { Link } from '@tanstack/react-router'
 import { Button } from '@wapo/ui/button'
+import { NativeSelect } from '@wapo/ui/native-select'
+import { ArrowRight, ChevronRight, KeyRound } from 'lucide-react'
+import { useState } from 'react'
+import { useApi } from '../hooks/use-api'
+import { CustomerOnboarding } from './customer-onboarding'
+import { FormDialog } from './form-dialog'
+import { WhatsAppIcon } from './icons/whatsapp-icon'
+import { ManualConnectionEditor } from './manual-connection-editor'
+import { ErrorNotice, Field } from './ui'
 
 export function ConnectionEditor({ onClose }: { onClose: () => void }) {
   const [manual, setManual] = useState(false)
@@ -20,26 +20,29 @@ export function ConnectionEditor({ onClose }: { onClose: () => void }) {
     (customer) => customer.id === customerId,
   )
 
-  if (manual) return <ManualConnectionEditor onClose={onClose} />
+  if (manual) {
+    return <ManualConnectionEditor onClose={onClose} />
+  }
 
-  if (connecting && selected)
+  if (connecting && selected) {
     return (
       <CustomerOnboarding
         customer={selected}
         onClose={onClose}
       />
     )
+  }
 
   return (
     <FormDialog
+      description="Generá un enlace para que el cliente autorice su cuenta con Meta."
+      onClose={onClose}
       title={
         <span className="flex items-center gap-2">
           <WhatsAppIcon size={20} />
           Conectar WhatsApp
         </span>
       }
-      description="Generá un enlace para que el cliente autorice su cuenta con Meta."
-      onClose={onClose}
     >
       <form
         className="grid gap-5"
@@ -51,9 +54,9 @@ export function ConnectionEditor({ onClose }: { onClose: () => void }) {
         <Field label="Customer">
           <NativeSelect
             disabled={customers.isLoading}
-            value={customerId}
             onChange={(event) => setCustomerId(event.target.value)}
             required
+            value={customerId}
           >
             <option value="">
               {customers.isLoading
@@ -70,30 +73,32 @@ export function ConnectionEditor({ onClose }: { onClose: () => void }) {
             ))}
           </NativeSelect>
         </Field>
-        {!customers.isLoading &&
-          !customers.error &&
-          !customers.data?.data.length && (
-            <p className="text-sm text-muted-foreground">
-              Creá un customer para identificar al negocio que va a conectar su
-              número.{' '}
-              <Link
-                className="font-medium text-foreground underline underline-offset-4"
-                to="/customers"
-                onClick={onClose}
-              >
-                Ir a Customers
-              </Link>
-            </p>
-          )}
+        {!(
+          customers.isLoading ||
+          customers.error ||
+          customers.data?.data.length
+        ) && (
+          <p className="text-muted-foreground text-sm">
+            Creá un customer para identificar al negocio que va a conectar su
+            número.{' '}
+            <Link
+              className="font-medium text-foreground underline underline-offset-4"
+              onClick={onClose}
+              to="/customers"
+            >
+              Ir a Customers
+            </Link>
+          </p>
+        )}
         <ErrorNotice error={customers.error} />
-        <p className="text-xs leading-relaxed text-muted-foreground">
+        <p className="text-muted-foreground text-xs leading-relaxed">
           El cliente elige el tipo de conexión y autoriza su cuenta en Meta.
         </p>
         <div className="flex justify-end gap-2">
           <Button
+            onClick={onClose}
             type="button"
             variant="outline"
-            onClick={onClose}
           >
             Cancelar
           </Button>
@@ -105,20 +110,20 @@ export function ConnectionEditor({ onClose }: { onClose: () => void }) {
       </form>
       <div className="border-t pt-4">
         <Button
+          aria-label="Conexión manual"
+          className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg border px-3 py-3 text-left"
+          onClick={() => setManual(true)}
           type="button"
           variant="ghost"
-          className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg border px-3 py-3 text-left"
-          aria-label="Conexión manual"
-          onClick={() => setManual(true)}
         >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
             <KeyRound />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium">
+            <span className="block font-medium text-sm">
               Usar credenciales de Meta
             </span>
-            <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+            <span className="mt-0.5 block font-normal text-muted-foreground text-xs">
               Para un número ya configurado en Cloud API.
             </span>
           </span>

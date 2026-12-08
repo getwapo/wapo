@@ -1,4 +1,4 @@
-import { test, expect, env } from './fixtures'
+import { env, expect, test } from './fixtures'
 
 test('observability filters real API logs, opens details and pauses updates', async ({
   page,

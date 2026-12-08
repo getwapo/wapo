@@ -1,15 +1,16 @@
-import { MetaCredentialsGuide } from './meta-credentials-guide'
-import { permissions } from '../app/permissions'
-import { WhatsAppIcon } from './icons/whatsapp-icon'
-import { ExternalLink, RefreshCw } from 'lucide-react'
 import type { WhatsAppSettings as Settings } from '@nubea-ecomm/wapo-sdk'
 import { Link } from '@tanstack/react-router'
+import { Button } from '@wapo/ui/button'
+import { ExternalLink, RefreshCw } from 'lucide-react'
+import { permissions } from '../app/permissions'
 import { useSession } from '../app/session-context'
 import { useApi } from '../hooks/use-api'
-import { Panel, ErrorNotice, Loading, Status } from './ui'
-import { Button } from '@wapo/ui/button'
 import { CopyCode } from './copy-code'
+import { WhatsAppIcon } from './icons/whatsapp-icon'
+import { MetaCredentialsGuide } from './meta-credentials-guide'
+import { ErrorNotice, Loading, Panel, Status } from './ui'
 
+const trailingSlash = /\/$/
 const credentials = [
   {
     name: 'META_APP_ID',
@@ -40,7 +41,7 @@ export function WhatsAppSettings() {
   const config = settings.data?.data
   const ready = config?.onboarding_ready ?? me.data?.data.onboarding_ready
   const publicUrl = (config?.public_url || session?.url || '').replace(
-    /\/$/,
+    trailingSlash,
     '',
   )
   const callback =
@@ -53,30 +54,25 @@ META_GRAPH_VERSION=${config?.graph_version || 'v24.0'}
 PUBLIC_URL=https://api.tu-dominio.com
 WEB_ORIGIN=${window.location.origin}`
 
-  if (settings.isLoading || me.isLoading)
+  if (settings.isLoading || me.isLoading) {
     return (
       <Panel title="Configurar WhatsApp">
         <Loading variant="settings" />
       </Panel>
     )
+  }
 
   return (
     <Panel
-      title={
-        <span className="flex items-center gap-2">
-          <WhatsAppIcon size={20} />
-          Configurar WhatsApp
-        </span>
-      }
       action={
         <Button
-          size="sm"
-          variant="outline"
           disabled={settings.isFetching || me.isFetching}
           onClick={() => {
             void settings.refetch()
             void me.refetch()
           }}
+          size="sm"
+          variant="outline"
         >
           <RefreshCw
             className={
@@ -88,16 +84,19 @@ WEB_ORIGIN=${window.location.origin}`
             : 'Verificar configuración'}
         </Button>
       }
+      title={
+        <span className="flex items-center gap-2">
+          <WhatsAppIcon size={20} />
+          Configurar WhatsApp
+        </span>
+      }
     >
-      <p className="mb-4 text-sm text-muted-foreground">
+      <p className="mb-4 text-muted-foreground text-sm">
         Configurá tu aplicación de Meta una sola vez en el servidor. Después,
         cada cliente podrá autorizar su número desde un enlace.
       </p>
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <Status
-          value={
-            ready === undefined ? 'unknown' : ready ? 'configured' : 'warning'
-          }
           label={
             ready === undefined
               ? 'Comprobando credenciales…'
@@ -105,31 +104,34 @@ WEB_ORIGIN=${window.location.origin}`
                 ? 'Credenciales configuradas'
                 : 'Faltan credenciales'
           }
+          value={
+            ready === undefined ? 'unknown' : ready ? 'configured' : 'warning'
+          }
         />
         {config && !config.public_https && (
           <Status
-            value="warning"
             label="Falta una URL pública HTTPS para Meta"
+            value="warning"
           />
         )}
-        <span className="text-xs text-muted-foreground">
+        <span className="text-muted-foreground text-xs">
           Los valores secretos no se muestran en la consola.
         </span>
       </div>
-      <p className="mb-4 text-xs text-muted-foreground">
+      <p className="mb-4 text-muted-foreground text-xs">
         La comprobación detecta variables en el servidor. La autorización del
         número confirma el acceso a Meta.
       </p>
       <Button
-        variant="outline"
-        size="sm"
         asChild
         className="mb-5"
+        size="sm"
+        variant="outline"
       >
         <a
           href={`${session?.url}/docs#meta-setup`}
-          target="_blank"
           rel="noreferrer"
+          target="_blank"
         >
           Ver guía completa
           <ExternalLink />
@@ -138,10 +140,10 @@ WEB_ORIGIN=${window.location.origin}`
       <ErrorNotice error={settings.error || me.error} />
       <ol className="grid gap-7 text-sm">
         <li className="grid gap-2">
-          <h3 className="m-0 text-sm font-semibold">
+          <h3 className="m-0 font-semibold text-sm">
             1. Obtené las credenciales en Meta
           </h3>
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-muted-foreground text-xs leading-relaxed">
             Creá o seleccioná tu aplicación para empresas, agregá WhatsApp y
             configurá Embedded Signup. Para ofrecer Coexistence, habilitá
             también el flujo de WhatsApp Business App en esa configuración.
@@ -150,14 +152,14 @@ WEB_ORIGIN=${window.location.origin}`
           </p>
           <Button
             asChild
-            variant="outline"
-            size="sm"
             className="w-fit"
+            size="sm"
+            variant="outline"
           >
             <a
               href="https://developers.facebook.com/apps/"
-              target="_blank"
               rel="noreferrer"
+              target="_blank"
             >
               Abrir Meta for Developers
               <ExternalLink />
@@ -171,18 +173,18 @@ WEB_ORIGIN=${window.location.origin}`
                 key={item.name}
               >
                 <div>
-                  <code className="text-xs font-medium">{item.name}</code>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  <code className="font-medium text-xs">{item.name}</code>
+                  <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
                     {item.source}
                   </p>
                 </div>
                 <Status
                   value={
-                    !config
-                      ? 'unknown'
-                      : config.credentials[item.name]
+                    config
+                      ? config.credentials[item.name]
                         ? 'configured'
                         : 'pending'
+                      : 'unknown'
                   }
                 />
               </div>
@@ -190,43 +192,43 @@ WEB_ORIGIN=${window.location.origin}`
           </div>
         </li>
         <li>
-          <h3 className="m-0 text-sm font-semibold">
+          <h3 className="m-0 font-semibold text-sm">
             2. Guardalas en el archivo .env del servidor
           </h3>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-muted-foreground text-xs leading-relaxed">
             Editá el archivo .env en la raíz del proyecto y reemplazá los
             ejemplos por tus valores. PUBLIC_URL debe ser la dirección HTTPS
             pública de la API. Si trabajás en local, usá un túnel HTTPS; Meta no
             puede llamar a localhost. WEB_ORIGIN es la dirección de la consola.
           </p>
           <CopyCode
-            value={envExample}
             label="Copiar ejemplo .env"
+            value={envExample}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-muted-foreground text-xs">
             Para crear META_VERIFY_TOKEN podés usar:
           </p>
           <CopyCode value="openssl rand -hex 32" />
         </li>
         <li>
-          <h3 className="m-0 text-sm font-semibold">
+          <h3 className="m-0 font-semibold text-sm">
             3. Reiniciá los servicios
           </h3>
-          <p className="mt-2 text-xs text-muted-foreground">
+          <p className="mt-2 text-muted-foreground text-xs">
             Con Docker Compose, ejecutá este comando desde la raíz del proyecto.
             Después usá “Verificar configuración”.
           </p>
           <CopyCode value="docker compose up -d --build migrate api worker" />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-muted-foreground text-xs">
             Si ejecutás el binario directamente, exportá esas variables en su
             entorno y reiniciá el proceso.
           </p>
         </li>
         <li>
-          <h3 className="m-0 text-sm font-semibold">
+          <h3 className="m-0 font-semibold text-sm">
             4. Configurá el webhook y el dominio en Meta
           </h3>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-muted-foreground text-xs leading-relaxed">
             Autorizá el dominio de PUBLIC_URL en la configuración de tu app. Usá
             este único callback para toda la aplicación y el mismo
             META_VERIFY_TOKEN como token de verificación. Wapo identifica
@@ -234,15 +236,15 @@ WEB_ORIGIN=${window.location.origin}`
           </p>
           {callback ? (
             <CopyCode
-              value={callback}
               label="Copiar callback"
+              value={callback}
             />
           ) : (
-            <p className="my-3 text-xs text-muted-foreground">
+            <p className="my-3 text-muted-foreground text-xs">
               Configurá PUBLIC_URL para ver el callback de la aplicación.
             </p>
           )}
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-muted-foreground text-xs leading-relaxed">
             Suscribí los eventos messages y account_update. Para Coexistence,
             agregá smb_message_echoes, history y smb_app_state_sync. Wapo valida
             las firmas con META_APP_SECRET. Para templates, suscribí
@@ -251,29 +253,29 @@ WEB_ORIGIN=${window.location.origin}`
           </p>
         </li>
         <li>
-          <h3 className="m-0 text-sm font-semibold">
+          <h3 className="m-0 font-semibold text-sm">
             5. Conectá el número del cliente
           </h3>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-muted-foreground text-xs leading-relaxed">
             En Customers, elegí “Conectar WhatsApp” y generá el enlace. Por
             defecto, el cliente podrá elegir Coexistence o Solo API. Meta
             devuelve la autorización y Wapo guarda el token cifrado.
           </p>
           <Button
             asChild
-            variant="outline"
-            size="sm"
             className="mt-3"
+            size="sm"
+            variant="outline"
           >
             <Link to="/customers">Ir a Customers</Link>
           </Button>
         </li>
       </ol>
       <div className="mt-6 rounded-md border bg-muted/30 p-4">
-        <h3 className="m-0 text-sm font-medium">
+        <h3 className="m-0 font-medium text-sm">
           ¿Ya tenés un número en Cloud API?
         </h3>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-muted-foreground text-xs leading-relaxed">
           Podés conectarlo desde Conexiones → Conectar WhatsApp → Usar
           credenciales de Meta, con su Phone Number ID, el WhatsApp Business
           Account ID y un access token con acceso a ese número. Esas
@@ -282,9 +284,9 @@ WEB_ORIGIN=${window.location.origin}`
         </p>
         <Button
           asChild
-          variant="outline"
-          size="sm"
           className="mt-3"
+          size="sm"
+          variant="outline"
         >
           <Link to="/connections">Ir a Conexiones</Link>
         </Button>

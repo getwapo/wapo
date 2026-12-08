@@ -14,9 +14,13 @@ export const noStore = {
 export default defineMiddleware(async (event, next) => {
   const response = await next()
 
-  for (const [name, value] of Object.entries(noStore))
-    if (response instanceof Response) response.headers.set(name, value)
-    else event.res.headers.set(name, value)
+  for (const [name, value] of Object.entries(noStore)) {
+    if (response instanceof Response) {
+      response.headers.set(name, value)
+    } else {
+      event.res.headers.set(name, value)
+    }
+  }
 
   return response
 })

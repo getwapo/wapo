@@ -1,20 +1,20 @@
-import { useState } from 'react'
 import type { Project } from '@nubea-ecomm/wapo-sdk'
-import { useSession } from '../app/session-context'
-import { useAction } from '../hooks/use-api'
-import { Input } from '@wapo/ui/input'
-import { Label } from '@wapo/ui/label'
-import { ErrorNotice } from './ui'
 import {
   AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
   AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
+  AlertDialogHeader,
+  AlertDialogTitle,
 } from '@wapo/ui/alert-dialog'
+import { Input } from '@wapo/ui/input'
+import { Label } from '@wapo/ui/label'
+import { useState } from 'react'
+import { useSession } from '../app/session-context'
+import { useAction } from '../hooks/use-api'
+import { ErrorNotice } from './ui'
 
 export function TenantDeleteDialog({
   tenant,
@@ -30,14 +30,15 @@ export function TenantDeleteDialog({
   const remove = useAction(async () => {
     await admin.deleteTenant(tenant.id)
 
-    if (session?.tenantId === tenant.id) selectTenant('', '')
+    if (session?.tenantId === tenant.id) {
+      selectTenant('', '')
+    }
 
     onOpenChange(false)
   })
 
   return (
     <AlertDialog
-      open={open}
       onOpenChange={(value) => {
         if (!remove.isPending) {
           onOpenChange(value)
@@ -45,6 +46,7 @@ export function TenantDeleteDialog({
           remove.reset()
         }
       }}
+      open={open}
     >
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -61,10 +63,10 @@ export function TenantDeleteDialog({
             Escribí {tenant.name} para confirmar
           </Label>
           <Input
-            id={`delete-${tenant.id}`}
-            value={confirmation}
-            onChange={(e) => setConfirmation(e.target.value)}
             autoComplete="off"
+            id={`delete-${tenant.id}`}
+            onChange={(e) => setConfirmation(e.target.value)}
+            value={confirmation}
           />
         </div>
         <ErrorNotice error={remove.error} />
@@ -73,12 +75,12 @@ export function TenantDeleteDialog({
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction
-            variant="destructive"
             disabled={confirmation !== tenant.name || remove.isPending}
             onClick={(event) => {
               event.preventDefault()
               remove.mutate()
             }}
+            variant="destructive"
           >
             {remove.isPending ? 'Eliminando…' : 'Eliminar proyecto'}
           </AlertDialogAction>

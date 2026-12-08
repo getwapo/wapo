@@ -1,14 +1,14 @@
-import { useState } from 'react'
-import { ArrowRight } from 'lucide-react'
 import type { Connection, Page } from '@nubea-ecomm/wapo-sdk'
-import { useApi } from '../hooks/use-api'
-import { WhatsAppIcon } from './icons/whatsapp-icon'
-import { NativeSelect } from '@wapo/ui/native-select'
-import { FormDialog } from './form-dialog'
 import { Button } from '@wapo/ui/button'
-import { Field, ErrorNotice } from './ui'
-import { TemplateSendDialog } from './template-send-dialog'
+import { NativeSelect } from '@wapo/ui/native-select'
+import { ArrowRight } from 'lucide-react'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { useApi } from '../hooks/use-api'
+import { FormDialog } from './form-dialog'
+import { WhatsAppIcon } from './icons/whatsapp-icon'
+import { TemplateSendDialog } from './template-send-dialog'
+import { ErrorNotice, Field } from './ui'
 
 export function NewChatDialog({
   onClose,
@@ -35,44 +35,48 @@ export function NewChatDialog({
     return (
       <TemplateSendDialog
         connection={selected}
-        title={t('chat.new')}
         onBack={() => setComposing(false)}
         onClose={onClose}
         onSent={(message) => {
-          if (message.conversation_id) onCreated(message.conversation_id)
+          if (message.conversation_id) {
+            onCreated(message.conversation_id)
+          }
         }}
+        title={t('chat.new')}
       />
     )
   }
 
   return (
     <FormDialog
+      description={t('chat.chooseConnection')}
+      onClose={onClose}
       title={
         <span className="flex items-center gap-2">
           <WhatsAppIcon size={20} />
           {t('chat.new')}
         </span>
       }
-      description={t('chat.chooseConnection')}
-      onClose={onClose}
     >
       <form
         className="grid gap-5"
         onSubmit={(event) => {
           event.preventDefault()
 
-          if (selected) setComposing(true)
+          if (selected) {
+            setComposing(true)
+          }
         }}
       >
         <Field
-          label={t('chat.connection')}
           hint={t('chat.connectionHint')}
+          label={t('chat.connection')}
         >
           <NativeSelect
             disabled={connections.isLoading}
-            value={connectionId}
             onChange={(event) => setConnectionId(event.target.value)}
             required
+            value={connectionId}
           >
             <option value="">
               {connections.isLoading
@@ -91,17 +95,17 @@ export function NewChatDialog({
             ))}
           </NativeSelect>
         </Field>
-        {!connections.isLoading && !available.length && (
-          <p className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+        {!(connections.isLoading || available.length) && (
+          <p className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-800 text-xs dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
             {t('chat.noConnections')}
           </p>
         )}
         <ErrorNotice error={connections.error} />
         <div className="flex justify-end gap-2 border-t pt-4">
           <Button
+            onClick={onClose}
             type="button"
             variant="outline"
-            onClick={onClose}
           >
             {t('common.cancel')}
           </Button>

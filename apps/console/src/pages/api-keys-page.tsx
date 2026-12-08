@@ -1,30 +1,30 @@
-import { ResourceActions } from '../components/resource-actions'
-import { Input } from '@wapo/ui/input'
+import type { ApiKey, Page } from '@nubea-ecomm/wapo-sdk'
 import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@wapo/ui/table'
+import { Check, Copy, KeyRound } from 'lucide-react'
 import { useState } from 'react'
-import type { ApiKey, Page } from '@nubea-ecomm/wapo-sdk'
-import { Copy, KeyRound, Check } from 'lucide-react'
+import { useI18n } from '../app/i18n'
 import { useSession } from '../app/session-context'
-import { useApi, useAction } from '../hooks/use-api'
+import { ResourceActions } from '../components/resource-actions'
 import {
+  Empty,
+  ErrorNotice,
+  Field,
+  Loading,
   PageHeader,
   Panel,
-  Field,
-  ErrorNotice,
-  Empty,
   Status,
-  Loading,
 } from '../components/ui'
+import { useAction, useApi } from '../hooks/use-api'
 import { dateLabel } from '../lib/message-format'
-import { useI18n } from '../app/i18n'
 
 export function ApiKeysPage() {
   const { t } = useI18n()
@@ -45,8 +45,8 @@ export function ApiKeysPage() {
   return (
     <>
       <PageHeader
-        title="API keys"
         description={t('apiKeys.description')}
+        title="API keys"
       />
       <Panel title={t('apiKeys.new')}>
         <form
@@ -58,18 +58,17 @@ export function ApiKeysPage() {
         >
           <Field label={t('apiKeys.integrationName')}>
             <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
               maxLength={120}
+              onChange={(e) => setName(e.target.value)}
               placeholder={t('apiKeys.placeholder')}
+              required
+              value={name}
             />
           </Field>
           <Button
-            variant="default"
-            size="default"
-
             disabled={!session?.tenantId || create.isPending}
+            size="default"
+            variant="default"
           >
             <KeyRound size={15} />{' '}
             {create.isPending ? t('apiKeys.creating') : t('apiKeys.create')}
@@ -82,9 +81,6 @@ export function ApiKeysPage() {
             <div>
               <code>{revealed}</code>
               <Button
-                variant="ghost"
-                size="icon-sm"
-
                 aria-label="Copiar clave"
                 onClick={() => {
                   void navigator.clipboard
@@ -92,14 +88,16 @@ export function ApiKeysPage() {
                     .then(() => setCopied(true))
                     .catch(() => setCopied(false))
                 }}
+                size="icon-sm"
+                variant="ghost"
               >
                 {copied ? <Check size={17} /> : <Copy size={17} />}
               </Button>
             </div>
             <Button
-              variant="link"
-              size="default"
               onClick={() => setRevealed('')}
+              size="default"
+              variant="link"
             >
               {t('apiKeys.hide')}
             </Button>
@@ -136,14 +134,13 @@ export function ApiKeysPage() {
                     <TableCell>{dateLabel(k.created_at)}</TableCell>
                     <TableCell>
                       <Status
-                        value={k.revoked_at ? 'revoked' : 'active'}
                         label={k.revoked_at ? 'Revocada' : undefined}
+                        value={k.revoked_at ? 'revoked' : 'active'}
                       />
                     </TableCell>
                     <TableCell>
                       {!k.revoked_at && (
                         <ResourceActions
-                          name={k.name}
                           destructive={{
                             label: t('apiKeys.revoke'),
                             description: t('apiKeys.revokeDescription'),
@@ -153,6 +150,7 @@ export function ApiKeysPage() {
                               await keys.refetch()
                             },
                           }}
+                          name={k.name}
                         />
                       )}
                     </TableCell>
@@ -162,8 +160,7 @@ export function ApiKeysPage() {
             </Table>
           </div>
         ) : (
-          !keys.isLoading &&
-          !keys.error && (
+          !(keys.isLoading || keys.error) && (
             <Empty title={t('apiKeys.none')}>
               {t('apiKeys.noneDescription')}
             </Empty>

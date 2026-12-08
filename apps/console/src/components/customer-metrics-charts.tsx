@@ -1,12 +1,12 @@
-import { BarChart, Bar, CartesianGrid, XAxis, YAxis } from 'recharts'
-import type { CustomerMetricsData } from './customer-metrics'
-import { ActivityChart } from './activity-chart'
-import { Panel, Empty } from './ui'
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from '@wapo/ui/chart'
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { ActivityChart } from './activity-chart'
+import type { CustomerMetricsData } from './customer-metrics'
+import { Empty, Panel } from './ui'
 
 export default function CustomerMetricsCharts({
   data,
@@ -23,49 +23,49 @@ export default function CustomerMetricsCharts({
     <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <Panel title="Mensajes por día">
         <ActivityChart
-          series={data.series}
           outboundLabel="Salientes"
+          series={data.series}
         />
       </Panel>
       <Panel title="Tipos de conexión">
         {data.connections ? (
           <div
-            role="img"
             aria-label="Conexiones dedicadas y Coexistence"
+            role="img"
           >
             <ChartContainer
+              className="aspect-auto h-[260px] w-full"
               config={{
                 count: { label: 'Conexiones', color: 'var(--chart-1)' },
               }}
-              className="h-[260px] w-full aspect-auto"
             >
               <BarChart
                 accessibilityLayer
-                layout="vertical"
                 data={types}
+                layout="vertical"
                 margin={{ left: 0, right: 20, top: 20, bottom: 20 }}
               >
                 <CartesianGrid horizontal={false} />
                 <XAxis
-                  type="number"
                   allowDecimals={false}
                   axisLine={false}
                   tickLine={false}
+                  type="number"
                 />
                 <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={100}
                   axisLine={false}
+                  dataKey="name"
                   tickLine={false}
+                  type="category"
+                  width={100}
                 />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Bar
                   dataKey="count"
                   fill="var(--color-count)"
-                  radius={[0, 4, 4, 0]}
-                  maxBarSize={24}
                   isAnimationActive={false}
+                  maxBarSize={24}
+                  radius={[0, 4, 4, 0]}
                 />
               </BarChart>
             </ChartContainer>

@@ -1,34 +1,34 @@
+import type { Customer } from '@nubea-ecomm/wapo-sdk'
 import { useNavigate } from '@tanstack/react-router'
-import { permissions } from '../app/permissions'
-import { ResourceActions } from '../components/resource-actions'
-import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
-import { Input } from '@wapo/ui/input'
 import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@wapo/ui/table'
-import { usePaged } from '../hooks/use-paged'
-import { LoadMore } from '../components/ui'
+import { Building2, Pencil, Plus, Search } from 'lucide-react'
 import { useState } from 'react'
-import { Plus, Search, Pencil, Building2 } from 'lucide-react'
-import type { Customer } from '@nubea-ecomm/wapo-sdk'
+import { useI18n } from '../app/i18n'
+import { permissions } from '../app/permissions'
 import { useSession } from '../app/session-context'
-import { useAction } from '../hooks/use-api'
+import { CustomerEditor } from '../components/customer-editor'
+import { CustomerOnboarding } from '../components/customer-onboarding'
+import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
+import { ResourceActions } from '../components/resource-actions'
 import {
-  PageHeader,
-  Panel,
   Empty,
   ErrorNotice,
   Loading,
+  LoadMore,
+  PageHeader,
+  Panel,
 } from '../components/ui'
-import { CustomerEditor } from '../components/customer-editor'
-import { CustomerOnboarding } from '../components/customer-onboarding'
-import { useI18n } from '../app/i18n'
+import { useAction } from '../hooks/use-api'
+import { usePaged } from '../hooks/use-paged'
 
 export function CustomersPage() {
   const { t } = useI18n()
@@ -41,7 +41,9 @@ export function CustomersPage() {
   const remove = useAction(async (id: string) => {
     await client.deleteCustomer(id)
 
-    if (selected?.id === id) setSelected(null)
+    if (selected?.id === id) {
+      setSelected(null)
+    }
   })
   const filtered =
     customers.items.filter((c) =>
@@ -53,34 +55,33 @@ export function CustomersPage() {
   return (
     <>
       <PageHeader
-        title={t('customers')}
-        description={t('customers.description')}
         action={
           <Button
-            variant="default"
-            size="default"
-
             disabled={!session?.tenantId}
             onClick={() => setEditor('new')}
+            size="default"
+            variant="default"
           >
             <Plus size={16} /> {t('customers.new')}
           </Button>
         }
+        description={t('customers.description')}
+        title={t('customers')}
       />
       <Panel
-        title={`${customers.items.length} ${customers.items.length === 1 ? 'customer' : 'customers'}`}
-        className="resource-table"
         action={
           <div className="search-input">
             <Search size={15} />
             <Input
               aria-label={t('customers.search')}
+              onChange={(e) => setSearch(e.target.value)}
               placeholder={t('customers.searchPlaceholder')}
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
         }
+        className="resource-table"
+        title={`${customers.items.length} ${customers.items.length === 1 ? 'customer' : 'customers'}`}
       >
         <ErrorNotice error={customers.error || remove.error} />
         {customers.isLoading && <Loading variant="table" />}
@@ -114,6 +115,7 @@ export function CustomersPage() {
                                 params: { id: c.id },
                               })
                             }
+                            type="button"
                           >
                             {c.name}
                           </button>
@@ -132,16 +134,15 @@ export function CustomersPage() {
                     <TableCell>
                       <div className="flex items-center justify-end gap-2">
                         <Button
-                          variant="outline"
-                          size="sm"
                           disabled={!permissions(session).canWrite}
                           onClick={() => setSelected(c)}
+                          size="sm"
+                          variant="outline"
                         >
                           <WhatsAppIcon />
                           {t('customers.connect')}
                         </Button>
                         <ResourceActions
-                          name={c.name}
                           actions={[
                             {
                               label: 'Ver templates',
@@ -164,6 +165,7 @@ export function CustomersPage() {
                             disabled: remove.isPending,
                             onConfirm: () => remove.mutateAsync(c.id),
                           }}
+                          name={c.name}
                         />
                       </div>
                     </TableCell>
@@ -173,8 +175,7 @@ export function CustomersPage() {
             </Table>
           </div>
         ) : (
-          !customers.isLoading &&
-          !customers.error && (
+          !(customers.isLoading || customers.error) && (
             <Empty title={search ? t('noResults') : t('customers.none')}>
               {t('customers.noneDescription')}
             </Empty>
@@ -190,8 +191,8 @@ export function CustomersPage() {
       />
       {selected && (
         <CustomerOnboarding
-          key={selected.id}
           customer={selected}
+          key={selected.id}
           onClose={() => setSelected(null)}
         />
       )}

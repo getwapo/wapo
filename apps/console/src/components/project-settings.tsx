@@ -1,34 +1,38 @@
-import { permissions } from '../app/permissions'
-import { useState } from 'react'
 import type { ProjectSettings as Project } from '@nubea-ecomm/wapo-sdk'
-import { Building2, Upload, Save, Trash2 } from 'lucide-react'
-import { useSession } from '../app/session-context'
-import { useApi, useAction } from '../hooks/use-api'
-import { Panel, Field, ErrorNotice, Loading } from './ui'
-import { Input } from '@wapo/ui/input'
 import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
 import { NativeSelect } from '@wapo/ui/native-select'
+import { Building2, Save, Trash2, Upload } from 'lucide-react'
+import { useState } from 'react'
+import { permissions } from '../app/permissions'
+import { useSession } from '../app/session-context'
+import { useAction, useApi } from '../hooks/use-api'
 import { ProjectBrandingPreview } from './project-branding-preview'
+import { ErrorNotice, Field, Loading, Panel } from './ui'
 
 export function ProjectSettings() {
   const { session } = useSession()
   const settings = useApi<{ data: Project }>('/v1/project')
 
-  if (!session?.tenantId)
+  if (!session?.tenantId) {
     return (
       <Panel title="Proyecto">
         <p className="muted">Seleccioná un proyecto.</p>
       </Panel>
     )
+  }
 
-  if (settings.isLoading)
+  if (settings.isLoading) {
     return (
       <Panel title="Proyecto">
         <Loading variant="settings" />
       </Panel>
     )
+  }
 
-  if (!settings.data) return <ErrorNotice error={settings.error} />
+  if (!settings.data) {
+    return <ErrorNotice error={settings.error} />
+  }
 
   return (
     <ProjectSettingsForm
@@ -62,30 +66,32 @@ function ProjectSettingsForm({ project }: { project: Project }) {
 
   return (
     <form
+      className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]"
       onSubmit={(event) => {
         event.preventDefault()
 
-        if (canManageProject) save.mutate()
+        if (canManageProject) {
+          save.mutate()
+        }
       }}
-      className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]"
     >
       <fieldset
-        disabled={!canManageProject}
         className="min-w-0"
+        disabled={!canManageProject}
       >
         <Panel title="General">
           <Field label="Nombre del proyecto">
             <Input
-              value={name}
+              maxLength={120}
               onChange={(event) => {
                 setName(event.target.value)
                 setSaved(false)
               }}
               required
-              maxLength={120}
+              value={name}
             />
           </Field>
-          <p className="mt-3 text-xs text-muted-foreground">
+          <p className="mt-3 text-muted-foreground text-xs">
             Aparece en la consola y en los enlaces de conexión.
           </p>
         </Panel>
@@ -94,30 +100,33 @@ function ProjectSettingsForm({ project }: { project: Project }) {
             <div className="flex size-16 items-center justify-center overflow-hidden rounded-lg border bg-muted">
               {branding.logo_data_url ? (
                 <img
-                  src={branding.logo_data_url}
                   alt="Logo del proyecto"
                   className="size-full object-contain p-1"
+                  height={64}
+                  src={branding.logo_data_url}
+                  width={64}
                 />
               ) : (
                 <Building2 className="size-6 text-muted-foreground" />
               )}
             </div>
             <div className="grid gap-2">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm font-medium">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border bg-background px-3 py-2 font-medium text-sm">
                 <Upload className="size-4" />
                 {reading ? 'Cargando…' : 'Subir logo'}
                 <input
-                  className="sr-only"
-                  aria-label="Subir logo"
-                  type="file"
                   accept="image/png,image/jpeg"
+                  aria-label="Subir logo"
+                  className="sr-only"
                   disabled={reading || save.isPending}
                   onChange={(event) => {
                     const file = event.target.files?.[0]
 
                     event.target.value = ''
 
-                    if (!file) return
+                    if (!file) {
+                      return
+                    }
 
                     setFileError(null)
 
@@ -143,18 +152,19 @@ function ProjectSettingsForm({ project }: { project: Project }) {
                     }
                     reader.readAsDataURL(file)
                   }}
+                  type="file"
                 />
               </label>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-muted-foreground text-xs">
                 PNG o JPG. Hasta 5 MB.
               </span>
             </div>
             {branding.logo_data_url && (
               <Button
+                onClick={() => updateBranding({ logo_data_url: '' })}
+                size="sm"
                 type="button"
                 variant="ghost"
-                size="sm"
-                onClick={() => updateBranding({ logo_data_url: '' })}
               >
                 <Trash2 />
                 Quitar logo
@@ -166,26 +176,26 @@ function ProjectSettingsForm({ project }: { project: Project }) {
               <div className="flex items-center gap-2">
                 <Input
                   aria-label="Color de acento"
-                  type="color"
                   className="w-12 p-1"
-                  value={branding.accent_color}
                   onChange={(event) =>
                     updateBranding({ accent_color: event.target.value })
                   }
+                  type="color"
+                  value={branding.accent_color}
                 />
-                <code className="text-xs text-muted-foreground">
+                <code className="text-muted-foreground text-xs">
                   {branding.accent_color}
                 </code>
               </div>
             </Field>
             <Field label="Tema del enlace">
               <NativeSelect
-                value={branding.theme}
                 onChange={(event) =>
                   updateBranding({
                     theme: event.target.value as 'light' | 'dark',
                   })
                 }
+                value={branding.theme}
               >
                 <option value="light">Claro</option>
                 <option value="dark">Oscuro</option>
@@ -196,7 +206,7 @@ function ProjectSettingsForm({ project }: { project: Project }) {
         <ErrorNotice error={fileError || save.error} />
         <div className="mb-5 flex items-center justify-between gap-3">
           <p
-            className="text-xs text-muted-foreground"
+            className="text-muted-foreground text-xs"
             role="status"
           >
             {save.isPending
@@ -206,8 +216,8 @@ function ProjectSettingsForm({ project }: { project: Project }) {
                 : 'Los cambios se aplican a todos los enlaces del proyecto.'}
           </p>
           <Button
-            className={!canManageProject ? 'hidden' : undefined}
-            disabled={!changed || !name.trim() || reading || save.isPending}
+            className={canManageProject ? undefined : 'hidden'}
+            disabled={!(changed && name.trim()) || reading || save.isPending}
           >
             <Save />
             {save.isPending ? 'Guardando…' : 'Guardar cambios'}
@@ -215,8 +225,8 @@ function ProjectSettingsForm({ project }: { project: Project }) {
         </div>
       </fieldset>
       <ProjectBrandingPreview
-        name={name}
         branding={branding}
+        name={name}
       />
     </form>
   )

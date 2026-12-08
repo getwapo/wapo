@@ -1,6 +1,6 @@
+import type { Message } from '@nubea-ecomm/wapo-sdk'
 import { render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import type { Message } from '@nubea-ecomm/wapo-sdk'
 import { MessageTimeline } from './message-timeline'
 
 it('renders contextual replies and reactions on the original bubble instead of reaction messages', () => {
@@ -45,17 +45,17 @@ it('renders contextual replies and reactions on the original bubble instead of r
   }
   const { container } = render(
     <MessageTimeline
-      messages={[rawReaction, answer, incoming]}
+      canInteract
       contactName="Ana Cliente"
       conversationID="conv_example"
-      loading={false}
       error={null}
       hasMore={false}
+      loading={false}
       loadingMore={false}
       loadMore={vi.fn()}
-      canInteract
-      onReply={vi.fn()}
+      messages={[rawReaction, answer, incoming]}
       onReact={vi.fn()}
+      onReply={vi.fn()}
     />,
   )
 
@@ -72,12 +72,12 @@ it('renders contextual replies and reactions on the original bubble instead of r
 it('uses a loader without message-shaped placeholders while fetching a chat', () => {
   const { container } = render(
     <MessageTimeline
-      messages={[]}
-      loading
       error={null}
       hasMore={false}
+      loading
       loadingMore={false}
       loadMore={vi.fn()}
+      messages={[]}
     />,
   )
 

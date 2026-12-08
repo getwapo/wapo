@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 import { SelectField } from './select-field'
 
@@ -21,14 +21,14 @@ it('preserves labels, disabled options and required form submission', async () =
         <SelectField
           id="connection"
           name="connection"
-          value={value}
           onValueChange={setValue}
           required
+          value={value}
         >
           <option value="">Choose a connection</option>
           <option
-            value="blocked"
             disabled
+            value="blocked"
           >
             Unavailable
           </option>

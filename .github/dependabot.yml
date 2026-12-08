@@ -9,8 +9,8 @@ updates:
         patterns: ['*']
         update-types: ['minor', 'patch']
     ignore:
-      # Keep compiler and runtime types aligned with the supported Node/ESLint
-      # toolchain. Revisit TypeScript 7 when typescript-eslint supports it.
+      # Take TypeScript and Node type majors deliberately: they can change
+      # type-checking results across the whole monorepo.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
       - dependency-name: '@types/node'

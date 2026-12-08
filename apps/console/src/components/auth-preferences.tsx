@@ -1,8 +1,3 @@
-import { useState } from 'react'
-import { Globe, Monitor, Moon, Sun } from 'lucide-react'
-import { useI18n, type Language } from '../app/i18n'
-import { useTheme } from '../app/theme-context'
-import type { ThemePreference } from '../app/browser-preferences'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +7,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@wapo/ui/dropdown-menu'
+import { Globe, Monitor, Moon, Sun } from 'lucide-react'
+import { useState } from 'react'
+import type { ThemePreference } from '../app/browser-preferences'
+import { type Language, useI18n } from '../app/i18n'
+import { useTheme } from '../app/theme-context'
 import { ErrorNotice } from './ui'
 
 export function AuthPreferences() {
@@ -22,18 +22,19 @@ export function AuthPreferences() {
   const ThemeIcon = theme === 'system' ? Monitor : theme === 'dark' ? Moon : Sun
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a group of menu triggers, not a form <fieldset>
     <div
+      aria-label={t('preferences.title')}
       className="auth-preferences"
       role="group"
-      aria-label={t('preferences.title')}
     >
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            type="button"
-            className="auth-preference-trigger"
             aria-label={t('preferences.theme')}
+            className="auth-preference-trigger"
             title={t('preferences.theme')}
+            type="button"
           >
             <ThemeIcon aria-hidden="true" />
           </button>
@@ -45,8 +46,8 @@ export function AuthPreferences() {
           <DropdownMenuLabel>{t('preferences.theme')}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuRadioGroup
-            value={theme}
             onValueChange={(value) => setTheme(value as ThemePreference)}
+            value={theme}
           >
             <DropdownMenuRadioItem value="system">
               <Monitor />
@@ -66,11 +67,11 @@ export function AuthPreferences() {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            type="button"
-            className="auth-preference-trigger"
             aria-label={t('language')}
-            title={t('language')}
+            className="auth-preference-trigger"
             disabled={busy}
+            title={t('language')}
+            type="button"
           >
             <Globe aria-hidden="true" />
             <span>{language.toUpperCase()}</span>
@@ -83,7 +84,6 @@ export function AuthPreferences() {
           <DropdownMenuLabel>{t('language')}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuRadioGroup
-            value={language}
             onValueChange={(value) => {
               setBusy(true)
               setError(null)
@@ -91,6 +91,7 @@ export function AuthPreferences() {
                 .catch(setError)
                 .finally(() => setBusy(false))
             }}
+            value={language}
           >
             <DropdownMenuRadioItem value="es">Español</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="en">English</DropdownMenuRadioItem>

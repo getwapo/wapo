@@ -1,5 +1,7 @@
 import { defaultApiUrl, type RuntimeConfig } from '../app/runtime-config'
 
+const trailingSlashes = /\/+$/
+
 /**
  * The only configuration the browser receives. Never spread the environment
  * here: anything added to RuntimeConfig becomes public.
@@ -7,7 +9,9 @@ import { defaultApiUrl, type RuntimeConfig } from '../app/runtime-config'
 export function runtimeConfig(env: Record<string, string | undefined>) {
   const value = env.WAPO_API_URL?.trim()
 
-  if (!value) return { apiUrl: defaultApiUrl } satisfies RuntimeConfig
+  if (!value) {
+    return { apiUrl: defaultApiUrl } satisfies RuntimeConfig
+  }
 
   let url: URL
 
@@ -17,11 +21,12 @@ export function runtimeConfig(env: Record<string, string | undefined>) {
     throw new Error(`WAPO_API_URL is not a valid URL: ${value}`)
   }
 
-  if (url.protocol !== 'http:' && url.protocol !== 'https:')
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error(`WAPO_API_URL must use http or https: ${value}`)
+  }
 
   return {
-    apiUrl: value.replace(/\/+$/, ''),
+    apiUrl: value.replace(trailingSlashes, ''),
   } satisfies RuntimeConfig
 }
 

@@ -1,11 +1,11 @@
-export type TeamMember = {
+export interface TeamMember {
+  active: boolean
+  avatar_variant?: number
+  created_at?: string
+  email: string
   id: string
   name: string
-  email: string
   role: 'admin' | 'member' | 'viewer' | 'billing'
-  active: boolean
-  created_at?: string
-  avatar_variant?: number
 }
 
 export const teamRoles = [

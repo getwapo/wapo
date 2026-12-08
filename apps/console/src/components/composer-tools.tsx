@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { Button } from '@wapo/ui/button'
 import {
   ArrowUp,
   Bold,
@@ -12,9 +12,9 @@ import {
   Strikethrough,
   Trash2,
 } from 'lucide-react'
+import { useRef } from 'react'
 import type { useVoiceRecorder } from '../hooks/use-voice-recorder'
 import { mediaAccept } from '../lib/chat-media'
-import { Button } from '@wapo/ui/button'
 
 export function ComposerTools({
   blocked,
@@ -51,106 +51,108 @@ export function ComposerTools({
           { label: 'Monoespaciado', marker: '```', Icon: Code2 },
         ].map(({ label, marker, Icon }) => (
           <Button
+            aria-label={label}
+            disabled={blocked || audio}
             key={label}
+            onClick={() => onFormat(marker)}
+            onMouseDown={(event) => event.preventDefault()}
+            size="icon-sm"
+            title={label}
             type="button"
             variant="ghost"
-            size="icon-sm"
-            aria-label={label}
-            title={label}
-            disabled={blocked || audio}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => onFormat(marker)}
           >
             <Icon />
           </Button>
         ))}
         <span className="composer-divider" />
         <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
           aria-label="Adjuntar archivo"
-          title="Adjuntar archivo"
           disabled={blocked}
           onClick={() => picker.current?.click()}
+          size="icon-sm"
+          title="Adjuntar archivo"
+          type="button"
+          variant="ghost"
         >
           <Paperclip />
         </Button>
         <input
-          ref={picker}
-          type="file"
-          className="sr-only"
-          tabIndex={-1}
-          aria-label="Archivo adjunto"
           accept={mediaAccept}
+          aria-label="Archivo adjunto"
+          className="sr-only"
           disabled={blocked}
           onChange={(event) => {
             const file = event.target.files?.[0]
 
-            if (file) onFile(file)
+            if (file) {
+              onFile(file)
+            }
 
             event.target.value = ''
           }}
+          ref={picker}
+          tabIndex={-1}
+          type="file"
         />
       </div>
       <div className="composer-tools">
-        {voice.status !== 'idle' ? (
+        {voice.status === 'idle' ? (
           <>
             <Button
+              aria-label="Mensaje interactivo"
+              disabled={blocked}
+              onClick={onInteractive}
+              size="icon-sm"
+              title="Mensaje interactivo"
               type="button"
               variant="ghost"
-              size="icon-sm"
-              aria-label="Cancelar grabación"
-              onClick={voice.cancel}
             >
-              <Trash2 />
+              <MousePointerClick />
             </Button>
             <Button
+              aria-label="Grabar audio"
+              disabled={blocked || hasAttachment}
+              onClick={() => void voice.start()}
+              size="icon-sm"
+              title="Grabar audio"
               type="button"
               variant="ghost"
-              size="icon-sm"
-              aria-label="Detener grabación"
-              disabled={voice.status !== 'recording'}
-              onClick={voice.stop}
             >
-              <Square className="text-red-500" />
+              <Mic />
             </Button>
           </>
         ) : (
           <>
             <Button
+              aria-label="Cancelar grabación"
+              onClick={voice.cancel}
+              size="icon-sm"
               type="button"
               variant="ghost"
-              size="icon-sm"
-              aria-label="Mensaje interactivo"
-              title="Mensaje interactivo"
-              disabled={blocked}
-              onClick={onInteractive}
             >
-              <MousePointerClick />
+              <Trash2 />
             </Button>
             <Button
+              aria-label="Detener grabación"
+              disabled={voice.status !== 'recording'}
+              onClick={voice.stop}
+              size="icon-sm"
               type="button"
               variant="ghost"
-              size="icon-sm"
-              aria-label="Grabar audio"
-              title="Grabar audio"
-              disabled={blocked || hasAttachment}
-              onClick={() => void voice.start()}
             >
-              <Mic />
+              <Square className="text-red-500" />
             </Button>
           </>
         )}
         <Button
-          type="submit"
-          size="icon-sm"
-          className="composer-send"
           aria-label={
             uploading ? 'Subiendo archivo…' : busy ? 'Enviando…' : 'Enviar'
           }
-          title="Enviar · Enter"
+          className="composer-send"
           disabled={blocked || !canSend}
+          size="icon-sm"
+          title="Enviar · Enter"
+          type="submit"
         >
           {busy ? <LoaderCircle className="animate-spin" /> : <ArrowUp />}
         </Button>

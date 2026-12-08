@@ -12,8 +12,8 @@ export function useApi<T>(
     queryFn: () => (options.admin ? admin : client).request<T>('GET', path),
     enabled: Boolean(
       session &&
-      (options.admin || session.tenantId) &&
-      options.enabled !== false,
+        (options.admin || session.tenantId) &&
+        options.enabled !== false,
     ),
     refetchInterval:
       typeof options.poll === 'number'

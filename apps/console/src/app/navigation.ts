@@ -1,25 +1,28 @@
-import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
+import type { LinkProps } from '@tanstack/react-router'
 import {
-  LayoutDashboard,
-  FileText,
-  Building2,
-  UsersRound,
-  KeyRound,
-  MessagesSquare,
-  Webhook,
   Activity,
-  Settings2,
-  Plug,
-  Layers,
-  SlidersHorizontal,
+  Building2,
   ContactRound,
+  FileText,
+  KeyRound,
+  Layers,
+  LayoutDashboard,
+  MessagesSquare,
+  Plug,
+  Settings2,
+  SlidersHorizontal,
+  UsersRound,
+  Webhook,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
-import type { LinkProps } from '@tanstack/react-router'
+import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
 import type { MessageKey } from './i18n'
 
 export type NavigationGroup =
-  'main' | 'integrations' | 'multitenant' | 'project'
+  | 'main'
+  | 'integrations'
+  | 'multitenant'
+  | 'project'
 
 export type NavigationItem = {
   to: NonNullable<LinkProps['to']>
@@ -27,7 +30,8 @@ export type NavigationItem = {
   group: NavigationGroup
   operator: boolean
 } & (
-  { labelKey: MessageKey; label?: never } | { label: string; labelKey?: never }
+  | { labelKey: MessageKey; label?: never }
+  | { label: string; labelKey?: never }
 )
 
 export const navigation = [

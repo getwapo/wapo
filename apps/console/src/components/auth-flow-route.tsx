@@ -7,8 +7,8 @@ export function AuthFlowRoute() {
 
   return (
     <AuthFlowPage
-      key={pathname + searchStr}
       flow={pathname}
+      key={pathname + searchStr}
     />
   )
 }

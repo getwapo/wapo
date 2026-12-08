@@ -1,8 +1,8 @@
 ---
 interface Props {
+  class?: string
   columns?: number
   rows?: number
-  class?: string
 }
 
 const { columns = 96, rows = 12, class: className = '' } = Astro.props
@@ -18,22 +18,22 @@ const heights = Array.from({ length: columns }, (_, column) => {
 ---
 
 <svg
-  class:list={['pixel-signal', className]}
-  viewBox={`0 0 ${columns * 4} ${rows * 4}`}
+  aria-hidden="true"
   preserveAspectRatio="none"
   shape-rendering="crispEdges"
-  aria-hidden="true"
+  viewBox={`0 0 ${columns * 4} ${rows * 4}`}
+  class:list={['pixel-signal', className]}
 >
   {
     heights.map((height, column) => (
       <g style={`--column: ${column}`}>
         {Array.from({ length: height }, (_, row) => (
           <rect
-            x={column * 4}
-            y={(rows - row - 1) * 4}
-            width="3"
             height="3"
             opacity={row === height - 1 ? 1 : 0.28 + (row / height) * 0.5}
+            width="3"
+            x={column * 4}
+            y={(rows - row - 1) * 4}
           />
         ))}
       </g>

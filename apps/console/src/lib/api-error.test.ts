@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
 import { WapoError } from '@nubea-ecomm/wapo-sdk'
+import { describe, expect, it } from 'vitest'
 import { apiErrorCode, isCredentialExpired } from './api-error'
 
 describe('API error classification', () => {

@@ -19,12 +19,12 @@
   animation-duration: 180ms;
 }
 [data-slot='collapsible-content'][data-state='open'] {
-  animation: section-expand 180ms ease-out;
   overflow: hidden;
+  animation: section-expand 180ms ease-out;
 }
 [data-slot='collapsible-content'][data-state='closed'] {
-  animation: section-collapse 140ms ease-in;
   overflow: hidden;
+  animation: section-collapse 140ms ease-in;
 }
 @keyframes section-expand {
   from {

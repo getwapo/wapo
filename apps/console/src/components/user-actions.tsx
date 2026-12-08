@@ -1,34 +1,34 @@
-import { useState } from 'react'
 import type { ConsoleUser } from '@nubea-ecomm/wapo-sdk'
 import {
-  MoreHorizontal,
-  KeyRound,
-  Trash2,
-  UserCheck,
-  UserX,
-  Shield,
-} from 'lucide-react'
-import { useSession } from '../app/session-context'
-import { useAction } from '../hooks/use-api'
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@wapo/ui/alert-dialog'
 import { Button } from '@wapo/ui/button'
-import { ErrorNotice } from './ui'
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@wapo/ui/dropdown-menu'
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from '@wapo/ui/alert-dialog'
+  KeyRound,
+  MoreHorizontal,
+  Shield,
+  Trash2,
+  UserCheck,
+  UserX,
+} from 'lucide-react'
+import { useState } from 'react'
+import { useSession } from '../app/session-context'
+import { useAction } from '../hooks/use-api'
+import { ErrorNotice } from './ui'
 
 export function UserActions({
   user,
@@ -44,13 +44,17 @@ export function UserActions({
   const { admin, session, disconnect } = useSession()
   const [action, setAction] = useState<'toggle' | 'delete' | null>(null)
   const change = useAction(async () => {
-    if (action === 'delete') await admin.deleteUser(user.id)
-    else await admin.updateUser(user.id, { active: !user.active })
+    if (action === 'delete') {
+      await admin.deleteUser(user.id)
+    } else {
+      await admin.updateUser(user.id, { active: !user.active })
+    }
 
     setAction(null)
 
-    if (user.id === session?.user?.id && (action === 'delete' || user.active))
+    if (user.id === session?.user?.id && (action === 'delete' || user.active)) {
       disconnect()
+    }
   })
 
   return (
@@ -58,9 +62,9 @@ export function UserActions({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
-            variant="ghost"
-            size="icon-sm"
             aria-label={`Acciones de ${user.name}`}
+            size="icon-sm"
+            variant="ghost"
           >
             <MoreHorizontal />
           </Button>
@@ -86,12 +90,12 @@ export function UserActions({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            variant="destructive"
             disabled={lastActive}
             onSelect={() => {
               change.reset()
               setAction('delete')
             }}
+            variant="destructive"
           >
             <Trash2 />
             Eliminar usuario
@@ -99,10 +103,12 @@ export function UserActions({
         </DropdownMenuContent>
       </DropdownMenu>
       <AlertDialog
-        open={action !== null}
         onOpenChange={(open) => {
-          if (!open && !change.isPending) setAction(null)
+          if (!(open || change.isPending)) {
+            setAction(null)
+          }
         }}
+        open={action !== null}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -125,12 +131,12 @@ export function UserActions({
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
-              variant={action === 'delete' ? 'destructive' : 'default'}
               disabled={change.isPending}
               onClick={(event) => {
                 event.preventDefault()
                 change.mutate()
               }}
+              variant={action === 'delete' ? 'destructive' : 'default'}
             >
               {change.isPending
                 ? 'Guardando…'

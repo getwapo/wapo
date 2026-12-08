@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
+function stopTracks(media: MediaStream | null | undefined) {
+  for (const track of media?.getTracks() ?? []) {
+    track.stop()
+  }
+}
+
 export function useVoiceRecorder(onReady: (file: File) => void) {
   const [status, setStatus] = useState<'idle' | 'requesting' | 'recording'>(
     'idle',
@@ -12,26 +18,31 @@ export function useVoiceRecorder(onReady: (file: File) => void) {
   const generation = useRef(0)
   const release = () => {
     clearInterval(timer.current)
-    stream.current?.getTracks().forEach((track) => track.stop())
+    stopTracks(stream.current)
     stream.current = null
   }
 
   useEffect(
     () => () => {
-      generation.current++
+      generation.current += 1
 
-      if (recorder.current?.state === 'recording') recorder.current.stop()
+      if (recorder.current?.state === 'recording') {
+        recorder.current.stop()
+      }
 
       clearInterval(timer.current)
-      stream.current?.getTracks().forEach((track) => track.stop())
+      stopTracks(stream.current)
     },
     [],
   )
 
   async function start() {
-    if (status !== 'idle') return
+    if (status !== 'idle') {
+      return
+    }
 
-    const attempt = ++generation.current
+    generation.current += 1
+    const attempt = generation.current
 
     setError('')
     setStatus('requesting')
@@ -40,15 +51,16 @@ export function useVoiceRecorder(onReady: (file: File) => void) {
       if (
         !navigator.mediaDevices?.getUserMedia ||
         typeof MediaRecorder === 'undefined'
-      )
+      ) {
         throw new Error(
           'Tu navegador necesita HTTPS y soporte de grabación de audio.',
         )
+      }
 
       const source = await navigator.mediaDevices.getUserMedia({ audio: true })
 
       if (generation.current !== attempt) {
-        source.getTracks().forEach((track) => track.stop())
+        stopTracks(source)
 
         return
       }
@@ -60,14 +72,15 @@ export function useVoiceRecorder(onReady: (file: File) => void) {
         'audio/mp4',
       ].find((type) => MediaRecorder.isTypeSupported(type))
 
-      if (!mimeType)
+      if (!mimeType) {
         throw new Error(
           'Este navegador no ofrece un formato de grabación compatible.',
         )
+      }
 
       const active = new MediaRecorder(source, {
         mimeType,
-        audioBitsPerSecond: 32000,
+        audioBitsPerSecond: 32_000,
       })
 
       recorder.current = active
@@ -79,25 +92,26 @@ export function useVoiceRecorder(onReady: (file: File) => void) {
           chunks.push(data)
           size += data.size
 
-          if (size >= 15 * 1024 * 1024 && active.state === 'recording')
+          if (size >= 15 * 1024 * 1024 && active.state === 'recording') {
             active.stop()
+          }
         }
       }
       active.onerror = () => {
         if (generation.current !== attempt) {
-          source.getTracks().forEach((track) => track.stop())
+          stopTracks(source)
 
           return
         }
 
         setError('No se pudo grabar el audio.')
-        generation.current++
+        generation.current += 1
         release()
         setStatus('idle')
       }
       active.onstop = () => {
         if (generation.current !== attempt) {
-          source.getTracks().forEach((track) => track.stop())
+          stopTracks(source)
 
           return
         }
@@ -106,7 +120,7 @@ export function useVoiceRecorder(onReady: (file: File) => void) {
         setStatus('idle')
         const blob = new Blob(chunks, { type: mimeType })
 
-        if (blob.size)
+        if (blob.size) {
           onReady(
             new File(
               [blob],
@@ -114,7 +128,9 @@ export function useVoiceRecorder(onReady: (file: File) => void) {
               { type: mimeType },
             ),
           )
-        else setError('La grabación está vacía. Intentá nuevamente.')
+        } else {
+          setError('La grabación está vacía. Intentá nuevamente.')
+        }
       }
       active.start(250)
       setSeconds(0)
@@ -126,10 +142,14 @@ export function useVoiceRecorder(onReady: (file: File) => void) {
 
         setSeconds(elapsed)
 
-        if (elapsed >= 120 && active.state === 'recording') active.stop()
+        if (elapsed >= 120 && active.state === 'recording') {
+          active.stop()
+        }
       }, 250)
     } catch (cause) {
-      if (generation.current !== attempt) return
+      if (generation.current !== attempt) {
+        return
+      }
 
       release()
       setStatus('idle')
@@ -144,11 +164,13 @@ export function useVoiceRecorder(onReady: (file: File) => void) {
   }
 
   function stop() {
-    if (recorder.current?.state === 'recording') recorder.current.stop()
+    if (recorder.current?.state === 'recording') {
+      recorder.current.stop()
+    }
   }
 
   function cancel() {
-    generation.current++
+    generation.current += 1
     stop()
     release()
     setStatus('idle')

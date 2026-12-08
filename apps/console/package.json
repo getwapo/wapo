@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build && node scripts/verify-build.mjs",
+    "dev": "vite dev --host 127.0.0.1 --port 5173 --strictPort",
     "start": "node scripts/start.mjs",
-    "typecheck": "tsc --noEmit --pretty false",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit --pretty false"
   },
   "dependencies": {
     "@fontsource/geist": "^5.3.0",

@@ -1,13 +1,13 @@
-import { Link } from '@tanstack/react-router'
-import { apiUrl } from '../app/runtime-config'
-import { useState } from 'react'
 import { WapoAuthClient } from '@nubea-ecomm/wapo-sdk'
-import { AuthLayout } from '../components/auth-layout'
-import { ErrorNotice, Field } from '../components/ui'
-import { Input } from '@wapo/ui/input'
+import { Link } from '@tanstack/react-router'
 import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { apiUrl } from '../app/runtime-config'
+import { AuthLayout } from '../components/auth-layout'
 import { PasswordInput } from '../components/password-input'
+import { ErrorNotice, Field } from '../components/ui'
 
 export function AuthFlowPage({ flow }: { flow: string }) {
   const { t, language } = useI18n()
@@ -40,17 +40,21 @@ export function AuthFlowPage({ flow }: { flow: string }) {
     const query = new URLSearchParams(window.location.search)
 
     try {
-      if (registration)
+      if (registration) {
         await client.register({ name, email, password, language })
-      else if (confirmation) await client.confirm(query.get('cnf') || '')
-      else if (reset)
+      } else if (confirmation) {
+        await client.confirm(query.get('cnf') || '')
+      } else if (reset) {
         await client.resetPassword(query.get('token') || '', password)
-      else if (flow === '/recover') await client.recover(email)
-      else await client.resendConfirmation(email)
+      } else if (flow === '/recover') {
+        await client.recover(email)
+      } else {
+        await client.resendConfirmation(email)
+      }
 
       setDone(true)
-    } catch (error) {
-      setError(error)
+    } catch (cause) {
+      setError(cause)
     } finally {
       setBusy(false)
     }
@@ -58,7 +62,6 @@ export function AuthFlowPage({ flow }: { flow: string }) {
 
   return (
     <AuthLayout
-      title={title}
       description={
         done
           ? confirmation
@@ -85,6 +88,7 @@ export function AuthFlowPage({ flow }: { flow: string }) {
           <Link to="/">{t('auth.backToLogin')}</Link>
         )
       }
+      title={title}
     >
       {!done && (
         <form
@@ -96,39 +100,39 @@ export function AuthFlowPage({ flow }: { flow: string }) {
           {registration && (
             <Field label={t('name')}>
               <Input
-                value={name}
-                onChange={(event) => setName(event.target.value)}
                 autoComplete="name"
                 maxLength={120}
+                onChange={(event) => setName(event.target.value)}
                 required
+                value={name}
               />
             </Field>
           )}
-          {!confirmation && !reset && (
+          {!(confirmation || reset) && (
             <Field label="Email">
               <Input
-                type="email"
-                placeholder="m@example.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
                 autoComplete="email"
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="m@example.com"
                 required
+                type="email"
+                value={email}
               />
             </Field>
           )}
           {(registration || reset) && (
             <Field
-              label={t('password')}
               hint={t('auth.passwordHint')}
+              label={t('password')}
             >
               <PasswordInput
+                autoComplete="new-password"
+                maxLength={72}
+                minLength={12}
+                onChange={(event) => setPassword(event.target.value)}
+                required
                 strength
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                autoComplete="new-password"
-                minLength={12}
-                maxLength={72}
-                required
               />
             </Field>
           )}

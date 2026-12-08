@@ -1,28 +1,28 @@
-import { lazy, Suspense, useState } from 'react'
-import { RefreshCw } from 'lucide-react'
-import { useApi } from '../hooks/use-api'
-import { Loading, ErrorNotice } from './ui'
 import { Button } from '@wapo/ui/button'
 import { NativeSelect } from '@wapo/ui/native-select'
-import type { ActivityPoint } from './activity-chart'
+import { RefreshCw } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
+import { useApi } from '../hooks/use-api'
 import { currentLocale } from '../lib/locale'
+import type { ActivityPoint } from './activity-chart'
+import { ErrorNotice, Loading } from './ui'
 
 const CustomerCharts = lazy(() => import('./customer-metrics-charts'))
 
 export interface CustomerMetricsData {
+  connected: number
+  connection_types: Record<'dedicated' | 'coexistence' | 'unknown', number>
+  connections: number
+  conversations: number
   days: number
+  delivered: number
+  failed: number
+  open_conversations: number
   outbound: number
+  pending: number
+  read: number
   received: number
   sent: number
-  delivered: number
-  read: number
-  failed: number
-  pending: number
-  connections: number
-  connected: number
-  conversations: number
-  open_conversations: number
-  connection_types: Record<'dedicated' | 'coexistence' | 'unknown', number>
   series: (ActivityPoint & { failed: number })[]
 }
 
@@ -40,29 +40,29 @@ export function CustomerMetrics({ customerId }: { customerId: string }) {
 
   return (
     <section
-      className="mb-6 space-y-5"
-      aria-label="Métricas del customer"
       aria-busy={metrics.isFetching}
+      aria-label="Métricas del customer"
+      className="mb-6 space-y-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold">Actividad</h2>
+        <h2 className="font-semibold text-sm">Actividad</h2>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">UTC</span>
+          <span className="text-muted-foreground text-xs">UTC</span>
           <NativeSelect
             aria-label="Período de métricas"
-            value={days}
             onChange={(event) => setDays(event.target.value)}
+            value={days}
           >
             <option value="7">Últimos 7 días</option>
             <option value="30">Últimos 30 días</option>
             <option value="90">Últimos 90 días</option>
           </NativeSelect>
           <Button
-            variant="outline"
-            size="icon-sm"
             aria-label="Actualizar métricas"
             disabled={metrics.isFetching}
             onClick={() => void metrics.refetch()}
+            size="icon-sm"
+            variant="outline"
           >
             <RefreshCw className={metrics.isFetching ? 'animate-spin' : ''} />
           </Button>
@@ -97,18 +97,18 @@ export function CustomerMetrics({ customerId }: { customerId: string }) {
               ],
             ].map(([label, value, detail]) => (
               <div
-                key={label}
                 className="rounded-lg border bg-card p-4"
+                key={label}
               >
-                <p className="text-xs text-muted-foreground">{label}</p>
-                <p className="my-2 text-2xl font-semibold tracking-tight">
+                <p className="text-muted-foreground text-xs">{label}</p>
+                <p className="my-2 font-semibold text-2xl tracking-tight">
                   {value}
                 </p>
-                <p className="text-xs text-muted-foreground">{detail}</p>
+                <p className="text-muted-foreground text-xs">{detail}</p>
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-muted-foreground text-xs">
             <span>
               Leídos{' '}
               <strong className="ml-1 text-foreground">{number(d.read)}</strong>
@@ -141,7 +141,7 @@ export function CustomerMetrics({ customerId }: { customerId: string }) {
           <Suspense fallback={<Loading variant="chart" />}>
             <CustomerCharts data={d} />
           </Suspense>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-muted-foreground text-xs">
             Mensajes registrados en este proyecto. Los estados se actualizan con
             los webhooks de Meta.
           </p>

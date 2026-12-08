@@ -1,6 +1,6 @@
-import type { productEs } from './es'
-import { authPt } from './auth'
 import { controlsPt } from './account-controls'
+import { authPt } from './auth'
+import type { productEs } from './es'
 
 export const productPt = {
   ...authPt,

@@ -1,29 +1,29 @@
 import {
-  cloneElement,
-  isValidElement,
-  useId,
-  useState,
-  type ReactNode,
-} from 'react'
-import { Inbox, AlertCircle } from 'lucide-react'
-import { useSession } from '../app/session-context'
-import { permissions } from '../app/permissions'
-import { ContentSkeleton, type SkeletonVariant } from './content-skeleton'
-import {
   AlertDialog,
-  AlertDialogTrigger,
+  AlertDialogAction,
+  AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
   AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
 } from '@wapo/ui/alert-dialog'
+import { Button } from '@wapo/ui/button'
 import { Card } from '@wapo/ui/card'
 import { Label } from '@wapo/ui/label'
-import { Button } from '@wapo/ui/button'
+import { AlertCircle, Inbox } from 'lucide-react'
+import {
+  cloneElement,
+  isValidElement,
+  type ReactNode,
+  useId,
+  useState,
+} from 'react'
 import { useI18n } from '../app/i18n'
+import { permissions } from '../app/permissions'
+import { useSession } from '../app/session-context'
+import { ContentSkeleton, type SkeletonVariant } from './content-skeleton'
 
 export { Status } from './status'
 
@@ -99,8 +99,8 @@ export function Empty({
 export function ErrorNotice({ error }: { error: unknown }) {
   return error ? (
     <div
-      role="alert"
       className="notice error"
+      role="alert"
     >
       <AlertCircle size={16} />
       {error instanceof Error ? error.message : String(error)}
@@ -141,7 +141,7 @@ export function ConfirmButton({
   message,
 }: {
   children: ReactNode
-  onConfirm: () => void | Promise<unknown>
+  onConfirm: () => unknown
   disabled?: boolean
   message: string
 }) {
@@ -151,25 +151,27 @@ export function ConfirmButton({
   const { session } = useSession()
   const { t } = useI18n()
 
-  if (!permissions(session).canWrite) return null
+  if (!permissions(session).canWrite) {
+    return null
+  }
 
   return (
     <AlertDialog
-      open={open}
       onOpenChange={(next) => {
         if (!pending) {
           setOpen(next)
           setError(null)
         }
       }}
+      open={open}
     >
       <AlertDialogTrigger asChild>
         <Button
-          type="button"
-          variant="ghost"
-          size="sm"
           className="text-destructive hover:text-destructive"
           disabled={disabled}
+          size="sm"
+          type="button"
+          variant="ghost"
         >
           {children}
         </Button>
@@ -185,7 +187,6 @@ export function ConfirmButton({
             {t('common.cancel')}
           </AlertDialogCancel>
           <AlertDialogAction
-            variant="destructive"
             disabled={pending || disabled}
             onClick={async (event) => {
               event.preventDefault()
@@ -201,6 +202,7 @@ export function ConfirmButton({
                 setPending(false)
               }
             }}
+            variant="destructive"
           >
             {pending ? t('common.processing') : t('common.confirm')}
           </AlertDialogAction>
@@ -224,10 +226,10 @@ export function LoadMore({
   return available ? (
     <div className="load-more">
       <Button
-        variant="outline"
-        size="sm"
         disabled={busy}
         onClick={load}
+        size="sm"
+        variant="outline"
       >
         {busy ? t('common.loading') : t('common.loadMore')}
       </Button>

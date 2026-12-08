@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures'
+import { expect, test } from './fixtures'
 
 test('documentation theme persists across guides and the interactive reference', async ({
   page,

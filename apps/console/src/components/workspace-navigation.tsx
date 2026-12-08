@@ -1,23 +1,23 @@
+import { Link } from '@tanstack/react-router'
+import { Button } from '@wapo/ui/button'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@wapo/ui/collapsible'
+import { Separator } from '@wapo/ui/separator'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@wapo/ui/tooltip'
+import { ChevronRight } from 'lucide-react'
 import { m } from 'motion/react'
 import { useId } from 'react'
-import { permissions } from '../app/permissions'
-import { Link } from '@tanstack/react-router'
-import { ChevronRight } from 'lucide-react'
+import { useI18n } from '../app/i18n'
 import {
   navigation,
   navigationGroups,
   navigationLabel,
 } from '../app/navigation'
+import { permissions } from '../app/permissions'
 import { useSession } from '../app/session-context'
-import {
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-} from '@wapo/ui/collapsible'
-import { Button } from '@wapo/ui/button'
-import { useI18n } from '../app/i18n'
-import { Separator } from '@wapo/ui/separator'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@wapo/ui/tooltip'
 
 export function WorkspaceNavigation({
   onNavigate,
@@ -38,17 +38,17 @@ export function WorkspaceNavigation({
       .filter((item) => item.group === group)
       .map((item) => (
         <Link
-          key={item.to}
-          to={item.to}
           activeOptions={{ exact: item.to === '/', includeSearch: false }}
+          key={item.to}
           onClick={onNavigate}
+          to={item.to}
         >
           {({ isActive }) => (
             <>
               {isActive && (
                 <m.span
-                  className="nav-active-surface"
                   aria-hidden="true"
+                  className="nav-active-surface"
                   layoutId={layoutId}
                   transition={{ type: 'spring', stiffness: 460, damping: 40 }}
                 />
@@ -64,30 +64,30 @@ export function WorkspaceNavigation({
       ))
   }
 
-  if (collapsed)
+  if (collapsed) {
     return (
       <nav
-        className="workspace-nav collapsed-nav"
         aria-label="Navegación principal"
+        className="workspace-nav collapsed-nav"
       >
         <div className="nav-group">
           {visible.map((item) => (
             <Tooltip key={item.to}>
               <TooltipTrigger asChild>
                 <Link
-                  to={item.to}
                   activeOptions={{
                     exact: item.to === '/',
                     includeSearch: false,
                   }}
                   onClick={onNavigate}
+                  to={item.to}
                 >
                   {({ isActive }) => (
                     <>
                       {isActive && (
                         <span
-                          className="nav-active-surface"
                           aria-hidden="true"
+                          className="nav-active-surface"
                         />
                       )}
                       <item.icon
@@ -109,24 +109,25 @@ export function WorkspaceNavigation({
         </div>
       </nav>
     )
+  }
 
   return (
     <nav
-      className="workspace-nav"
       aria-label={t('primaryNavigation')}
+      className="workspace-nav"
     >
       <div className="nav-group">{links('main')}</div>
       <Separator />
       {navigationGroups.map((group) => (
         <Collapsible
-          key={group.key}
-          defaultOpen
           className="nav-section"
+          defaultOpen
+          key={group.key}
         >
           <CollapsibleTrigger asChild>
             <Button
-              variant="ghost"
               className="nav-section-trigger group"
+              variant="ghost"
             >
               <group.icon />
               <span>{t(group.key)}</span>

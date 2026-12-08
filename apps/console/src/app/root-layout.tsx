@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react'
+import geist400 from '@fontsource/geist/latin-400.css?url'
+import geist500 from '@fontsource/geist/latin-500.css?url'
+import geist600 from '@fontsource/geist/latin-600.css?url'
 import {
   HeadContent,
   Navigate,
@@ -6,21 +8,19 @@ import {
   Scripts,
   useLocation,
 } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { MotionProvider } from '../components/motion/motion-provider'
 import { ProfileRouteDialog } from '../components/profile-route-dialog'
-import { I18nProvider } from './i18n-provider'
-import { SessionProvider } from './session-provider'
-import { ThemeProvider } from './theme-provider'
-import { useSession } from './session-context'
-import { assetRecoveryScript, themeScript } from './document-scripts'
-import { legacyHashRedirectScript } from './legacy-hash'
-import { publicPaths } from './route-access'
 import { CreateProjectPage } from '../pages/create-project-page'
 import { LoginPage } from '../pages/login-page'
-import geist400 from '@fontsource/geist/latin-400.css?url'
-import geist500 from '@fontsource/geist/latin-500.css?url'
-import geist600 from '@fontsource/geist/latin-600.css?url'
 import appCss from '../styles/index.css?url'
+import { assetRecoveryScript, themeScript } from './document-scripts'
+import { I18nProvider } from './i18n-provider'
+import { legacyHashRedirectScript } from './legacy-hash'
+import { publicPaths } from './route-access'
+import { useSession } from './session-context'
+import { SessionProvider } from './session-provider'
+import { ThemeProvider } from './theme-provider'
 
 // Rendered as plain <link> elements after the startup scripts (not through
 // head(), where React hoists them first) so the asset recovery listener is
@@ -44,9 +44,9 @@ export function RootDocument({ children }: { children: ReactNode }) {
         <script src="/runtime-config.js" />
         {stylesheets.map((href) => (
           <link
+            href={href}
             key={href}
             rel="stylesheet"
-            href={href}
           />
         ))}
         <HeadContent />
@@ -83,21 +83,27 @@ function SessionGate() {
   const { session } = useSession()
   const { pathname } = useLocation()
 
-  if (publicPaths.includes(pathname)) return <Outlet />
+  if (publicPaths.includes(pathname)) {
+    return <Outlet />
+  }
 
-  if (!session) return <LoginPage />
+  if (!session) {
+    return <LoginPage />
+  }
 
-  if (pathname === '/account-security')
+  if (pathname === '/account-security') {
     return (
       <Navigate
-        to="/"
-        search={{ profile: 'security' }}
         replace
+        search={{ profile: 'security' }}
+        to="/"
       />
     )
+  }
 
-  if (session.user && !session.tenantId && pathname !== '/tenants')
+  if (session.user && !session.tenantId && pathname !== '/tenants') {
     return <CreateProjectPage />
+  }
 
   return <Outlet />
 }

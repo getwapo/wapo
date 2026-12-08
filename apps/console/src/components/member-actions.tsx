@@ -1,18 +1,3 @@
-import { MoreHorizontal, Shield, UserMinus } from 'lucide-react'
-import { useI18n } from '../app/i18n'
-import { useSession } from '../app/session-context'
-import { useAction } from '../hooks/use-api'
-import type { TeamMember } from '../lib/team'
-import { useState } from 'react'
-import { Button } from '@wapo/ui/button'
-import { ErrorNotice } from './ui'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@wapo/ui/dropdown-menu'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,6 +8,21 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@wapo/ui/alert-dialog'
+import { Button } from '@wapo/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@wapo/ui/dropdown-menu'
+import { MoreHorizontal, Shield, UserMinus } from 'lucide-react'
+import { useState } from 'react'
+import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import { useAction } from '../hooks/use-api'
+import type { TeamMember } from '../lib/team'
+import { ErrorNotice } from './ui'
 
 export function MemberActions({
   member,
@@ -46,9 +46,9 @@ export function MemberActions({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
-            variant="ghost"
-            size="icon-sm"
             aria-label={`${t('common.actions')}: ${member.name}`}
+            size="icon-sm"
+            variant="ghost"
           >
             <MoreHorizontal />
           </Button>
@@ -60,12 +60,12 @@ export function MemberActions({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            variant="destructive"
             disabled={lastAdmin}
             onSelect={() => {
               remove.reset()
               setRemoving(true)
             }}
+            variant="destructive"
           >
             <UserMinus />
             {t('team.remove')}
@@ -73,10 +73,12 @@ export function MemberActions({
         </DropdownMenuContent>
       </DropdownMenu>
       <AlertDialog
-        open={removing}
         onOpenChange={(open) => {
-          if (!remove.isPending) setRemoving(open)
+          if (!remove.isPending) {
+            setRemoving(open)
+          }
         }}
+        open={removing}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -93,12 +95,12 @@ export function MemberActions({
               {t('common.cancel')}
             </AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
               disabled={remove.isPending}
               onClick={(event) => {
                 event.preventDefault()
                 remove.mutate()
               }}
+              variant="destructive"
             >
               {t(remove.isPending ? 'common.processing' : 'common.confirm')}
             </AlertDialogAction>

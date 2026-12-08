@@ -1,27 +1,25 @@
-import { createContext, useContext } from 'react'
 import type {
+  ConsoleUser,
   WapoAdminClient,
   WapoClient,
-  ConsoleUser,
 } from '@nubea-ecomm/wapo-sdk'
+import { createContext, useContext } from 'react'
 
 export interface Session {
+  expiresAt?: string
   id: string
-  url: string
   key: string
+  remember?: boolean
   role: 'operator' | 'project'
   tenantId: string
-  user?: ConsoleUser
-  remember?: boolean
-  expiresAt?: string
   tenantName: string
+  url: string
+  user?: ConsoleUser
 }
 
 export interface SessionContextValue {
-  refreshAccess: (preferredProject?: string) => Promise<void>
-  session: Session | null
-  client: WapoClient
   admin: WapoAdminClient
+  client: WapoClient
   connect: (url: string, key: string, role: Session['role']) => Promise<void>
   connectUser: (
     url: string,
@@ -29,8 +27,10 @@ export interface SessionContextValue {
     password: string,
     remember?: boolean,
   ) => Promise<void>
-  selectTenant: (id: string, name: string) => void
   disconnect: () => void
+  refreshAccess: (preferredProject?: string) => Promise<void>
+  selectTenant: (id: string, name: string) => void
+  session: Session | null
   updateProfile: (input: {
     name?: string
     email?: string
@@ -44,7 +44,9 @@ export const SessionContext = createContext<SessionContextValue | null>(null)
 export function useSession() {
   const value = useContext(SessionContext)
 
-  if (!value) throw new Error('SessionProvider is missing')
+  if (!value) {
+    throw new Error('SessionProvider is missing')
+  }
 
   return value
 }

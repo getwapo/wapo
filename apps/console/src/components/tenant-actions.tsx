@@ -1,36 +1,36 @@
-import { useState } from 'react'
-import {
-  MoreHorizontal,
-  Pencil,
-  Pause,
-  Play,
-  ArrowUpRight,
-  Trash2,
-  Settings2,
-} from 'lucide-react'
 import type { Project } from '@nubea-ecomm/wapo-sdk'
-import { useSession } from '../app/session-context'
-import { useAction } from '../hooks/use-api'
-import { ErrorNotice } from './ui'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@wapo/ui/alert-dialog'
 import { Button } from '@wapo/ui/button'
-import { TenantDeleteDialog } from './tenant-delete-dialog'
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@wapo/ui/dropdown-menu'
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from '@wapo/ui/alert-dialog'
+  ArrowUpRight,
+  MoreHorizontal,
+  Pause,
+  Pencil,
+  Play,
+  Settings2,
+  Trash2,
+} from 'lucide-react'
+import { useState } from 'react'
+import { useSession } from '../app/session-context'
+import { useAction } from '../hooks/use-api'
+import { TenantDeleteDialog } from './tenant-delete-dialog'
+import { ErrorNotice } from './ui'
 
 export function TenantActions({
   tenant,
@@ -52,7 +52,9 @@ export function TenantActions({
       status: active ? 'suspended' : 'active',
     })
 
-    if (active && session?.tenantId === tenant.id) selectTenant('', '')
+    if (active && session?.tenantId === tenant.id) {
+      selectTenant('', '')
+    }
 
     setToggling(false)
   })
@@ -62,9 +64,9 @@ export function TenantActions({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
-            variant="ghost"
-            size="icon-sm"
             aria-label={`Acciones de ${tenant.name}`}
+            size="icon-sm"
+            variant="ghost"
           >
             <MoreHorizontal />
           </Button>
@@ -102,8 +104,8 @@ export function TenantActions({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            variant="destructive"
             onSelect={() => setDeleting(true)}
+            variant="destructive"
           >
             <Trash2 />
             Eliminar proyecto
@@ -111,15 +113,17 @@ export function TenantActions({
         </DropdownMenuContent>
       </DropdownMenu>
       <TenantDeleteDialog
-        tenant={tenant}
-        open={deleting}
         onOpenChange={setDeleting}
+        open={deleting}
+        tenant={tenant}
       />
       <AlertDialog
-        open={toggling}
         onOpenChange={(open) => {
-          if (!toggle.isPending) setToggling(open)
+          if (!toggle.isPending) {
+            setToggling(open)
+          }
         }}
+        open={toggling}
       >
         <AlertDialogContent>
           <AlertDialogHeader>

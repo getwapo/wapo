@@ -5,8 +5,9 @@ export function apiErrorCode(error: unknown) {
     !(error instanceof WapoError) ||
     typeof error.body !== 'object' ||
     !error.body
-  )
+  ) {
     return ''
+  }
 
   const body = error.body as { error?: { code?: unknown } }
 

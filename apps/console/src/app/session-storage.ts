@@ -1,6 +1,7 @@
 import { apiUrl } from './runtime-config'
 import type { Session } from './session-context'
 
+const trailingSlashes = /\/+$/
 const storageKey = 'wapo.console-session'
 
 export function restoreSession(): Session | null {
@@ -19,7 +20,7 @@ export function restoreSession(): Session | null {
       typeof value.tenantId === 'string' &&
       typeof value.tenantName === 'string' &&
       typeof value.id === 'string' &&
-      value.url.replace(/\/+$/, '') === apiUrl() &&
+      value.url.replace(trailingSlashes, '') === apiUrl() &&
       Date.parse(value.expiresAt) > Date.now()
     ) {
       return value as Session

@@ -1,7 +1,7 @@
+import type { Message } from '@nubea-ecomm/wapo-sdk'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
-import type { Message } from '@nubea-ecomm/wapo-sdk'
 import { MessageActions } from './message-actions'
 
 const message: Message = {
@@ -20,11 +20,11 @@ it('keeps reaction errors visible and reuses the logical key for a retry', async
 
   render(
     <MessageActions
-      message={message}
-      canReply
       canReact
-      onReply={vi.fn()}
+      canReply
+      message={message}
       onReact={send}
+      onReply={vi.fn()}
     />,
   )
   await user.click(
@@ -47,6 +47,8 @@ it('removes an existing business reaction when selecting the same emoji', async 
 
   render(
     <MessageActions
+      canReact
+      canReply
       message={{
         ...message,
         reactions: [
@@ -59,10 +61,8 @@ it('removes an existing business reaction when selecting the same emoji', async 
           },
         ],
       }}
-      canReply
-      canReact
-      onReply={vi.fn()}
       onReact={send}
+      onReply={vi.fn()}
     />,
   )
   await user.click(

@@ -9,7 +9,7 @@ export function ProjectBrandingPreview({
   branding: ProjectSettings['branding']
 }) {
   const dark = branding.theme === 'dark'
-  const text = parseInt(branding.accent_color.slice(1), 16)
+  const text = Number.parseInt(branding.accent_color.slice(1), 16)
   const luminance =
     ((text >> 16) * 299 + ((text >> 8) & 255) * 587 + (text & 255) * 114) / 1000
 
@@ -36,9 +36,11 @@ export function ProjectBrandingPreview({
           >
             {branding.logo_data_url && (
               <img
-                src={branding.logo_data_url}
                 alt=""
                 className="size-10 object-contain"
+                height={40}
+                src={branding.logo_data_url}
+                width={40}
               />
             )}
             <strong className="break-words text-sm">
@@ -53,7 +55,7 @@ export function ProjectBrandingPreview({
             Conectá tu número con {name || 'tu proyecto'}.
           </p>
           <div
-            className="mt-5 rounded-md px-3 py-2 text-center text-sm font-medium"
+            className="mt-5 rounded-md px-3 py-2 text-center font-medium text-sm"
             style={{
               background: branding.accent_color,
               color: luminance > 150 ? '#171717' : '#fff',
@@ -63,7 +65,7 @@ export function ProjectBrandingPreview({
           </div>
         </div>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 text-muted-foreground text-xs">
         Guardá para aplicar los cambios.
       </p>
     </aside>

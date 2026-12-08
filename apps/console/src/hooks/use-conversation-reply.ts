@@ -1,10 +1,12 @@
+import type { Conversation, Message, Page } from '@nubea-ecomm/wapo-sdk'
 import {
+  type InfiniteData,
   useMutation,
   useQueryClient,
-  type InfiniteData,
 } from '@tanstack/react-query'
-import type { Conversation, Message, Page } from '@nubea-ecomm/wapo-sdk'
 import { useSession } from '../app/session-context'
+
+const conversationListPath = /^\/v1\/conversations(?:\?|$)/
 
 export function useConversationReply(id: string) {
   const { client, session } = useSession()
@@ -45,9 +47,8 @@ export function useConversationReply(id: string) {
               pages: old.pages.map((page) => ({
                 ...page,
                 data: page.data.map((target) =>
-                  target.id !== reaction.message_id
-                    ? target
-                    : {
+                  target.id === reaction.message_id
+                    ? {
                         ...target,
                         reactions: [
                           ...(target.reactions || []).filter(
@@ -65,7 +66,8 @@ export function useConversationReply(id: string) {
                               ]
                             : []),
                         ],
-                      },
+                      }
+                    : target,
                 ),
               })),
             },
@@ -76,14 +78,17 @@ export function useConversationReply(id: string) {
       }
 
       cache.setQueryData<InfiniteData<Page<Message>>>(queryKey, (old) => {
-        if (!old) return { pages: [{ data: [message] }], pageParams: [''] }
+        if (!old) {
+          return { pages: [{ data: [message] }], pageParams: [''] }
+        }
 
         if (
           old.pages.some((page) =>
             page.data.some((item) => item.id === message.id),
           )
-        )
+        ) {
           return old
+        }
 
         return {
           ...old,
@@ -97,7 +102,7 @@ export function useConversationReply(id: string) {
           predicate: (query) =>
             query.queryKey[0] === session?.id &&
             query.queryKey[2] === 'pages' &&
-            /^\/v1\/conversations(?:\?|$)/.test(String(query.queryKey[1])),
+            conversationListPath.test(String(query.queryKey[1])),
         },
         (old) =>
           old && {

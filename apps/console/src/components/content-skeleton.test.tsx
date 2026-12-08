@@ -6,8 +6,8 @@ describe('content skeletons', () => {
   it('renders a table-shaped loading state for resource collections', () => {
     const { container } = render(
       <ContentSkeleton
-        variant="table"
         rows={3}
+        variant="table"
       />,
     )
 

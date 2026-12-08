@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { type Connection, WapoError } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
 import { KeyRound, Pencil } from 'lucide-react'
-import { WapoError, type Connection } from '@nubea-ecomm/wapo-sdk'
+import { useState } from 'react'
 import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
 import { FormDialog } from './form-dialog'
-import { Field, ErrorNotice } from './ui'
-import { Input } from '@wapo/ui/input'
-import { Button } from '@wapo/ui/button'
+import { ErrorNotice, Field } from './ui'
 
 export function ConnectionUpdateEditor({
   connection,
@@ -29,13 +29,13 @@ export function ConnectionUpdateEditor({
 
   return (
     <FormDialog
-      title="Editar conexión"
       description={
         connection.display_phone_number ||
         connection.external_id ||
         connection.id
       }
       onClose={onClose}
+      title="Editar conexión"
     >
       <form
         className="grid gap-5"
@@ -45,23 +45,23 @@ export function ConnectionUpdateEditor({
         }}
       >
         <Field
-          label="Nombre"
           hint="Se muestra en Conexiones, Templates y Chats."
+          label="Nombre"
         >
           <Input
             autoFocus
-            value={name}
-            onChange={(event) => setName(event.target.value)}
             maxLength={120}
+            onChange={(event) => setName(event.target.value)}
             required
+            value={name}
           />
         </Field>
         <div className="rounded-lg border bg-muted/25 p-4">
           <div className="mb-4 flex items-start gap-3">
             <KeyRound className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div>
-              <h3 className="text-sm font-medium">Rotar access token</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              <h3 className="font-medium text-sm">Rotar access token</h3>
+              <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
                 Es opcional. Wapo verificará que el token nuevo tenga acceso al
                 mismo número y cuenta antes de reemplazar la credencial cifrada
                 actual.
@@ -69,15 +69,15 @@ export function ConnectionUpdateEditor({
             </div>
           </div>
           <Field
-            label="Nuevo access token"
             hint="Dejalo vacío para conservar el actual."
+            label="Nuevo access token"
           >
             <Input
-              type="password"
               autoComplete="off"
-              value={token}
               onChange={(event) => setToken(event.target.value)}
               placeholder="••••••••••••••••"
+              type="password"
+              value={token}
             />
           </Field>
         </div>
@@ -88,10 +88,10 @@ export function ConnectionUpdateEditor({
         />
         <div className="flex justify-end gap-2 border-t pt-4">
           <Button
-            type="button"
-            variant="outline"
             disabled={update.isPending}
             onClick={onClose}
+            type="button"
+            variant="outline"
           >
             Cancelar
           </Button>

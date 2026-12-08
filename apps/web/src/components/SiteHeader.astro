@@ -2,15 +2,15 @@
 import { site } from '../config'
 import {
   copy,
-  localePaths,
-  privacyPath,
-  localizedPath,
-  locales,
-  languageNames,
   type Locale,
+  languageNames,
+  localePaths,
+  locales,
+  localizedPath,
+  privacyPath,
 } from '../i18n'
-import WapoLogo from './WapoLogo.astro'
 import GitHubIcon from './GitHubIcon.astro'
+import WapoLogo from './WapoLogo.astro'
 import '../styles/header.css'
 import '../styles/language-menu.css'
 
@@ -46,15 +46,15 @@ const labels = {
 <header class="site-header">
   <div class="shell header-inner">
     <a
+      aria-label="Wapo"
       class="brand"
       href={home}
-      aria-label="Wapo"
     >
       <WapoLogo />
     </a>
     <nav
-      id="primary-navigation"
       aria-label={labels.navigation}
+      id="primary-navigation"
     >
       <div class="header-links">
         <a href={`${home}#product`}>{t.nav.product}</a>
@@ -66,9 +66,9 @@ const labels = {
         <details class="language-menu">
           <summary aria-label={`${labels.language}: ${languageNames[locale]}`}>
             <svg
+              aria-hidden="true"
               class="language-globe"
               viewBox="0 0 24 24"
-              aria-hidden="true"
               ><circle
                 cx="12"
                 cy="12"
@@ -78,9 +78,9 @@ const labels = {
             >
             <span>{languageNames[locale]}</span>
             <svg
+              aria-hidden="true"
               class="language-chevron"
               viewBox="0 0 24 24"
-              aria-hidden="true"
               ><path d="m7 10 5 5 5-5"></path></svg
             >
           </summary>
@@ -89,16 +89,16 @@ const labels = {
             {
               locales.map((code) => (
                 <a
-                  href={localizedPath(Astro.url.pathname, code)}
-                  lang={code}
-                  hreflang={code}
                   aria-current={code === locale ? 'page' : undefined}
+                  href={localizedPath(Astro.url.pathname, code)}
+                  hreflang={code}
+                  lang={code}
                 >
                   <span>{languageNames[code]}</span>
                   {code === locale ? (
                     <svg
-                      viewBox="0 0 24 24"
                       aria-hidden="true"
+                      viewBox="0 0 24 24"
                     >
                       <path d="m5 12 4 4L19 6" />
                     </svg>
@@ -131,13 +131,13 @@ const labels = {
       </div>
     </nav>
     <button
-      class="menu-toggle"
-      type="button"
       aria-controls="primary-navigation"
       aria-expanded="false"
       aria-label={labels.open}
-      data-open-label={labels.open}
+      class="menu-toggle"
       data-close-label={labels.close}
+      data-open-label={labels.open}
+      type="button"
     >
       <span></span><span></span>
     </button>

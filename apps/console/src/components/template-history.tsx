@@ -1,18 +1,18 @@
 import { useApi } from '../hooks/use-api'
-import { ErrorNotice, Loading, Status } from './ui'
 import { dateLabel } from '../lib/message-format'
+import { ErrorNotice, Loading, Status } from './ui'
 
-type Snapshot = {
-  status?: string
+interface Snapshot {
   category?: string
-  scheduled_category?: string
   quality_score?: { score?: string }
+  scheduled_category?: string
+  status?: string
 }
-type Change = {
-  id: string
-  event: string
+interface Change {
   created_at: string
   data: { template: Snapshot; previous: Snapshot; source: string }
+  event: string
+  id: string
 }
 type VisibleChange = Change & { type: string; before: string; after: string }
 const labels: Record<string, string> = {
@@ -55,11 +55,15 @@ export function TemplateHistory({
         : change.data.template[key] || '',
     )
 
-    if (before === after || (!before && !after)) continue
+    if (before === after || !(before || after)) {
+      continue
+    }
 
     const signature = `${type}:${before}:${after}`
 
-    if (seen.has(signature)) continue
+    if (seen.has(signature)) {
+      continue
+    }
 
     seen.add(signature)
     meaningful.push({ ...change, type, before, after })
@@ -67,12 +71,12 @@ export function TemplateHistory({
 
   return (
     <details
-      className="rounded-lg border"
       aria-label="Historial del template"
+      className="rounded-lg border"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium">
+      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-medium text-sm">
         <span>Historial</span>
-        <span className="text-xs font-normal text-muted-foreground">
+        <span className="font-normal text-muted-foreground text-xs">
           {meaningful.length} {meaningful.length === 1 ? 'cambio' : 'cambios'}
         </span>
       </summary>
@@ -80,17 +84,17 @@ export function TemplateHistory({
         <ErrorNotice error={history.error} />
         {history.isLoading && <Loading />}
         {!history.isLoading && meaningful.length === 0 && (
-          <p className="py-4 text-xs text-muted-foreground">
+          <p className="py-4 text-muted-foreground text-xs">
             Sin cambios relevantes desde la primera sincronización.
           </p>
         )}
         <ol className="divide-y">
           {meaningful.map((change) => (
             <li
-              key={change.id}
               className="grid gap-2 py-3 sm:grid-cols-[120px_1fr_auto] sm:items-center"
+              key={change.id}
             >
-              <strong className="text-xs font-medium">
+              <strong className="font-medium text-xs">
                 {labels[change.type] || change.type}
               </strong>
               {change.type === 'status_changed' ? (
@@ -108,12 +112,12 @@ export function TemplateHistory({
                   )}
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   {change.before || 'Sin registro'} →{' '}
                   {change.after || 'Sin dato'}
                 </p>
               )}
-              <time className="text-[11px] whitespace-nowrap text-muted-foreground">
+              <time className="whitespace-nowrap text-[11px] text-muted-foreground">
                 {dateLabel(change.created_at)}
               </time>
             </li>

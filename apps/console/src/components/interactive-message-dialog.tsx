@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { NativeSelect } from '@wapo/ui/native-select'
+import { Textarea } from '@wapo/ui/textarea'
 import {
   ExternalLink,
   List,
@@ -7,18 +10,15 @@ import {
   UserRound,
   Workflow,
 } from 'lucide-react'
+import { useState } from 'react'
 import {
+  type InteractiveKind,
   initialInteractiveDraft,
   interactivePayload,
-  type InteractiveKind,
 } from '../lib/interactive-message'
 import { FormDialog } from './form-dialog'
-import { Field, ErrorNotice } from './ui'
-import { Button } from '@wapo/ui/button'
-import { Input } from '@wapo/ui/input'
-import { Textarea } from '@wapo/ui/textarea'
-import { NativeSelect } from '@wapo/ui/native-select'
 import { InteractiveOptions } from './interactive-options'
+import { ErrorNotice, Field } from './ui'
 
 const kinds = [
   { id: 'button', label: 'Botones', Icon: MessageSquare },
@@ -47,7 +47,9 @@ export function InteractiveMessageDialog({
   }
 
   async function send() {
-    if (busy) return
+    if (busy) {
+      return
+    }
 
     try {
       const payload = interactivePayload({
@@ -67,12 +69,14 @@ export function InteractiveMessageDialog({
 
   return (
     <FormDialog
-      title="Enviar mensaje interactivo"
+      contentClassName="sm:max-w-2xl"
       description="Botones, listas y otras formas de continuar la conversación."
       onClose={() => {
-        if (!busy) onClose()
+        if (!busy) {
+          onClose()
+        }
       }}
-      contentClassName="sm:max-w-2xl"
+      title="Enviar mensaje interactivo"
     >
       <form
         className="grid gap-5"
@@ -82,24 +86,26 @@ export function InteractiveMessageDialog({
         }}
       >
         <fieldset
-          disabled={busy}
           className="grid min-w-0 gap-5"
+          disabled={busy}
         >
+          {/* biome-ignore lint/a11y/useSemanticElements: a group of toggle buttons, not a form <fieldset> */}
           <div
-            className="interactive-tabs"
             aria-label="Tipo de mensaje"
+            className="interactive-tabs"
+            role="group"
           >
             {kinds.map(({ id, label, Icon }) => (
               <button
-                key={id}
-                type="button"
                 aria-pressed={draft.kind === id}
+                key={id}
                 onClick={() =>
                   change({
                     kind: id as InteractiveKind,
                     choices: draft.choices.slice(0, id === 'button' ? 3 : 10),
                   })
                 }
+                type="button"
               >
                 <Icon size={14} />
                 {label}
@@ -110,11 +116,11 @@ export function InteractiveMessageDialog({
             <>
               <Field label="Encabezado (opcional)">
                 <NativeSelect
-                  value={header ? 'text' : 'none'}
                   onChange={(e) => {
                     setHeader(e.target.value === 'text')
                     setKey(crypto.randomUUID())
                   }}
+                  value={header ? 'text' : 'none'}
                 >
                   <option value="none">Sin encabezado</option>
                   <option value="text">Texto</option>
@@ -123,55 +129,55 @@ export function InteractiveMessageDialog({
               {header && (
                 <Input
                   aria-label="Texto del encabezado"
-                  value={draft.header}
-                  onChange={(e) => change({ header: e.target.value })}
                   maxLength={60}
+                  onChange={(e) => change({ header: e.target.value })}
                   placeholder="Encabezado"
+                  value={draft.header}
                 />
               )}
               <Field
-                label="Cuerpo del mensaje"
                 hint={`${draft.body.length}/1024`}
+                label="Cuerpo del mensaje"
               >
                 <Textarea
-                  value={draft.body}
+                  maxLength={1024}
                   onChange={(e) => change({ body: e.target.value })}
                   placeholder="Escribí el mensaje…"
-                  rows={4}
-                  maxLength={1024}
                   required
+                  rows={4}
+                  value={draft.body}
                 />
               </Field>
               <Field label="Pie (opcional)">
                 <Input
-                  value={draft.footer}
-                  onChange={(e) => change({ footer: e.target.value })}
                   maxLength={60}
+                  onChange={(e) => change({ footer: e.target.value })}
                   placeholder="Texto al pie"
+                  value={draft.footer}
                 />
               </Field>
             </>
           )}
           <InteractiveOptions
-            draft={draft}
             change={change}
             disabled={busy}
+            draft={draft}
           />
         </fieldset>
         <ErrorNotice error={error} />
         <div className="flex justify-end gap-2 border-t pt-4">
           <Button
-            type="button"
-            variant="outline"
             disabled={busy}
             onClick={onClose}
+            type="button"
+            variant="outline"
           >
             Cancelar
           </Button>
           <Button
-            type="submit"
             className="chat-primary-button"
             disabled={busy}
+            type="submit"
           >
             <Send />
             {busy ? 'Enviando…' : 'Enviar'}

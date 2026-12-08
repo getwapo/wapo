@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest'
-import { persistSession, restoreSession } from './session-storage'
 import type { Session } from './session-context'
+import { persistSession, restoreSession } from './session-storage'
 
 const session: Session = {
   id: 'session-id',
@@ -25,7 +25,7 @@ const session: Session = {
 }
 
 afterEach(() => {
-  delete window.__WAPO_CONFIG__
+  window.__WAPO_CONFIG__ = undefined
   sessionStorage.clear()
   localStorage.clear()
 })

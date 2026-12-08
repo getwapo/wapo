@@ -1,8 +1,8 @@
 .site-header.site-header {
   height: 64px;
   padding: 0;
-  border-bottom: 1px solid #dedee2;
   background: #fffffff2;
+  border-bottom: 1px solid #dedee2;
   backdrop-filter: blur(20px);
   transition:
     box-shadow 220ms,
@@ -12,9 +12,9 @@
   position: relative;
   height: 100%;
   padding: 0;
+  background: transparent;
   border: 0;
   border-radius: 0;
-  background: transparent;
 }
 .home-page .site-header.site-header {
   height: 64px;
@@ -37,15 +37,15 @@
 }
 .site-header nav {
   flex: 1;
+  gap: 20px;
   justify-content: flex-end;
   margin-left: 28px;
-  gap: 20px;
 }
 .header-links,
 .header-tools {
   display: flex;
-  align-items: center;
   gap: 4px;
+  align-items: center;
 }
 .header-tools {
   gap: 22px;
@@ -54,17 +54,17 @@
   .header-links {
     position: absolute;
     left: 50%;
-    transform: translateX(-50%);
     gap: 12px;
+    transform: translateX(-50%);
   }
 }
 .header-links > a {
   position: relative;
   padding: 9px 10px;
-  color: #63636e;
-  border-radius: 8px;
   font-size: 13px;
   font-weight: 500;
+  color: #63636e;
+  border-radius: 8px;
   transition:
     color 180ms,
     background 180ms;
@@ -85,8 +85,8 @@
   gap: 9px;
   min-height: 34px;
   padding-inline: 14px;
-  border-radius: 9px;
   font-size: 12px;
+  border-radius: 9px;
   transition:
     background 180ms,
     box-shadow 180ms;
@@ -99,15 +99,15 @@
   display: flex;
   gap: 2px;
   padding: 0;
+  background: transparent;
   border: 0;
   border-radius: 0;
-  background: transparent;
 }
 .site-header .language-switch a {
   padding: 7px 6px;
-  border-radius: 5px;
   font-size: 11px;
   color: #858590;
+  border-radius: 5px;
   transition:
     color 180ms,
     background 180ms;
@@ -125,11 +125,11 @@
   width: 38px;
   height: 38px;
   padding: 10px;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
   border: 1px solid #8884;
   border-radius: 9px;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
 }
 .menu-toggle span {
   display: block;
@@ -159,19 +159,19 @@
     display: block;
   }
   .site-header nav {
-    display: none;
     position: absolute;
     top: calc(100% + 8px);
-    left: 0;
     right: 0;
-    margin: 0;
-    padding: 12px;
+    left: 0;
+    display: none;
     flex-direction: column;
-    align-items: stretch;
     gap: 14px;
+    align-items: stretch;
+    padding: 12px;
+    margin: 0;
+    background: #fff;
     border: 1px solid #dedee2;
     border-radius: 14px;
-    background: #fff;
     box-shadow: 0 18px 40px #0003;
   }
   .home-page .site-header nav {
@@ -191,8 +191,8 @@
   }
   .header-tools {
     justify-content: space-between;
-    border-top: 1px solid #8883;
     padding-top: 12px;
+    border-top: 1px solid #8883;
   }
   .home-page .site-header .button-small {
     display: inline-flex;

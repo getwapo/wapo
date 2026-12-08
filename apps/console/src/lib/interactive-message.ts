@@ -1,20 +1,29 @@
+const phoneSeparators = /[\s()-]/g
+const phonePattern = /^\+?[1-9]\d{6,14}$/
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const digitsOnly = /^\d+$/
+
 export type InteractiveKind =
-  'button' | 'list' | 'cta_url' | 'flow' | 'contacts'
+  | 'button'
+  | 'list'
+  | 'cta_url'
+  | 'flow'
+  | 'contacts'
 
 export interface InteractiveDraft {
-  kind: InteractiveKind
-  header: string
   body: string
-  footer: string
   choices: { id: string; title: string; description: string }[]
-  label: string
-  section: string
-  url: string
+  email: string
   flowId: string
-  screen: string
+  footer: string
+  header: string
+  kind: InteractiveKind
+  label: string
   name: string
   phone: string
-  email: string
+  screen: string
+  section: string
+  url: string
 }
 
 export const initialInteractiveDraft = (): InteractiveDraft => ({
@@ -34,8 +43,9 @@ export const initialInteractiveDraft = (): InteractiveDraft => ({
 })
 
 function required(value: string, max: number, label: string) {
-  if (!value.trim() || value.length > max)
+  if (!value.trim() || value.length > max) {
     throw new Error(`${label}: ingresá entre 1 y ${max} caracteres.`)
+  }
 
   return value.trim()
 }
@@ -45,13 +55,15 @@ export function interactivePayload(
 ): Record<string, unknown> {
   if (draft.kind === 'contacts') {
     const name = required(draft.name, 100, 'Nombre')
-    const phone = draft.phone.replace(/[\s()-]/g, '')
+    const phone = draft.phone.replace(phoneSeparators, '')
 
-    if (!/^\+?[1-9]\d{6,14}$/.test(phone))
+    if (!phonePattern.test(phone)) {
       throw new Error('Ingresá el teléfono con código de país.')
+    }
 
-    if (draft.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email))
+    if (draft.email && !emailPattern.test(draft.email)) {
       throw new Error('Ingresá un email válido.')
+    }
 
     return {
       type: 'contacts',
@@ -69,16 +81,18 @@ export function interactivePayload(
 
   const body = required(draft.body, 1024, 'Mensaje')
 
-  if (draft.header.length > 60 || draft.footer.length > 60)
+  if (draft.header.length > 60 || draft.footer.length > 60) {
     throw new Error('El encabezado y el pie admiten hasta 60 caracteres.')
+  }
 
   let action: Record<string, unknown>
 
   if (draft.kind === 'button' || draft.kind === 'list') {
     const max = draft.kind === 'button' ? 3 : 10
 
-    if (!draft.choices.length || draft.choices.length > max)
+    if (!draft.choices.length || draft.choices.length > max) {
       throw new Error(`Agregá entre 1 y ${max} opciones.`)
+    }
 
     const choices = draft.choices.map((choice) => ({
       ...choice,
@@ -89,11 +103,15 @@ export function interactivePayload(
       ),
     }))
 
-    if (new Set(choices.map((choice) => choice.title)).size !== choices.length)
+    if (
+      new Set(choices.map((choice) => choice.title)).size !== choices.length
+    ) {
       throw new Error('Las opciones deben tener títulos diferentes.')
+    }
 
-    if (choices.some((choice) => choice.description.length > 72))
+    if (choices.some((choice) => choice.description.length > 72)) {
       throw new Error('Las descripciones admiten hasta 72 caracteres.')
+    }
 
     action =
       draft.kind === 'button'
@@ -129,8 +147,9 @@ export function interactivePayload(
       !['https:', 'http:'].includes(url.protocol) ||
       url.username ||
       url.password
-    )
+    ) {
       throw new Error('La URL debe comenzar con https:// o http://.')
+    }
 
     action = {
       name: 'cta_url',
@@ -140,10 +159,11 @@ export function interactivePayload(
       },
     }
   } else {
-    if (!/^\d+$/.test(draft.flowId))
+    if (!digitsOnly.test(draft.flowId)) {
       throw new Error(
         'Ingresá el ID del Flow publicado en esta cuenta de WhatsApp.',
       )
+    }
 
     action = {
       name: 'flow',

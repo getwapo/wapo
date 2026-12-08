@@ -1,10 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
 import {
-  RouterProvider,
   createMemoryHistory,
   createRootRoute,
   createRouter,
+  RouterProvider,
 } from '@tanstack/react-router'
+import { createContext, type ReactNode, useContext, useState } from 'react'
 
 const TestContent = createContext<ReactNode>(null)
 

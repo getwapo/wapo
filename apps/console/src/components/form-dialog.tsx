@@ -1,12 +1,12 @@
-import type { ReactNode } from 'react'
-import { cn } from '@wapo/ui/lib/utils'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from '@wapo/ui/dialog'
+import { cn } from '@wapo/ui/lib/utils'
+import type { ReactNode } from 'react'
 
 export function FormDialog({
   title,
@@ -23,17 +23,19 @@ export function FormDialog({
 }) {
   return (
     <Dialog
-      open
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open) {
+          onClose()
+        }
       }}
+      open
     >
       <DialogContent
+        aria-describedby={undefined}
         className={cn(
           'max-h-[90dvh] overflow-y-auto sm:max-w-xl',
           contentClassName,
         )}
-        aria-describedby={undefined}
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

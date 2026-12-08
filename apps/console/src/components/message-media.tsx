@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { Download, FileText, LoaderCircle, Play } from 'lucide-react'
 import type { Message } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { Download, FileText, LoaderCircle, Play } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useSession } from '../app/session-context'
 import { downloadChatMedia } from '../lib/chat-media'
-import { Button } from '@wapo/ui/button'
 import { ErrorNotice } from './ui'
 import { WhatsAppText } from './whatsapp-text'
 
@@ -35,13 +35,17 @@ export function MessageMedia({ message }: { message: Message }) {
   )
   useEffect(
     () => () => {
-      if (url) URL.revokeObjectURL(url)
+      if (url) {
+        URL.revokeObjectURL(url)
+      }
     },
     [url],
   )
 
   async function load() {
-    if (!id || busy) return
+    if (!id || busy) {
+      return
+    }
 
     const controller = new AbortController()
 
@@ -57,11 +61,17 @@ export function MessageMedia({ message }: { message: Message }) {
         controller.signal,
       )
 
-      if (!controller.signal.aborted) setUrl(URL.createObjectURL(blob))
+      if (!controller.signal.aborted) {
+        setUrl(URL.createObjectURL(blob))
+      }
     } catch (cause) {
-      if (!controller.signal.aborted) setError(cause)
+      if (!controller.signal.aborted) {
+        setError(cause)
+      }
     } finally {
-      if (!controller.signal.aborted) setBusy(false)
+      if (!controller.signal.aborted) {
+        setBusy(false)
+      }
     }
   }
 
@@ -69,33 +79,36 @@ export function MessageMedia({ message }: { message: Message }) {
     <div className="message-media">
       {url ? (
         type === 'audio' ? (
+          // biome-ignore lint/a11y/useMediaCaption: WhatsApp audio has no caption track to offer
           <audio
+            aria-label="Audio del mensaje"
             controls
             src={url}
-            aria-label="Audio del mensaje"
           />
         ) : type === 'image' ? (
           <a
             href={url}
-            target="_blank"
             rel="noreferrer"
+            target="_blank"
           >
+            {/* biome-ignore lint/correctness/useImageSize: received media has unknown dimensions; CSS caps its size */}
             <img
-              src={url}
               alt={filename}
+              src={url}
             />
           </a>
         ) : type === 'video' ? (
+          // biome-ignore lint/a11y/useMediaCaption: WhatsApp video has no caption track to offer
           <video
+            aria-label="Video del mensaje"
             controls
             src={url}
-            aria-label="Video del mensaje"
           />
         ) : (
           <a
             className="message-file"
-            href={url}
             download={filename}
+            href={url}
           >
             <FileText size={20} />
             <span>{filename}</span>
@@ -104,11 +117,11 @@ export function MessageMedia({ message }: { message: Message }) {
         )
       ) : (
         <Button
-          type="button"
-          variant="ghost"
           className="message-file"
           disabled={busy || !id}
           onClick={() => void load()}
+          type="button"
+          variant="ghost"
         >
           {busy ? (
             <LoaderCircle className="animate-spin" />

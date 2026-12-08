@@ -15,9 +15,10 @@ than introducing generic utility folders. Do not spread a single rule into many
 files merely to hit a line count. Add connectors behind `channel.Connector` and
 keep provider payloads outside the core conversation model.
 
-Run `bun run format`, `bun run lint`, `bun run typecheck`, `bun run build`, `bun run test`,
+Run `bun run fix`, `bun run check`, `bun run typecheck`, `bun run build`, `bun run test`,
 `make test-integration` and the relevant contract/browser checks. Use `make fmt-go`
 for Go formatting and `go vet ./...` for Go diagnostics. CI repeats these checks.
+[docs/tooling.md](docs/tooling.md) describes the Biome and oxlint setup.
 
 Tests should cover behavior: tenant isolation, secret handling, idempotency,
 provider failure boundaries, schema compatibility and critical user actions. Avoid

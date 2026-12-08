@@ -1,12 +1,12 @@
-import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
 import { WapoAuthClient } from '@nubea-ecomm/wapo-sdk'
-import { useSession } from '../app/session-context'
-import { ErrorNotice, Field } from '../components/ui'
-import { Input } from '@wapo/ui/input'
+import { Link } from '@tanstack/react-router'
 import { Button } from '@wapo/ui/button'
-import { AuthLayout } from '../components/auth-layout'
+import { Input } from '@wapo/ui/input'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import { AuthLayout } from '../components/auth-layout'
+import { ErrorNotice, Field } from '../components/ui'
 
 export function CreateProjectPage() {
   const { t } = useI18n()
@@ -17,7 +17,9 @@ export function CreateProjectPage() {
   const [error, setError] = useState<unknown>(null)
 
   async function create() {
-    if (!session) return
+    if (!session) {
+      return
+    }
 
     setBusy(true)
     setError(null)
@@ -36,8 +38,8 @@ export function CreateProjectPage() {
       }
 
       await refreshAccess(project)
-    } catch (error) {
-      setError(error)
+    } catch (cause) {
+      setError(cause)
     } finally {
       setBusy(false)
     }
@@ -45,24 +47,24 @@ export function CreateProjectPage() {
 
   return (
     <AuthLayout
-      title={t('auth.firstProject')}
       description={t('auth.projectDescription')}
       footer={
         <Link
-          to="/"
           search={{ profile: 'security' }}
+          to="/"
         >
           {t('auth.security')}
         </Link>
       }
       secondary={
         <Button
-          variant="ghost"
           onClick={disconnect}
+          variant="ghost"
         >
           {t('signOut')}
         </Button>
       }
+      title={t('auth.firstProject')}
     >
       <form
         onSubmit={(event) => {
@@ -72,10 +74,10 @@ export function CreateProjectPage() {
       >
         <Field label={t('auth.projectName')}>
           <Input
-            value={name}
+            maxLength={120}
             onChange={(event) => setName(event.target.value)}
             required
-            maxLength={120}
+            value={name}
           />
         </Field>
         <ErrorNotice error={error} />

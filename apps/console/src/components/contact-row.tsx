@@ -1,10 +1,10 @@
 import type { Contact } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { TableCell, TableRow } from '@wapo/ui/table'
 import { CircleUserRound, Eye, Phone, Trash2 } from 'lucide-react'
 import { useI18n } from '../app/i18n'
 import { dateLabel } from '../lib/message-format'
 import { ConfirmButton } from './ui'
-import { Button } from '@wapo/ui/button'
-import { TableCell, TableRow } from '@wapo/ui/table'
 
 export function ContactRow({
   contact,
@@ -33,7 +33,7 @@ export function ContactRow({
           <Phone className="size-4 text-muted-foreground" />
           <div>
             <p className="font-medium">{contact.phone_number}</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               {contact.connection_name || contact.phone_number_id}
             </p>
           </div>
@@ -44,7 +44,7 @@ export function ContactRow({
           <CircleUserRound className="size-4 text-muted-foreground" />
           <div className="min-w-0">
             <p className="truncate font-medium">{contact.display_name}</p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="truncate text-muted-foreground text-xs">
               {secondary}
             </p>
           </div>
@@ -60,16 +60,16 @@ export function ContactRow({
             : t('contacts.marketingStopped')}
         </span>
       </TableCell>
-      <TableCell className="text-xs text-muted-foreground">
+      <TableCell className="text-muted-foreground text-xs">
         {dateLabel(contact.created_at)}
       </TableCell>
       <TableCell>
         <div className="flex justify-end gap-1">
           <Button
-            variant="ghost"
-            size="icon-sm"
             aria-label={`${t('contacts.view')} ${contact.display_name}`}
             onClick={edit}
+            size="icon-sm"
+            variant="ghost"
           >
             <Eye />
           </Button>

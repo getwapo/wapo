@@ -1,17 +1,17 @@
-import { useState, type FormEvent } from 'react'
-import { Shuffle } from 'lucide-react'
 import { WapoError } from '@nubea-ecomm/wapo-sdk'
-import { useSession } from '../app/session-context'
-import { useI18n, type Language } from '../app/i18n'
-import { FormDialog } from './form-dialog'
-import { UserAvatar } from './user-avatar'
-import { ErrorNotice, Field } from './ui'
 import { Button } from '@wapo/ui/button'
 import { Input } from '@wapo/ui/input'
 import { NativeSelect } from '@wapo/ui/native-select'
-import { nextAvatarVariant } from '../lib/avatar'
+import { Shuffle } from 'lucide-react'
 import { Tabs } from 'radix-ui'
+import { type FormEvent, useState } from 'react'
+import { type Language, useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import { nextAvatarVariant } from '../lib/avatar'
 import { AccountSecurityPanel } from './account-security-panel'
+import { FormDialog } from './form-dialog'
+import { ErrorNotice, Field } from './ui'
+import { UserAvatar } from './user-avatar'
 
 export function ProfileDialog({
   onClose,
@@ -31,7 +31,9 @@ export function ProfileDialog({
   const [error, setError] = useState<unknown>(null)
   const [tab, setTab] = useState(initialTab)
 
-  if (!user) return null
+  if (!user) {
+    return null
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -39,47 +41,47 @@ export function ProfileDialog({
     setError(null)
     void updateProfile({ name, email, language, avatar_variant: avatar })
       .then(onClose)
-      .catch((error) =>
-        setError(new Error(profileUpdateError(error, t('profileError')))),
+      .catch((cause) =>
+        setError(new Error(profileUpdateError(cause, t('profileError')))),
       )
       .finally(() => setBusy(false))
   }
 
   return (
     <FormDialog
-      title={t('profile')}
+      contentClassName="sm:max-w-lg"
       description={
         tab === 'security'
           ? t('auth.securityDescription')
           : t('profileDescription')
       }
-      contentClassName="sm:max-w-lg"
       onClose={onClose}
+      title={t('profile')}
     >
       <Tabs.Root
-        value={tab}
         onValueChange={(value) => setTab(value as 'profile' | 'security')}
+        value={tab}
       >
         <Tabs.List
           aria-label={t('profile')}
           className="mb-5 grid grid-cols-2 rounded-lg bg-muted p-1"
         >
           <Tabs.Trigger
+            className="rounded-md px-3 py-2 text-muted-foreground text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
             value="profile"
-            className="rounded-md px-3 py-2 text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
           >
             {t('profile.details')}
           </Tabs.Trigger>
           <Tabs.Trigger
+            className="rounded-md px-3 py-2 text-muted-foreground text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
             value="security"
-            className="rounded-md px-3 py-2 text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
           >
             {t('profile.security')}
           </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content
-          value="profile"
           className="profile-tab-panel outline-none"
+          value="profile"
         >
           <form
             className="grid gap-4"
@@ -87,18 +89,18 @@ export function ProfileDialog({
           >
             <div className="flex items-center gap-4 rounded-lg border p-3">
               <UserAvatar
+                className="size-14"
                 id={user.id}
                 name={name || user.name}
                 variant={avatar}
-                className="size-14"
               />
               <div className="grid gap-1">
-                <span className="text-sm font-medium">{t('avatar')}</span>
+                <span className="font-medium text-sm">{t('avatar')}</span>
                 <Button
+                  onClick={() => setAvatar(nextAvatarVariant(user.id, avatar))}
+                  size="sm"
                   type="button"
                   variant="outline"
-                  size="sm"
-                  onClick={() => setAvatar(nextAvatarVariant(user.id, avatar))}
                 >
                   <Shuffle /> {t('anotherAvatar')}
                 </Button>
@@ -106,27 +108,27 @@ export function ProfileDialog({
             </div>
             <Field label={t('name')}>
               <Input
-                value={name}
-                onChange={(event) => setName(event.target.value)}
                 maxLength={120}
+                onChange={(event) => setName(event.target.value)}
                 required
+                value={name}
               />
             </Field>
             <Field label={t('email')}>
               <Input
-                type="email"
-                readOnly={!(user.all_projects && user.role === 'admin')}
-                value={email}
                 onChange={(event) => setEmail(event.target.value)}
+                readOnly={!(user.all_projects && user.role === 'admin')}
                 required
+                type="email"
+                value={email}
               />
             </Field>
             <Field label={t('language')}>
               <NativeSelect
-                value={language}
                 onChange={(event) =>
                   setLanguage(event.target.value as Language)
                 }
+                value={language}
               >
                 <option value="es">{t('spanish')}</option>
                 <option value="pt">{t('portuguese')}</option>
@@ -138,8 +140,8 @@ export function ProfileDialog({
           </form>
         </Tabs.Content>
         <Tabs.Content
-          value="security"
           className="profile-tab-panel outline-none"
+          value="security"
         >
           <AccountSecurityPanel />
         </Tabs.Content>
@@ -149,12 +151,17 @@ export function ProfileDialog({
 }
 
 function profileUpdateError(error: unknown, fallback: string) {
-  if (!(error instanceof WapoError)) return fallback
+  if (!(error instanceof WapoError)) {
+    return fallback
+  }
 
-  if (error.status === 405)
+  if (error.status === 405) {
     return 'El servidor todavía no admite perfiles. Reiniciá el API.'
+  }
 
-  if (error.status === 401) return 'La sesión venció. Volvé a iniciar sesión.'
+  if (error.status === 401) {
+    return 'La sesión venció. Volvé a iniciar sesión.'
+  }
 
   const body = error.body as { error?: { code?: string; message?: string } }
 

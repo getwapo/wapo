@@ -8,17 +8,18 @@ export function ConversationListSkeleton({
   decorative?: boolean
 }) {
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: role is "status" whenever the label is set
     <div
+      aria-busy={decorative ? undefined : true}
+      aria-label={decorative ? undefined : 'Cargando conversaciones'}
       className="conversation-list-skeleton"
       role={decorative ? undefined : 'status'}
-      aria-label={decorative ? undefined : 'Cargando conversaciones'}
-      aria-busy={decorative ? undefined : true}
     >
       {Array.from({ length: rows }, (_, index) => (
         <div
+          aria-hidden="true"
           className="conversation-preview conversation-preview-skeleton"
           key={index}
-          aria-hidden="true"
         >
           <Skeleton className="conversation-skeleton-avatar" />
           <div className="conversation-preview-body">

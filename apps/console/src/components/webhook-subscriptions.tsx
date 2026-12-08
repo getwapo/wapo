@@ -1,15 +1,15 @@
 import type { Webhook } from '@nubea-ecomm/wapo-sdk'
-import { Webhook as WebhookIcon } from 'lucide-react'
-import { Panel, Empty, Status } from './ui'
-import { ResourceActions } from './resource-actions'
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@wapo/ui/table'
+import { Webhook as WebhookIcon } from 'lucide-react'
+import { ResourceActions } from './resource-actions'
+import { Empty, Panel, Status } from './ui'
 
 export function WebhookSubscriptions({
   hooks,
@@ -74,7 +74,6 @@ export function WebhookSubscriptions({
                 </TableCell>
                 <TableCell>
                   <ResourceActions
-                    name={h.url}
                     destructive={{
                       label: 'Eliminar webhook',
                       description:
@@ -82,6 +81,7 @@ export function WebhookSubscriptions({
                       disabled: busy,
                       onConfirm: () => onDelete(h.id),
                     }}
+                    name={h.url}
                   />
                 </TableCell>
               </TableRow>

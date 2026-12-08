@@ -16,7 +16,9 @@ export function installLegacyHashRedirect(win: LegacyHashWindow) {
   function redirect() {
     const hash = win.location.hash
 
-    if (!hash.startsWith('#/')) return false
+    if (!hash.startsWith('#/')) {
+      return false
+    }
 
     win.history.replaceState(win.history.state, '', hash.slice(1))
 
@@ -25,10 +27,11 @@ export function installLegacyHashRedirect(win: LegacyHashWindow) {
 
   redirect()
   win.addEventListener('hashchange', () => {
-    if (redirect())
+    if (redirect()) {
       win.dispatchEvent(
         new PopStateEvent('popstate', { state: win.history.state }),
       )
+    }
   })
 }
 

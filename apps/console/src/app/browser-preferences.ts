@@ -1,5 +1,7 @@
 import type { Language } from './i18n'
 
+const languageSeparator = /[-_]/
+
 export type ThemePreference = 'system' | 'light' | 'dark'
 
 export function storedPreference(key: string): string | null {
@@ -21,7 +23,7 @@ export function savePreference(key: string, value: string) {
 export function supportedLanguage(
   value: string | null | undefined,
 ): Language | null {
-  const base = value?.toLowerCase().split(/[-_]/)[0]
+  const base = value?.toLowerCase().split(languageSeparator)[0]
 
   return base === 'es' || base === 'en' || base === 'pt' ? base : null
 }
@@ -32,7 +34,9 @@ export function browserLanguage(): Language {
     : [navigator.language]) {
     const language = supportedLanguage(value)
 
-    if (language) return language
+    if (language) {
+      return language
+    }
   }
 
   return 'en'

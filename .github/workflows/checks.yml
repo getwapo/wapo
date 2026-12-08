@@ -30,8 +30,7 @@ jobs:
           check-latest: true
           cache-dependency-path: apps/server/go.sum
       - run: bun install --frozen-lockfile
-      - run: bun run format:check
-      - run: bun run lint
+      - run: bun run check
       - run: bun run typecheck
       - run: bun run build
       - run: bun run test

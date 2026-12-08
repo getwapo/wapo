@@ -1,33 +1,33 @@
-import { useState } from 'react'
-import { Plus, Search, UsersRound } from 'lucide-react'
-import { useSession } from '../app/session-context'
-import { useI18n } from '../app/i18n'
-import { useApi } from '../hooks/use-api'
-import {
-  PageHeader,
-  ErrorNotice,
-  Empty,
-  Loading,
-  Status,
-} from '../components/ui'
-import { Input } from '@wapo/ui/input'
-import { Button } from '@wapo/ui/button'
 import { Badge } from '@wapo/ui/badge'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
 import { SelectField } from '@wapo/ui/select-field'
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@wapo/ui/table'
-import { UserAvatar } from '../components/user-avatar'
+import { Plus, Search, UsersRound } from 'lucide-react'
+import { useState } from 'react'
+import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
 import { InviteMemberDialog } from '../components/invite-member-dialog'
-import { MemberRoleDialog } from '../components/member-role-dialog'
 import { MemberActions } from '../components/member-actions'
+import { MemberRoleDialog } from '../components/member-role-dialog'
+import {
+  Empty,
+  ErrorNotice,
+  Loading,
+  PageHeader,
+  Status,
+} from '../components/ui'
+import { UserAvatar } from '../components/user-avatar'
+import { useApi } from '../hooks/use-api'
 import { dateLabel } from '../lib/message-format'
-import { teamRoles, type TeamMember } from '../lib/team'
+import { type TeamMember, teamRoles } from '../lib/team'
 
 export function MembersPage() {
   const { t } = useI18n()
@@ -59,47 +59,47 @@ export function MembersPage() {
   return (
     <>
       <PageHeader
-        title={t('team.title')}
-        description={t('team.description')}
         action={
           <Button onClick={invite}>
             <Plus />
             {t('team.invite')}
           </Button>
         }
+        description={t('team.description')}
+        title={t('team.title')}
       />
       <ErrorNotice error={members.error} />
       {sent && (
         <p
+          className="mb-4 text-muted-foreground text-sm"
           role="status"
-          className="mb-4 text-sm text-muted-foreground"
         >
           {t('team.sent')}
         </p>
       )}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
           <Input
             aria-label={t('users.search')}
-            placeholder={t('users.searchPlaceholder')}
             className="pl-9"
-            value={search}
             onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('users.searchPlaceholder')}
+            value={search}
           />
         </div>
         <div className="w-36">
           <SelectField
             aria-label={t('users.filterStatus')}
-            value={status}
             onValueChange={setStatus}
+            value={status}
           >
             <option value="all">{t('common.all')}</option>
             <option value="active">{t('status.active')}</option>
             <option value="inactive">{t('status.inactive')}</option>
           </SelectField>
         </div>
-        <span className="ml-auto text-xs text-muted-foreground">
+        <span className="ml-auto text-muted-foreground text-xs">
           {all.length} {t('team.members')} / {activeCount} {t('users.active')}
         </span>
       </div>
@@ -132,14 +132,14 @@ export function MembersPage() {
                         {member.name}
                         {member.id === session?.user?.id && (
                           <Badge
-                            variant="secondary"
                             className="text-[10px]"
+                            variant="secondary"
                           >
                             {t('team.you')}
                           </Badge>
                         )}
                       </div>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-muted-foreground text-xs">
                         {member.email}
                       </span>
                     </div>
@@ -151,23 +151,23 @@ export function MembersPage() {
                       'team.member',
                   )}
                 </TableCell>
-                <TableCell className="text-xs text-muted-foreground">
+                <TableCell className="text-muted-foreground text-xs">
                   {session?.tenantName}
                 </TableCell>
                 <TableCell>
                   <Status value={member.active ? 'active' : 'inactive'} />
                 </TableCell>
-                <TableCell className="text-xs text-muted-foreground">
+                <TableCell className="text-muted-foreground text-xs">
                   {member.created_at ? dateLabel(member.created_at) : '—'}
                 </TableCell>
                 <TableCell>
                   <MemberActions
-                    member={member}
                     lastAdmin={
                       member.role === 'admin' &&
                       member.active &&
                       adminCount === 1
                     }
+                    member={member}
                     onEdit={() => setEditing(member)}
                   />
                 </TableCell>
@@ -178,11 +178,10 @@ export function MembersPage() {
         {members.isLoading ? (
           <Loading variant="table" />
         ) : (
-          !members.error &&
-          !filtered.length && (
+          !(members.error || filtered.length) && (
             <Empty
-              title={all.length ? t('noResults') : t('team.empty')}
               icon={<UsersRound size={24} />}
+              title={all.length ? t('noResults') : t('team.empty')}
             >
               <span>
                 {t(
@@ -194,12 +193,12 @@ export function MembersPage() {
               <br />
               {all.length ? (
                 <Button
-                  variant="outline"
                   className="mt-4"
                   onClick={() => {
                     setSearch('')
                     setStatus('all')
                   }}
+                  variant="outline"
                 >
                   {t('team.clearFilters')}
                 </Button>
@@ -216,7 +215,7 @@ export function MembersPage() {
           )
         )}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 text-muted-foreground text-xs">
         {t('team.scopeHint')}
       </p>
       {inviting && (

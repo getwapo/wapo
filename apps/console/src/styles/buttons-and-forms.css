@@ -1,32 +1,32 @@
 .panel {
-  margin-bottom: 20px;
   min-width: 0;
+  margin-bottom: 20px;
 }
 .panel-heading {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
   gap: 15px;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 20px;
 }
 .field {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
   font-size: 12px;
   color: var(--foreground);
-  min-width: 0;
-  flex: 1;
 }
 .field small {
   font-size: 10px;
-  color: var(--muted-foreground);
   line-height: 1.6;
+  color: var(--muted-foreground);
 }
 .form-row {
   display: flex;
-  align-items: flex-end;
   gap: 14px;
+  align-items: flex-end;
 }
 .form-stack {
   display: grid;
@@ -48,20 +48,20 @@
 }
 .empty {
   padding: 40px 16px;
-  text-align: center;
-  color: var(--muted-foreground);
   font-size: 12px;
   line-height: 1.7;
+  color: var(--muted-foreground);
+  text-align: center;
 }
 .empty > svg {
   color: var(--muted-foreground);
   stroke-width: 1.2;
 }
 .empty h3 {
-  color: var(--foreground);
+  margin: 14px 0 6px;
   font-size: 14px;
   font-weight: 500;
-  margin: 14px 0 6px;
+  color: var(--foreground);
 }
 .empty p {
   margin: 0;
@@ -71,26 +71,26 @@
   display: flex;
   gap: 9px;
   align-items: flex-start;
-  border-radius: 8px;
   padding: 12px;
   margin: 15px 0;
   font-size: 12px;
   line-height: 1.7;
+  border-radius: 8px;
 }
 .notice svg {
   flex-shrink: 0;
   margin-top: 2px;
 }
 .notice.error {
+  color: #9a4a42;
   background: #fff6f5;
   border: 1px solid #efdedb;
-  color: #9a4a42;
 }
 .loading {
   display: flex;
+  gap: 8px;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   padding: 30px;
   font-size: 12px;
   color: var(--muted-foreground);

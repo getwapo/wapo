@@ -1,17 +1,17 @@
 import { Skeleton } from '@wapo/ui/skeleton'
-import { ConversationListSkeleton } from './conversation-list-skeleton'
 import { ChatLoader } from './chat-loader'
+import { ConversationListSkeleton } from './conversation-list-skeleton'
 
 export function InboxLoading({ selected = false }: { selected?: boolean }) {
   return (
     <div
+      aria-busy="true"
       className={`inbox inbox-skeleton ${selected ? 'has-selection' : ''}`}
       data-skeleton="inbox"
-      aria-busy="true"
     >
       <section
-        className="conversation-list"
         aria-label="Cargando lista de chats"
+        className="conversation-list"
       >
         <div className="inbox-list-header">
           <div className="inbox-loading-title">

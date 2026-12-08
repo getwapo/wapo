@@ -10,10 +10,13 @@ export default defineErrorHandler(async (error, event, { defaultHandler }) => {
   const result = await defaultHandler(error, event, { silent: true })
   const headers = new Headers(result.headers)
 
-  for (const [name, value] of Object.entries(noStore)) headers.set(name, value)
+  for (const [name, value] of Object.entries(noStore)) {
+    headers.set(name, value)
+  }
 
-  if (typeof result.body !== 'string')
+  if (typeof result.body !== 'string') {
     headers.set('content-type', 'application/json; charset=utf-8')
+  }
 
   return new Response(
     typeof result.body === 'string'

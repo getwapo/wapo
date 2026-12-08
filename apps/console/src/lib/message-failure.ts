@@ -1,13 +1,15 @@
-type MetaStatusError = {
+interface MetaStatusError {
   code?: number | string
-  title?: string
   message?: string
+  title?: string
 }
 
 // Meta reports why a message failed on its status; keep the first error so
 // support can tell a payment issue from an invalid recipient at a glance.
 export function failureReason(statuses: unknown): string {
-  if (!Array.isArray(statuses)) return ''
+  if (!Array.isArray(statuses)) {
+    return ''
+  }
 
   for (const status of statuses) {
     const errors = (status as { errors?: MetaStatusError[] })?.errors

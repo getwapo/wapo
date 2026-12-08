@@ -1,13 +1,13 @@
-import { Checkbox } from '@wapo/ui/checkbox'
-import { NativeSelect } from '@wapo/ui/native-select'
-import { FormDialog } from './form-dialog'
-import { Input } from '@wapo/ui/input'
-import { Button } from '@wapo/ui/button'
-import { useState } from 'react'
 import type { Connection, Page } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { Checkbox } from '@wapo/ui/checkbox'
+import { Input } from '@wapo/ui/input'
+import { NativeSelect } from '@wapo/ui/native-select'
+import { useState } from 'react'
 import { useSession } from '../app/session-context'
-import { useApi, useAction } from '../hooks/use-api'
-import { Field, ErrorNotice } from './ui'
+import { useAction, useApi } from '../hooks/use-api'
+import { FormDialog } from './form-dialog'
+import { ErrorNotice, Field } from './ui'
 
 const availableEvents = [
   'message.sent',
@@ -36,7 +36,9 @@ export function WebhookEditor({ onClose }: { onClose: () => void }) {
   const [events, setEvents] = useState<string[]>(['whatsapp.message.received'])
   const connections = useApi<Page<Connection>>('/v1/connections')
   const create = useAction(async () => {
-    if (!events.length) throw new Error('Elegí al menos un evento.')
+    if (!events.length) {
+      throw new Error('Elegí al menos un evento.')
+    }
 
     await client.createWebhook({
       url,
@@ -50,8 +52,8 @@ export function WebhookEditor({ onClose }: { onClose: () => void }) {
 
   return (
     <FormDialog
-      title="Nuevo webhook"
       onClose={onClose}
+      title="Nuevo webhook"
     >
       <form
         className="form-stack"
@@ -62,27 +64,27 @@ export function WebhookEditor({ onClose }: { onClose: () => void }) {
       >
         <Field label="URL del receptor">
           <Input
-            type="url"
-            value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://tu-app.com/webhooks/wapo"
             required
+            type="url"
+            value={url}
           />
         </Field>
         <Field label="Secreto para firmas HMAC">
           <Input
-            type="password"
             autoComplete="off"
-            value={secret}
-            onChange={(e) => setSecret(e.target.value)}
             minLength={16}
+            onChange={(e) => setSecret(e.target.value)}
             required
+            type="password"
+            value={secret}
           />
         </Field>
         <Field label="Alcance">
           <NativeSelect
-            value={connection}
             onChange={(e) => setConnection(e.target.value)}
+            value={connection}
           >
             <option value="">Todo el proyecto</option>
             {connections.data?.data.map((c) => (
@@ -98,6 +100,7 @@ export function WebhookEditor({ onClose }: { onClose: () => void }) {
         <fieldset className="event-options">
           <legend>Eventos</legend>
           {availableEvents.map((event) => (
+            // biome-ignore lint/a11y/noLabelWithoutControl: the Checkbox below renders the control (button role="checkbox")
             <label key={event}>
               <Checkbox
                 checked={events.includes(event)}
@@ -115,9 +118,9 @@ export function WebhookEditor({ onClose }: { onClose: () => void }) {
         </fieldset>
         <ErrorNotice error={create.error || connections.error} />
         <Button
-          variant="default"
-          size="default"
           disabled={create.isPending}
+          size="default"
+          variant="default"
         >
           {create.isPending ? 'Creando…' : 'Crear webhook'}
         </Button>

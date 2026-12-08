@@ -65,9 +65,9 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
     font-size: 13px;
     line-height: 1.45;
+    @apply bg-background text-foreground;
   }
   html,
   body {
@@ -78,7 +78,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 .dark {
-  color-scheme: dark;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.18 0 0);
@@ -103,10 +102,11 @@
   --surface: var(--card);
   --line: var(--border);
   --sidebar: var(--background);
+  color-scheme: dark;
 }
 * {
-  scrollbar-width: thin;
   scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
 }
 *:hover {
   scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent)
@@ -121,10 +121,10 @@
 }
 *::-webkit-scrollbar-thumb {
   min-height: 36px;
-  border: 2px solid transparent;
-  border-radius: 999px;
   background: transparent;
   background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
 }
 *:hover::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--muted-foreground) 42%, transparent);

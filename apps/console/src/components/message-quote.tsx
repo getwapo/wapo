@@ -34,10 +34,10 @@ export function MessageQuote({
 
   return onJump && !reference.unavailable ? (
     <button
-      type="button"
       className="message-quote"
       onClick={onJump}
       title="Ir al mensaje original"
+      type="button"
     >
       {content}
     </button>

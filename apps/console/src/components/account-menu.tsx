@@ -1,11 +1,3 @@
-import { UserAvatar } from './user-avatar'
-import { ThemeToggle } from './theme-toggle'
-import { ChevronDown, LogOut, Shuffle, UserRound } from 'lucide-react'
-import { useState } from 'react'
-import { useSession } from '../app/session-context'
-import { useI18n } from '../app/i18n'
-import { ProfileDialog } from './profile-dialog'
-import { nextAvatarVariant } from '../lib/avatar'
 import { Button } from '@wapo/ui/button'
 import {
   DropdownMenu,
@@ -15,6 +7,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@wapo/ui/dropdown-menu'
+import { ChevronDown, LogOut, Shuffle, UserRound } from 'lucide-react'
+import { useState } from 'react'
+import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import { nextAvatarVariant } from '../lib/avatar'
+import { ProfileDialog } from './profile-dialog'
+import { ThemeToggle } from './theme-toggle'
+import { UserAvatar } from './user-avatar'
 
 export function AccountMenu() {
   const { session, disconnect, updateProfile } = useSession()
@@ -26,7 +26,9 @@ export function AccountMenu() {
   async function regenerateAvatar() {
     const user = session?.user
 
-    if (!user || avatarBusy) return
+    if (!user || avatarBusy) {
+      return
+    }
 
     setAvatarBusy(true)
     setAvatarError(false)
@@ -47,15 +49,15 @@ export function AccountMenu() {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
-            variant="ghost"
-            className="account-trigger"
             aria-label={t('userMenu')}
+            className="account-trigger"
+            variant="ghost"
           >
             <UserAvatar
+              className="size-7"
               id={session?.user?.id || 'operator'}
               name={session?.user?.name || t('administrator')}
               variant={session?.user?.avatar_variant}
-              className="size-7"
             />
             <span className="account-name min-w-0 flex-1 truncate text-left">
               {session?.user?.name || t('administrator')}
@@ -91,8 +93,8 @@ export function AccountMenu() {
           )}
           {avatarError && (
             <DropdownMenuLabel
-              role="alert"
               className="text-destructive"
+              role="alert"
             >
               {t('profileError')}
             </DropdownMenuLabel>

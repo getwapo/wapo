@@ -1,18 +1,18 @@
-import { WhatsAppIcon } from './icons/whatsapp-icon'
-import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
-import { Info, Link2, Settings2, ChevronDown, LoaderCircle } from 'lucide-react'
 import type { Customer, Page, SetupLink } from '@nubea-ecomm/wapo-sdk'
-import { useSession } from '../app/session-context'
-import { useApi, useAction } from '../hooks/use-api'
-import { ErrorNotice, Field } from './ui'
-import { FormDialog } from './form-dialog'
+import { Link } from '@tanstack/react-router'
+import { Badge } from '@wapo/ui/badge'
+import { Button } from '@wapo/ui/button'
 import { Input } from '@wapo/ui/input'
 import { NativeSelect } from '@wapo/ui/native-select'
-import { Button } from '@wapo/ui/button'
-import { Badge } from '@wapo/ui/badge'
-import { SetupLinkResult } from './setup-link-result'
+import { ChevronDown, Info, Link2, LoaderCircle, Settings2 } from 'lucide-react'
+import { useState } from 'react'
+import { useSession } from '../app/session-context'
+import { useAction, useApi } from '../hooks/use-api'
+import { FormDialog } from './form-dialog'
+import { WhatsAppIcon } from './icons/whatsapp-icon'
 import { SetupLinkHistory } from './setup-link-history'
+import { SetupLinkResult } from './setup-link-result'
+import { ErrorNotice, Field } from './ui'
 
 const choices = [
   {
@@ -65,17 +65,17 @@ export function CustomerOnboarding({
 
   return (
     <FormDialog
+      description={`Generá un enlace para que ${customer.name} autorice su cuenta.`}
+      onClose={onClose}
       title={
         <span className="flex items-center gap-2">
           <WhatsAppIcon size={20} />
           Conectar WhatsApp
         </span>
       }
-      description={`Generá un enlace para que ${customer.name} autorice su cuenta.`}
-      onClose={onClose}
     >
       {instance.isLoading && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 text-muted-foreground text-sm">
           <LoaderCircle className="size-4 animate-spin" />
           Comprobando disponibilidad…
         </p>
@@ -84,17 +84,17 @@ export function CustomerOnboarding({
         <div className="flex gap-3 rounded-lg border bg-muted/40 p-4">
           <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="grid gap-2">
-            <p className="text-sm font-medium">
+            <p className="font-medium text-sm">
               WhatsApp aún no está habilitado
             </p>
-            <p className="text-xs leading-relaxed text-muted-foreground">
+            <p className="text-muted-foreground text-xs leading-relaxed">
               Un administrador debe completar la configuración de Meta para
               generar enlaces de conexión.
             </p>
             <Link
-              to="/settings"
+              className="flex items-center gap-1 font-medium text-xs"
               onClick={onClose}
-              className="flex items-center gap-1 text-xs font-medium"
+              to="/settings"
             >
               <Settings2 className="size-3.5" />
               Ver configuración
@@ -119,35 +119,35 @@ export function CustomerOnboarding({
         }}
       >
         <fieldset className="grid gap-2">
-          <legend className="mb-3 text-sm font-medium">
+          <legend className="mb-3 font-medium text-sm">
             Opciones disponibles en el enlace
           </legend>
           {choices.map((choice) => (
             <label
-              key={choice.id}
               className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${mode === choice.id ? 'border-foreground/40 bg-muted/40' : 'hover:bg-muted/30'}`}
+              key={choice.id}
             >
               <input
-                type="radio"
-                name="connection-type"
-                value={choice.id}
                 checked={mode === choice.id}
-                onChange={() => setMode(choice.id)}
                 className="mt-0.5 size-4 shrink-0 accent-neutral-900"
+                name="connection-type"
+                onChange={() => setMode(choice.id)}
+                type="radio"
+                value={choice.id}
               />
               <span className="grid gap-1">
-                <span className="flex items-center gap-2 text-sm font-medium">
+                <span className="flex items-center gap-2 font-medium text-sm">
                   {choice.title}
                   {choice.id === 'both' && (
                     <Badge
-                      variant="secondary"
                       className="text-[10px]"
+                      variant="secondary"
                     >
                       Predeterminado
                     </Badge>
                   )}
                 </span>
-                <span className="text-xs leading-relaxed text-muted-foreground">
+                <span className="text-muted-foreground text-xs leading-relaxed">
                   {choice.description}
                 </span>
               </span>
@@ -155,29 +155,29 @@ export function CustomerOnboarding({
           ))}
         </fieldset>
         <details className="rounded-lg border px-3 py-2.5">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-medium">
+          <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-xs">
             Opciones avanzadas
             <ChevronDown className="size-3.5" />
           </summary>
           <div className="grid gap-4 pt-4 pb-1">
             <Field label="Idioma del enlace">
               <NativeSelect
-                value={language}
                 onChange={(e) => setLanguage(e.target.value as 'es' | 'en')}
+                value={language}
               >
                 <option value="es">Español</option>
                 <option value="en">English</option>
               </NativeSelect>
             </Field>
             <Field
-              label="Redirección al finalizar"
               hint="Opcional. El cliente vuelve a esta dirección cuando termina."
+              label="Redirección al finalizar"
             >
               <Input
-                type="url"
-                value={redirect}
                 onChange={(e) => setRedirect(e.target.value)}
                 placeholder="https://tu-app.com/conectado"
+                type="url"
+                value={redirect}
               />
             </Field>
           </div>
@@ -193,9 +193,9 @@ export function CustomerOnboarding({
         />
         <div className="flex justify-end gap-2 border-t pt-4">
           <Button
+            onClick={onClose}
             type="button"
             variant="outline"
-            onClick={onClose}
           >
             Cerrar
           </Button>
@@ -219,8 +219,8 @@ export function CustomerOnboarding({
         }
       />
       <SetupLinkHistory
-        links={links.data?.data || []}
         busy={revoke.isPending}
+        links={links.data?.data || []}
         onRevoke={(id) => revoke.mutateAsync(id)}
       />
       <ErrorNotice

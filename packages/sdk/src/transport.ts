@@ -1,10 +1,12 @@
 import type { ClientOptions } from './types.js'
 
+const trailingSlash = /\/$/
+
 export class WapoError extends Error {
-  constructor(
-    public status: number,
-    public body: unknown,
-  ) {
+  status: number
+  body: unknown
+
+  constructor(status: number, body: unknown) {
     const message =
       typeof body === 'object' && body !== null && 'error' in body
         ? (body.error as { message?: string })?.message
@@ -12,13 +14,18 @@ export class WapoError extends Error {
 
     super(message || `Wapo API returned HTTP ${status}`)
     this.name = 'WapoError'
+    this.status = status
+    this.body = body
   }
 }
 
 export class Transport {
-  private baseUrl: string
-  constructor(private options: ClientOptions) {
-    this.baseUrl = options.baseUrl.replace(/\/$/, '')
+  private readonly baseUrl: string
+  private readonly options: ClientOptions
+
+  constructor(options: ClientOptions) {
+    this.options = options
+    this.baseUrl = options.baseUrl.replace(trailingSlash, '')
   }
   async request<T>(
     method: string,
@@ -31,8 +38,9 @@ export class Transport {
       path.startsWith('//') ||
       path.includes('://') ||
       path.includes('\\')
-    )
+    ) {
       throw new Error('Expected a relative API path')
+    }
 
     const response = await (this.options.fetch ?? globalThis.fetch)(
       `${this.baseUrl}${path}`,
@@ -54,7 +62,9 @@ export class Transport {
     const data: unknown =
       response.status === 204 ? undefined : await response.json()
 
-    if (!response.ok) throw new WapoError(response.status, data)
+    if (!response.ok) {
+      throw new WapoError(response.status, data)
+    }
 
     return data as T
   }

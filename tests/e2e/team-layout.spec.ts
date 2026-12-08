@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 test('team uses empty/table states and invitation/role dialogs without resizing selects', async ({
   page,
@@ -15,13 +15,13 @@ test('team uses empty/table states and invitation/role dialogs without resizing 
     created_at: new Date().toISOString(),
   }
 
-  type Member = {
-    id: string
-    name: string
-    email: string
-    role: string
+  interface Member {
     active: boolean
     created_at: string
+    email: string
+    id: string
+    name: string
+    role: string
   }
   let members: Member[] = []
 
@@ -37,7 +37,7 @@ test('team uses empty/table states and invitation/role dialogs without resizing 
           tenantId: 'team-project',
           tenantName: 'Team project',
           user,
-          expiresAt: new Date(Date.now() + 3600000).toISOString(),
+          expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
         }),
       ),
     user,
@@ -46,10 +46,11 @@ test('team uses empty/table states and invitation/role dialogs without resizing 
     const request = route.request()
     const path = new URL(request.url()).pathname
 
-    if (path === '/auth/v1/me')
+    if (path === '/auth/v1/me') {
       return route.fulfill({ json: { data: { user } } })
+    }
 
-    if (path === '/admin/v1/tenants')
+    if (path === '/admin/v1/tenants') {
       return route.fulfill({
         json: {
           data: [
@@ -57,9 +58,11 @@ test('team uses empty/table states and invitation/role dialogs without resizing 
           ],
         },
       })
+    }
 
-    if (path === '/v1/members' && request.method() === 'GET')
+    if (path === '/v1/members' && request.method() === 'GET') {
       return route.fulfill({ json: { data: members } })
+    }
 
     if (path === '/v1/members' && request.method() === 'POST') {
       expect(request.postDataJSON()).toEqual({

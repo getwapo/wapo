@@ -1,12 +1,12 @@
-import type { ReactNode } from 'react'
-import { Link } from '@tanstack/react-router'
-import { MessageCircle, Pencil } from 'lucide-react'
 import type { Connection } from '@nubea-ecomm/wapo-sdk'
-import { useI18n } from '../app/i18n'
+import { Link } from '@tanstack/react-router'
 import { Button } from '@wapo/ui/button'
-import { Status } from './ui'
-import { WhatsAppIcon } from './icons/whatsapp-icon'
+import { MessageCircle, Pencil } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { useI18n } from '../app/i18n'
 import { compactID, connectionTypeKey } from './connection-display'
+import { WhatsAppIcon } from './icons/whatsapp-icon'
+import { Status } from './ui'
 
 export function ConnectionCards({
   connections,
@@ -44,9 +44,9 @@ export function ConnectionCards({
                 </span>
                 <div className="min-w-0">
                   <Link
-                    className="block truncate text-sm font-semibold hover:underline"
-                    to="/connections/$id"
+                    className="block truncate font-semibold text-sm hover:underline"
                     params={{ id: connection.id }}
+                    to="/connections/$id"
                   >
                     {title}
                   </Link>
@@ -64,9 +64,9 @@ export function ConnectionCards({
               {connection.credential_status === 'expired' && (
                 <Link
                   className="connection-alert danger"
-                  to="/connections/$id"
                   params={{ id: connection.id }}
                   search={{ tab: 'health' }}
+                  to="/connections/$id"
                 >
                   <span>{t('connections.tokenExpired')}</span>
                   <span>{t('connections.renew')} →</span>
@@ -77,9 +77,9 @@ export function ConnectionCards({
                   connection.health_status === 'warning') && (
                   <Link
                     className={`connection-alert ${connection.health_status === 'error' ? 'danger' : 'warning'}`}
-                    to="/connections/$id"
                     params={{ id: connection.id }}
                     search={{ tab: 'health' }}
+                    to="/connections/$id"
                   >
                     <span>
                       {connection.health_issues || 1}{' '}
@@ -119,25 +119,25 @@ export function ConnectionCards({
             </div>
             <div className="connection-card-footer">
               <Button
-                variant="outline"
-                size="sm"
                 asChild
+                size="sm"
+                variant="outline"
               >
                 <Link
-                  to="/connections/$id"
                   params={{ id: connection.id }}
+                  to="/connections/$id"
                 >
                   {t('connections.viewDetail')}
                 </Link>
               </Button>
               <Button
-                variant="outline"
-                size="sm"
                 asChild
+                size="sm"
+                variant="outline"
               >
                 <Link
-                  to="/inbox"
                   search={{ connection: connection.id }}
+                  to="/inbox"
                 >
                   <MessageCircle />
                   {t('connections.chats')}
@@ -145,9 +145,9 @@ export function ConnectionCards({
               </Button>
               {canWrite && (
                 <Button
-                  variant="outline"
-                  size="sm"
                   onClick={() => onEdit(connection)}
+                  size="sm"
+                  variant="outline"
                 >
                   <Pencil />
                   {t('connections.editAction')}

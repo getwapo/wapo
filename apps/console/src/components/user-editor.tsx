@@ -1,13 +1,13 @@
-import { UserAccessFields, type UserAccessValue } from './user-access-fields'
-import { useState } from 'react'
-import { PasswordInput } from './password-input'
 import type { ConsoleUser } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { useState } from 'react'
 import { useSession } from '../app/session-context'
 import { useAction, useApi } from '../hooks/use-api'
 import { FormDialog } from './form-dialog'
-import { Field, ErrorNotice, Loading } from './ui'
-import { Input } from '@wapo/ui/input'
-import { Button } from '@wapo/ui/button'
+import { PasswordInput } from './password-input'
+import { ErrorNotice, Field, Loading } from './ui'
+import { UserAccessFields, type UserAccessValue } from './user-access-fields'
 
 export function UserEditor({
   user,
@@ -34,43 +34,47 @@ export function UserEditor({
     if (user) {
       await admin.updateUser(user.id, { password })
 
-      if (user.id === session?.user?.id) disconnect()
-    } else
+      if (user.id === session?.user?.id) {
+        disconnect()
+      }
+    } else {
       await admin.createUser({
         name,
         email,
         ...(invitesByEmail ? {} : { password }),
         ...access,
       })
+    }
 
     onClose()
   })
 
-  if (!user && emailSettings.isLoading)
+  if (!user && emailSettings.isLoading) {
     return (
       <FormDialog
-        title="Invitar usuario"
         description="Verificando la configuración de email…"
         onClose={onClose}
+        title="Invitar usuario"
       >
         <Loading variant="settings" />
       </FormDialog>
     )
+  }
 
-  if (!user && emailSettings.error)
+  if (!user && emailSettings.error) {
     return (
       <FormDialog
-        title="Invitar usuario"
         description="No pudimos comprobar si el servidor puede enviar invitaciones."
         onClose={onClose}
+        title="Invitar usuario"
       >
         <ErrorNotice error={emailSettings.error} />
       </FormDialog>
     )
+  }
 
   return (
     <FormDialog
-      title={user ? 'Cambiar contraseña' : 'Invitar usuario'}
       description={
         user?.email ||
         (invitesByEmail
@@ -78,6 +82,7 @@ export function UserEditor({
           : 'SMTP no está configurado; definí una contraseña inicial manualmente.')
       }
       onClose={onClose}
+      title={user ? 'Cambiar contraseña' : 'Invitar usuario'}
     >
       <form
         className="form-stack"
@@ -91,57 +96,57 @@ export function UserEditor({
             <Field label="Nombre del usuario">
               <Input
                 autoFocus
-                value={name}
+                maxLength={120}
                 onChange={(e) => setName(e.target.value)}
                 required
-                maxLength={120}
+                value={name}
               />
             </Field>
             <Field label="Email del usuario">
               <Input
-                type="email"
-                value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                type="email"
+                value={email}
               />
             </Field>
           </>
         )}
         {(user || !invitesByEmail) && (
           <Field
-            label={user ? 'Contraseña nueva' : 'Contraseña inicial'}
             hint="Entre 12 y 72 caracteres. Cambiarla cierra las sesiones existentes."
+            label={user ? 'Contraseña nueva' : 'Contraseña inicial'}
           >
             <PasswordInput
-              strength
               autoComplete="new-password"
-              minLength={12}
               maxLength={72}
-              value={password}
+              minLength={12}
               onChange={(e) => setPassword(e.target.value)}
               required
+              strength
+              value={password}
             />
           </Field>
         )}
         {!user && (
           <UserAccessFields
-            value={access}
             onChange={setAccess}
+            value={access}
           />
         )}
         <ErrorNotice error={save.error} />
         <div className="flex justify-end gap-2">
           <Button
+            onClick={onClose}
             type="button"
             variant="outline"
-            onClick={onClose}
           >
             Cancelar
           </Button>
           <Button
             disabled={
               save.isPending ||
-              (!user && !access.all_projects && !access.project_ids.length)
+              !(user || access.all_projects || access.project_ids.length)
             }
           >
             {save.isPending

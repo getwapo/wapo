@@ -1,12 +1,12 @@
+import { type Project, WapoAuthClient } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
 import { useState } from 'react'
-import { WapoAuthClient, type Project } from '@nubea-ecomm/wapo-sdk'
 import { permissions } from '../app/permissions'
 import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
 import { FormDialog } from './form-dialog'
-import { Field, ErrorNotice } from './ui'
-import { Input } from '@wapo/ui/input'
-import { Button } from '@wapo/ui/button'
+import { ErrorNotice, Field } from './ui'
 
 export function TenantEditor({
   tenant,
@@ -22,10 +22,12 @@ export function TenantEditor({
     if (tenant) {
       await admin.updateTenant(tenant.id, { name })
 
-      if (session?.tenantId === tenant.id) selectTenant(tenant.id, name)
-    } else if (permissions(session).canManagePlatform)
+      if (session?.tenantId === tenant.id) {
+        selectTenant(tenant.id, name)
+      }
+    } else if (permissions(session).canManagePlatform) {
       await admin.createTenant(name)
-    else if (session) {
+    } else if (session) {
       let project = createdProject
 
       if (!project) {
@@ -46,8 +48,8 @@ export function TenantEditor({
 
   return (
     <FormDialog
-      title={tenant ? 'Renombrar proyecto' : 'Crear proyecto'}
       onClose={onClose}
+      title={tenant ? 'Renombrar proyecto' : 'Crear proyecto'}
     >
       <form
         className="form-stack"
@@ -59,19 +61,19 @@ export function TenantEditor({
         <Field label="Nombre del proyecto">
           <Input
             autoFocus
-            value={name}
+            maxLength={120}
             onChange={(event) => setName(event.target.value)}
             placeholder="Nombre de la organización"
             required
-            maxLength={120}
+            value={name}
           />
         </Field>
         <ErrorNotice error={save.error} />
         <div className="flex justify-end gap-2">
           <Button
+            onClick={onClose}
             type="button"
             variant="outline"
-            onClick={onClose}
           >
             Cancelar
           </Button>

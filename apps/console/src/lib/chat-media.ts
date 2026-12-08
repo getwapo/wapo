@@ -1,11 +1,14 @@
 import { WapoError } from '@nubea-ecomm/wapo-sdk'
 import type { Session } from '../app/session-context'
 
+const audioOrVideo = /^(audio|video)\//
+const trailingSlash = /\/$/
+
 export interface UploadedMedia {
-  id: string
-  type: 'image' | 'video' | 'audio' | 'document'
   filename: string
+  id: string
   mime_type: string
+  type: 'image' | 'video' | 'audio' | 'document'
   voice: boolean
 }
 
@@ -13,9 +16,13 @@ export const mediaAccept =
   '.jpg,.jpeg,.png,.mp4,.3gp,.mp3,.m4a,.aac,.amr,.ogg,.pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx'
 
 export function mediaLimit(file: File) {
-  if (file.type.startsWith('image/')) return 5 * 1024 * 1024
+  if (file.type.startsWith('image/')) {
+    return 5 * 1024 * 1024
+  }
 
-  if (/^(audio|video)\//.test(file.type)) return 16 * 1024 * 1024
+  if (audioOrVideo.test(file.type)) {
+    return 16 * 1024 * 1024
+  }
 
   return 100 * 1024 * 1024
 }
@@ -25,19 +32,24 @@ async function mediaRequest(
   path: string,
   options: RequestInit = {},
 ) {
-  if (!session) throw new Error('Iniciá sesión para acceder al archivo.')
+  if (!session) {
+    throw new Error('Iniciá sesión para acceder al archivo.')
+  }
 
-  const response = await fetch(`${session.url.replace(/\/$/, '')}${path}`, {
-    ...options,
-    redirect: 'error',
-    signal: options.signal || AbortSignal.timeout(180_000),
-    headers: {
-      'X-API-Key': session.key,
-      ...(session.role === 'operator'
-        ? { 'X-Tenant-ID': session.tenantId }
-        : {}),
+  const response = await fetch(
+    `${session.url.replace(trailingSlash, '')}${path}`,
+    {
+      ...options,
+      redirect: 'error',
+      signal: options.signal || AbortSignal.timeout(180_000),
+      headers: {
+        'X-API-Key': session.key,
+        ...(session.role === 'operator'
+          ? { 'X-Tenant-ID': session.tenantId }
+          : {}),
+      },
     },
-  })
+  )
 
   if (!response.ok) {
     const body = await response
@@ -56,10 +68,11 @@ export async function uploadChatMedia(
   file: File,
   voice = false,
 ) {
-  if (!file.size || file.size > mediaLimit(file))
+  if (!file.size || file.size > mediaLimit(file)) {
     throw new Error(
       'El archivo está vacío o supera el tamaño permitido: imágenes 5 MB, audio/video 16 MB, documentos 100 MB.',
     )
+  }
 
   const body = new FormData()
 

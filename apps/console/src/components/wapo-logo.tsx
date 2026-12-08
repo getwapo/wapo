@@ -23,23 +23,23 @@ export function WapoLogo({
 
   return (
     <svg
-      viewBox={`0 0 ${width} ${7 * blockHeight}`}
-      role="img"
       aria-label="Wapo"
       className={cn('wapo-logo', className)}
+      role="img"
       shapeRendering="crispEdges"
+      viewBox={`0 0 ${width} ${7 * blockHeight}`}
     >
       {letters.flatMap((letter, letterIndex) =>
         glyphs[letter as keyof typeof glyphs].flatMap((row, rowIndex) =>
           [...row].map((pixel, columnIndex) =>
             pixel === '1' ? (
               <rect
+                fill="currentColor"
+                height={blockHeight}
                 key={`${letterIndex}:${rowIndex}:${columnIndex}`}
+                width={blockWidth}
                 x={letterIndex * (glyphWidth + gap) + columnIndex * blockWidth}
                 y={rowIndex * blockHeight}
-                width={blockWidth}
-                height={blockHeight}
-                fill="currentColor"
               />
             ) : null,
           ),

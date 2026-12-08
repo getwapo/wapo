@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import type { TemplateInput } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { NativeSelect } from '@wapo/ui/native-select'
+import { Textarea } from '@wapo/ui/textarea'
+import { useState } from 'react'
 import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
 import { FormDialog } from './form-dialog'
-import { Field, ErrorNotice } from './ui'
-import { Input } from '@wapo/ui/input'
-import { Textarea } from '@wapo/ui/textarea'
-import { NativeSelect } from '@wapo/ui/native-select'
-import { Button } from '@wapo/ui/button'
+import { ErrorNotice, Field } from './ui'
 
 export function TemplateEditor({
   connectionId,
@@ -33,12 +33,15 @@ export function TemplateEditor({
   ].sort((a, b) => Number(a) - Number(b))
 
   function input(): TemplateInput {
-    if (advanced) return JSON.parse(json) as TemplateInput
+    if (advanced) {
+      return JSON.parse(json) as TemplateInput
+    }
 
     const components: Record<string, unknown>[] = []
 
-    if (header.trim())
+    if (header.trim()) {
       components.push({ type: 'HEADER', format: 'TEXT', text: header.trim() })
+    }
 
     components.push({
       type: 'BODY',
@@ -52,7 +55,9 @@ export function TemplateEditor({
         : {}),
     })
 
-    if (footer.trim()) components.push({ type: 'FOOTER', text: footer.trim() })
+    if (footer.trim()) {
+      components.push({ type: 'FOOTER', text: footer.trim() })
+    }
 
     return { name, language, category, components }
   }
@@ -64,9 +69,9 @@ export function TemplateEditor({
 
   return (
     <FormDialog
-      title="Crear template"
       description="Se envía a Meta para revisión."
       onClose={onClose}
+      title="Crear template"
     >
       <form
         className="grid gap-4"
@@ -75,23 +80,21 @@ export function TemplateEditor({
           create.mutate()
         }}
       >
+        {/* biome-ignore lint/a11y/useSemanticElements: a group of toggle buttons, not a form <fieldset> */}
         <div
+          aria-label="Editor de template"
           className="flex gap-2"
           role="group"
-          aria-label="Editor de template"
         >
           <Button
-            type="button"
-            variant={!advanced ? 'secondary' : 'ghost'}
-            size="sm"
             onClick={() => setAdvanced(false)}
+            size="sm"
+            type="button"
+            variant={advanced ? 'ghost' : 'secondary'}
           >
             Texto
           </Button>
           <Button
-            type="button"
-            variant={advanced ? 'secondary' : 'ghost'}
-            size="sm"
             onClick={() => {
               if (!advanced) {
                 try {
@@ -103,53 +106,56 @@ export function TemplateEditor({
 
               setAdvanced(true)
             }}
+            size="sm"
+            type="button"
+            variant={advanced ? 'secondary' : 'ghost'}
           >
             JSON
           </Button>
         </div>
         {advanced ? (
           <Field
-            label="Definición del template"
             hint="Admite componentes de Meta: botones, medios y autenticación."
+            label="Definición del template"
           >
             <Textarea
               className="font-mono text-xs"
-              rows={15}
-              value={json}
               onChange={(event) => setJSON(event.target.value)}
               required
+              rows={15}
+              value={json}
             />
           </Field>
         ) : (
           <>
             <Field
-              label="Nombre"
               hint="Minúsculas, números y guiones bajos."
+              label="Nombre"
             >
               <Input
-                value={name}
+                maxLength={512}
                 onChange={(event) => setName(event.target.value)}
                 pattern="[a-z0-9_]+"
-                maxLength={512}
                 placeholder="confirmacion_pedido"
                 required
+                value={name}
               />
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Idioma">
                 <Input
-                  value={language}
                   onChange={(event) => setLanguage(event.target.value)}
                   placeholder="es"
                   required
+                  value={language}
                 />
               </Field>
               <Field label="Categoría">
                 <NativeSelect
-                  value={category}
                   onChange={(event) =>
                     setCategory(event.target.value as typeof category)
                   }
+                  value={category}
                 >
                   <option value="UTILITY">Utilidad</option>
                   <option value="MARKETING">Marketing</option>
@@ -157,16 +163,16 @@ export function TemplateEditor({
               </Field>
             </div>
             <Field
-              label="Mensaje"
               hint="Usá {{1}}, {{2}} para variables."
+              label="Mensaje"
             >
               <Textarea
-                value={body}
-                onChange={(event) => setBody(event.target.value)}
-                rows={5}
                 maxLength={1024}
-                required
+                onChange={(event) => setBody(event.target.value)}
                 placeholder="Hola {{1}}, recibimos tu pedido {{2}}."
+                required
+                rows={5}
+                value={body}
               />
             </Field>
             {variables.length > 0 && (
@@ -178,7 +184,6 @@ export function TemplateEditor({
                     label={`Ejemplo {{${key}}}`}
                   >
                     <Input
-                      value={examples[key] || ''}
                       onChange={(event) =>
                         setExamples((current) => ({
                           ...current,
@@ -186,34 +191,35 @@ export function TemplateEditor({
                         }))
                       }
                       required
+                      value={examples[key] || ''}
                     />
                   </Field>
                 ))}
               </div>
             )}
             <details className="rounded-md border p-3">
-              <summary className="cursor-pointer text-xs font-medium">
+              <summary className="cursor-pointer font-medium text-xs">
                 Encabezado y pie opcionales
               </summary>
               <div className="mt-3 grid gap-3">
                 <Field label="Encabezado">
                   <Input
                     maxLength={60}
-                    value={header}
                     onChange={(event) => setHeader(event.target.value)}
+                    value={header}
                   />
                 </Field>
                 <Field label="Pie">
                   <Input
                     maxLength={60}
-                    value={footer}
                     onChange={(event) => setFooter(event.target.value)}
+                    value={footer}
                   />
                 </Field>
               </div>
             </details>
             {body && (
-              <div className="rounded-lg border bg-muted/40 p-4 text-sm whitespace-pre-wrap">
+              <div className="whitespace-pre-wrap rounded-lg border bg-muted/40 p-4 text-sm">
                 {header && <strong className="mb-2 block">{header}</strong>}
                 {body}
                 {footer && (
@@ -226,10 +232,10 @@ export function TemplateEditor({
         <ErrorNotice error={create.error} />
         <div className="flex justify-end gap-2">
           <Button
-            type="button"
-            variant="outline"
             disabled={create.isPending}
             onClick={onClose}
+            type="button"
+            variant="outline"
           >
             Cancelar
           </Button>

@@ -1,7 +1,7 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro'
 import { site } from '../config'
-import { privacyPath, deletionPath } from '../i18n'
+import { deletionPath, privacyPath } from '../i18n'
+import BaseLayout from '../layouts/BaseLayout.astro'
 import { en } from '../legal/en'
 import { pt } from '../legal/pt'
 
@@ -22,10 +22,10 @@ const deletionEmail = `${email}?subject=${encodeURIComponent(deletion.subject)}`
 ---
 
 <BaseLayout
-  title={`${t.title} | Wapo`}
-  description={t.description}
   bodyClass="legal-dark-page"
+  description={t.description}
   locale={locale}
+  title={`${t.title} | Wapo`}
 >
   <div class="legal-shell shell">
     <aside class="legal-aside">

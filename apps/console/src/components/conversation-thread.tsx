@@ -1,5 +1,7 @@
-import { useState } from 'react'
 import type { Connection, Conversation, Message } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@wapo/ui/popover'
 import {
   ArrowLeft,
   CircleCheck,
@@ -7,21 +9,19 @@ import {
   RotateCcw,
   UserRound,
 } from 'lucide-react'
+import { useState } from 'react'
 import { permissions } from '../app/permissions'
-import { Input } from '@wapo/ui/input'
-import { Button } from '@wapo/ui/button'
 import { useSession } from '../app/session-context'
-import { useApi, useAction } from '../hooks/use-api'
-import { usePaged } from '../hooks/use-paged'
-import { ErrorNotice, Status } from './ui'
-import { ChatLoader } from './chat-loader'
-import { ChatComposer } from './chat-composer'
+import { useAction, useApi } from '../hooks/use-api'
 import { useConversationRead } from '../hooks/use-conversation-read'
-import { MessageTimeline } from './message-timeline'
 import { useConversationReply } from '../hooks/use-conversation-reply'
+import { usePaged } from '../hooks/use-paged'
+import { ChatComposer } from './chat-composer'
+import { ChatLoader } from './chat-loader'
 import { WhatsAppIcon } from './icons/whatsapp-icon'
+import { MessageTimeline } from './message-timeline'
 import { TemplateSendDialog } from './template-send-dialog'
-import { Popover, PopoverContent, PopoverTrigger } from '@wapo/ui/popover'
+import { ErrorNotice, Status } from './ui'
 
 export function ConversationThread({
   id,
@@ -74,7 +74,9 @@ export function ConversationThread({
         }
       : undefined
 
-  if (conversation.isLoading) return <ChatLoader full />
+  if (conversation.isLoading) {
+    return <ChatLoader full />
+  }
 
   return (
     <div className="conversation-thread">
@@ -85,11 +87,11 @@ export function ConversationThread({
             <div className="flex min-w-0 items-center gap-3">
               {onBack && (
                 <Button
-                  className="thread-back"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={onBack}
                   aria-label="Volver a conversaciones"
+                  className="thread-back"
+                  onClick={onBack}
+                  size="icon-sm"
+                  variant="ghost"
                 >
                   <ArrowLeft />
                 </Button>
@@ -107,14 +109,14 @@ export function ConversationThread({
             </div>
             <div className="thread-actions">
               <Status
-                value={serviceWindowOpen ? 'active' : 'expired'}
                 label={serviceWindowOpen ? 'Ventana 24 h' : 'Requiere template'}
+                value={serviceWindowOpen ? 'active' : 'expired'}
               />
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
-                    variant="ghost"
                     size="sm"
+                    variant="ghost"
                   >
                     <UserRound /> {c.assigned_to || 'Sin asignar'}
                   </Button>
@@ -130,22 +132,22 @@ export function ConversationThread({
                     }}
                   >
                     <label
-                      className="text-xs font-medium"
+                      className="font-medium text-xs"
                       htmlFor="conversation-assignee"
                     >
                       Responsable
                     </label>
                     <Input
-                      id="conversation-assignee"
                       disabled={readOnly}
+                      id="conversation-assignee"
+                      maxLength={120}
+                      onChange={(event) => setAssignedTo(event.target.value)}
                       placeholder="Sin asignar"
                       value={assignedTo ?? c.assigned_to}
-                      onChange={(event) => setAssignedTo(event.target.value)}
-                      maxLength={120}
                     />
                     <Button
-                      size="sm"
                       disabled={readOnly || update.isPending}
+                      size="sm"
                     >
                       {update.isPending ? 'Guardando…' : 'Guardar responsable'}
                     </Button>
@@ -153,14 +155,14 @@ export function ConversationThread({
                 </PopoverContent>
               </Popover>
               <Button
-                variant="ghost"
-                size="sm"
                 disabled={readOnly || update.isPending}
                 onClick={() =>
                   update.mutate({
                     status: c.status === 'open' ? 'closed' : 'open',
                   })
                 }
+                size="sm"
+                variant="ghost"
               >
                 {c.status === 'open' ? <CircleCheck /> : <RotateCcw />}
                 {update.isPending
@@ -173,10 +175,15 @@ export function ConversationThread({
           </header>
           <ErrorNotice error={update.error} />
           <MessageTimeline
+            canInteract={!readOnly && serviceWindowOpen && !reply.isPending}
             contactName={c.contact_name || c.contact}
             conversationID={c.id}
-            canInteract={!readOnly && serviceWindowOpen && !reply.isPending}
-            onReply={setReplyTo}
+            error={messages.error}
+            hasMore={messages.hasNextPage}
+            loading={messages.isLoading}
+            loadingMore={messages.isFetchingNextPage}
+            loadMore={() => void messages.fetchNextPage()}
+            messages={messages.items}
             onReact={(message, emoji, key) =>
               reaction.mutateAsync({
                 payload: {
@@ -186,21 +193,15 @@ export function ConversationThread({
                 key,
               })
             }
-            messages={messages.items}
+            onReply={setReplyTo}
             pending={pending}
-            loading={messages.isLoading}
-            error={messages.error}
-            hasMore={messages.hasNextPage}
-            loadingMore={messages.isFetchingNextPage}
-            loadMore={() => void messages.fetchNextPage()}
           />
           {serviceWindowOpen ? (
             <ChatComposer
               connection={c.connection_id}
+              contactName={c.contact_name || c.contact}
               disabled={readOnly || reply.isPending}
               expiresAt={c.service_window_expires_at}
-              replyTo={replyTo}
-              contactName={c.contact_name || c.contact}
               onCancelReply={() => setReplyTo(null)}
               onSend={async (payload, key) => {
                 const result = await reply.mutateAsync({
@@ -214,6 +215,7 @@ export function ConversationThread({
 
                 return result
               }}
+              replyTo={replyTo}
             />
           ) : (
             <div className="reply-form closed-window-composer">
@@ -232,9 +234,9 @@ export function ConversationThread({
           {templateOpen && connection.data?.data && (
             <TemplateSendDialog
               connection={connection.data.data}
+              onClose={() => setTemplateOpen(false)}
               recipient={c.contact}
               title="Retomar conversación"
-              onClose={() => setTemplateOpen(false)}
             />
           )}
         </>

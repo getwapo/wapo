@@ -9,8 +9,8 @@ screens/components, API endpoint concerns and connector code in focused files.
 Update OpenAPI and compatibility documentation alongside API changes.
 
 Run meaningful unit, PostgreSQL integration and UI checks for changes. Automated
-tests must use fake external providers, never send real messages. Run formatting,
-ESLint, TypeScript, builds and Go vet before delivery. Preserve tenant isolation,
+tests must use fake external providers, never send real messages. Run `bun run check`
+(Biome/Ultracite + oxlint), TypeScript, builds and Go vet before delivery. Preserve tenant isolation,
 credential encryption, idempotency and durable event/outbox transactions.
 
 The visual reference is Mailcheap's light monochrome dashboard. Implement the

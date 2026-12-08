@@ -1,9 +1,9 @@
-import { useState } from 'react'
-import { act, renderHook, waitFor } from '@testing-library/react'
-import { afterEach, expect, it, vi } from 'vitest'
 import { QueryClient } from '@tanstack/react-query'
-import { useAccessRefresh } from './use-access-refresh'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { useState } from 'react'
+import { afterEach, expect, it, vi } from 'vitest'
 import type { Session } from './session-context'
+import { useAccessRefresh } from './use-access-refresh'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -33,12 +33,13 @@ it('selects the newly joined project and ignores an older refresh response', asy
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      calls++
+      calls += 1
 
-      if (calls <= 2)
+      if (calls <= 2) {
         return new Promise<Response>((resolve) => stale.push(resolve))
+      }
 
-      if (url.endsWith('/auth/v1/me'))
+      if (url.endsWith('/auth/v1/me')) {
         return Response.json({
           data: {
             user: {
@@ -48,6 +49,7 @@ it('selects the newly joined project and ignores an older refresh response', asy
             },
           },
         })
+      }
 
       return Response.json({
         data: [

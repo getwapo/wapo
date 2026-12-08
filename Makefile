@@ -23,8 +23,7 @@ lint-go:
 	$(GOLANGCI_LINT_RUN) fmt --diff
 	$(GOLANGCI_LINT_RUN) run ./...
 check:
-	bun run format:check
-	bun run lint
+	bun run check
 	bun run typecheck
 	bun run build
 	bun run test

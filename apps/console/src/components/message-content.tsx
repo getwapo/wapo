@@ -4,6 +4,8 @@ import { messageText } from '../lib/message-format'
 import { MessageMedia } from './message-media'
 import { WhatsAppText } from './whatsapp-text'
 
+const httpUrl = /^https?:\/\//i
+
 function object(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null
     ? (value as Record<string, unknown>)
@@ -16,10 +18,11 @@ export function MessageContent({ message }: { message: Message }) {
   if (
     typeof type === 'string' &&
     ['image', 'audio', 'video', 'document', 'sticker'].includes(type)
-  )
+  ) {
     return <MessageMedia message={message} />
+  }
 
-  if (type === 'contacts' && Array.isArray(message.payload.contacts))
+  if (type === 'contacts' && Array.isArray(message.payload.contacts)) {
     return (
       <>
         {message.payload.contacts.map((contact, index) => {
@@ -29,6 +32,7 @@ export function MessageContent({ message }: { message: Message }) {
           return (
             <div
               className="message-contact"
+              // biome-ignore lint/suspicious/noArrayIndexKey: positional items of an immutable received message
               key={index}
             >
               <UserRound size={20} />
@@ -38,6 +42,7 @@ export function MessageContent({ message }: { message: Message }) {
                 </strong>
                 {Array.isArray(data.phones) &&
                   data.phones.map((phone, i) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: positional items of an immutable received message
                     <p key={i}>{String(object(phone).phone || '')}</p>
                   ))}
               </div>
@@ -46,6 +51,7 @@ export function MessageContent({ message }: { message: Message }) {
         })}
       </>
     )
+  }
 
   const interactive = object(message.payload.interactive)
   const body = object(interactive.body)
@@ -56,7 +62,7 @@ export function MessageContent({ message }: { message: Message }) {
       action = object(interactive.action),
       parameters = object(action.parameters)
     const url =
-      typeof parameters.url === 'string' && /^https?:\/\//i.test(parameters.url)
+      typeof parameters.url === 'string' && httpUrl.test(parameters.url)
         ? parameters.url
         : ''
 
@@ -73,6 +79,7 @@ export function MessageContent({ message }: { message: Message }) {
           action.buttons.map((button, index) => (
             <span
               className="interactive-choice"
+              // biome-ignore lint/suspicious/noArrayIndexKey: positional items of an immutable received message
               key={index}
             >
               {String(object(object(button).reply).title || '')}
@@ -86,12 +93,14 @@ export function MessageContent({ message }: { message: Message }) {
             </summary>
             {Array.isArray(action.sections) &&
               action.sections.map((section, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: positional items of an immutable received message
                 <div key={index}>
                   <strong>{String(object(section).title || '')}</strong>
                   {Array.isArray(object(section).rows) &&
                     (object(section).rows as unknown[]).map((row, i) => (
                       <span
                         className="interactive-choice"
+                        // biome-ignore lint/suspicious/noArrayIndexKey: positional items of an immutable received message
                         key={i}
                       >
                         {String(object(row).title || '')}
@@ -105,8 +114,8 @@ export function MessageContent({ message }: { message: Message }) {
           <a
             className="interactive-choice"
             href={url}
-            target="_blank"
             rel="noreferrer"
+            target="_blank"
           >
             <ExternalLink size={14} />
             {String(parameters.display_text || 'Abrir enlace')}

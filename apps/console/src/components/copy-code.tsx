@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Check, Copy } from 'lucide-react'
 import { Button } from '@wapo/ui/button'
+import { Check, Copy } from 'lucide-react'
+import { useState } from 'react'
 
 export function CopyCode({
   value,
@@ -16,9 +16,6 @@ export function CopyCode({
     <div className="my-3 overflow-hidden rounded-md border bg-muted/30">
       <div className="flex justify-end border-b px-2 py-1">
         <Button
-          type="button"
-          variant="ghost"
-          size="xs"
           onClick={() => {
             void navigator.clipboard
               .writeText(value)
@@ -28,6 +25,9 @@ export function CopyCode({
               })
               .catch(() => setError(true))
           }}
+          size="xs"
+          type="button"
+          variant="ghost"
         >
           {copied ? <Check /> : <Copy />}
           {copied ? 'Copiado' : label}
@@ -37,7 +37,7 @@ export function CopyCode({
         <code>{value}</code>
       </pre>
       {error && (
-        <p className="px-4 pb-3 text-xs text-destructive">
+        <p className="px-4 pb-3 text-destructive text-xs">
           Seleccioná el texto y copialo manualmente.
         </p>
       )}

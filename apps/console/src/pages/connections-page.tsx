@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import type { Connection, Customer, Page } from '@nubea-ecomm/wapo-sdk'
 import { useNavigate } from '@tanstack/react-router'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
 import {
   Activity,
   FileText,
@@ -9,28 +11,26 @@ import {
   Plus,
   Search,
 } from 'lucide-react'
-import type { Connection, Customer, Page } from '@nubea-ecomm/wapo-sdk'
-import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
-import { Button } from '@wapo/ui/button'
-import { Input } from '@wapo/ui/input'
-import { usePaged } from '../hooks/use-paged'
-import { useSession } from '../app/session-context'
+import { useState } from 'react'
+import { useI18n } from '../app/i18n'
 import { permissions } from '../app/permissions'
-import { useApi, useAction } from '../hooks/use-api'
-import {
-  PageHeader,
-  Panel,
-  ErrorNotice,
-  Empty,
-  Loading,
-  LoadMore,
-} from '../components/ui'
+import { useSession } from '../app/session-context'
+import { ConnectionCards } from '../components/connection-cards'
 import { ConnectionEditor } from '../components/connection-editor'
 import { ConnectionUpdateEditor } from '../components/connection-update-editor'
-import { ResourceActions } from '../components/resource-actions'
-import { ConnectionCards } from '../components/connection-cards'
 import { ConnectionsTable } from '../components/connections-table'
-import { useI18n } from '../app/i18n'
+import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
+import { ResourceActions } from '../components/resource-actions'
+import {
+  Empty,
+  ErrorNotice,
+  Loading,
+  LoadMore,
+  PageHeader,
+  Panel,
+} from '../components/ui'
+import { useAction, useApi } from '../hooks/use-api'
+import { usePaged } from '../hooks/use-paged'
 
 type ViewMode = 'cards' | 'table'
 
@@ -90,7 +90,6 @@ export function ConnectionsPage() {
 
     return (
       <ResourceActions
-        name={name}
         actions={[
           {
             label: t('connections.edit'),
@@ -124,6 +123,7 @@ export function ConnectionsPage() {
           disabled: remove.isPending,
           onConfirm: () => remove.mutateAsync(connection.id),
         }}
+        name={name}
       />
     )
   }
@@ -131,8 +131,6 @@ export function ConnectionsPage() {
   return (
     <>
       <PageHeader
-        title={t('connections')}
-        description={t('connections.description')}
         action={
           <Button
             disabled={!session?.tenantId}
@@ -142,13 +140,15 @@ export function ConnectionsPage() {
             {t('connections.connect')}
           </Button>
         }
+        description={t('connections.description')}
+        title={t('connections')}
       />
       <ErrorNotice
         error={connections.error || customers.error || remove.error}
       />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-2.5">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <span className="hidden px-2 text-xs text-muted-foreground sm:inline">
+          <span className="hidden px-2 text-muted-foreground text-xs sm:inline">
             {whatsapp.length}{' '}
             {whatsapp.length === 1
               ? t('connections.singular')
@@ -158,34 +158,35 @@ export function ConnectionsPage() {
             <Search className="size-4" />
             <Input
               aria-label={t('connections.search')}
+              onChange={(event) => setSearch(event.target.value)}
               placeholder={t('connections.searchPlaceholder')}
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
             />
           </div>
         </div>
+        {/* biome-ignore lint/a11y/useSemanticElements: a group of toggle buttons, not a form <fieldset> */}
         <div
+          aria-label={t('connections.viewMode')}
           className="flex rounded-md border p-0.5"
           role="group"
-          aria-label={t('connections.viewMode')}
         >
           <Button
-            type="button"
-            size="icon-sm"
-            variant={view === 'cards' ? 'secondary' : 'ghost'}
             aria-label={t('connections.cardView')}
             aria-pressed={view === 'cards'}
             onClick={() => selectView('cards')}
+            size="icon-sm"
+            type="button"
+            variant={view === 'cards' ? 'secondary' : 'ghost'}
           >
             <LayoutGrid />
           </Button>
           <Button
-            type="button"
-            size="icon-sm"
-            variant={view === 'table' ? 'secondary' : 'ghost'}
             aria-label={t('connections.tableView')}
             aria-pressed={view === 'table'}
             onClick={() => selectView('table')}
+            size="icon-sm"
+            type="button"
+            variant={view === 'table' ? 'secondary' : 'ghost'}
           >
             <List />
           </Button>
@@ -196,25 +197,25 @@ export function ConnectionsPage() {
       )}
       {!connections.isLoading && filtered.length > 0 && view === 'cards' && (
         <ConnectionCards
+          actions={actions}
+          canWrite={permissions(session).canWrite}
           connections={filtered}
           customerNames={customerNames}
-          canWrite={permissions(session).canWrite}
           onEdit={setEditing}
-          actions={actions}
         />
       )}
       {!connections.isLoading && filtered.length > 0 && view === 'table' && (
         <ConnectionsTable
+          actions={actions}
           connections={filtered}
           customerNames={customerNames}
-          actions={actions}
         />
       )}
-      {!connections.isLoading && !connections.error && !filtered.length && (
+      {!(connections.isLoading || connections.error || filtered.length) && (
         <Panel>
           <Empty
-            title={search ? t('noResults') : t('connections.none')}
             icon={<WhatsAppIcon size={28} />}
+            title={search ? t('noResults') : t('connections.none')}
           >
             {search
               ? t('connections.noResultsDescription')

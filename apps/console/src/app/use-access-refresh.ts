@@ -1,16 +1,16 @@
 import {
-  useCallback,
-  useEffect,
-  useRef,
-  type Dispatch,
-  type SetStateAction,
-} from 'react'
-import {
   WapoAdminClient,
   WapoAuthClient,
   WapoError,
 } from '@nubea-ecomm/wapo-sdk'
 import type { QueryClient } from '@tanstack/react-query'
+import {
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react'
 import type { Session } from './session-context'
 
 export function useAccessRefresh(
@@ -21,7 +21,7 @@ export function useAccessRefresh(
   const sequence = useRef(0)
   const selecting = useRef(false)
   const invalidate = useCallback(() => {
-    sequence.current++
+    sequence.current += 1
     selecting.current = false
   }, [])
   const key = session?.key,
@@ -29,11 +29,16 @@ export function useAccessRefresh(
     userID = session?.user?.id
   const refreshAccess = useCallback(
     async (preferredProject?: string) => {
-      if (!key || !url || !userID) return
+      if (!(key && url && userID)) {
+        return
+      }
 
-      const request = ++sequence.current
+      sequence.current += 1
+      const request = sequence.current
 
-      if (preferredProject !== undefined) selecting.current = true
+      if (preferredProject !== undefined) {
+        selecting.current = true
+      }
 
       try {
         const [profile, projects] = await Promise.all([
@@ -41,11 +46,14 @@ export function useAccessRefresh(
           new WapoAdminClient({ baseUrl: url, apiKey: key }).listTenants(),
         ])
 
-        if (request !== sequence.current) return
+        if (request !== sequence.current) {
+          return
+        }
 
         setSession((current) => {
-          if (!current || current.key !== key || request !== sequence.current)
+          if (!current || current.key !== key || request !== sequence.current) {
             return current
+          }
 
           const active =
             projects.data.find(
@@ -59,8 +67,9 @@ export function useAccessRefresh(
               JSON.stringify(current.user) &&
             current.tenantId === (active?.id || '') &&
             current.tenantName === (active?.name || '')
-          )
+          ) {
             return current
+          }
 
           return {
             ...current,
@@ -82,17 +91,25 @@ export function useAccessRefresh(
 
         throw error
       } finally {
-        if (request === sequence.current) selecting.current = false
+        if (request === sequence.current) {
+          selecting.current = false
+        }
       }
     },
     [key, url, userID, setSession, queryClient],
   )
 
   useEffect(() => {
-    if (!userID) return
+    if (!userID) {
+      return
+    }
 
     const refresh = () => {
-      if (!selecting.current) void refreshAccess().catch(() => {})
+      if (!selecting.current) {
+        void refreshAccess().catch(() => {
+          // Best-effort background refresh; the next attempt retries.
+        })
+      }
     }
 
     refresh()

@@ -1,18 +1,18 @@
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
 import {
+  type ChartConfig,
   ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
-  type ChartConfig,
+  ChartTooltip,
+  ChartTooltipContent,
 } from '@wapo/ui/chart'
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
 
 export interface ActivityPoint {
   day: string
-  outbound: number
-  inbound: number
   failed?: number
+  inbound: number
+  outbound: number
 }
 
 const config = {
@@ -30,15 +30,15 @@ export function ActivityChart({
 }) {
   return (
     <div
-      role="img"
       aria-label={`Mensajes ${outboundLabel.toLowerCase()} y recibidos por día en el período seleccionado`}
+      role="img"
     >
       <ChartContainer
+        className="aspect-auto h-[260px] w-full"
         config={{
           ...config,
           outbound: { ...config.outbound, label: outboundLabel },
         }}
-        className="h-[260px] w-full aspect-auto"
       >
         <LineChart
           accessibilityLayer
@@ -46,21 +46,21 @@ export function ActivityChart({
           margin={{ top: 12, right: 12, left: -20, bottom: 0 }}
         >
           <CartesianGrid
-            vertical={false}
             strokeDasharray="3 3"
+            vertical={false}
           />
           <XAxis
-            dataKey="day"
-            tickLine={false}
             axisLine={false}
+            dataKey="day"
             minTickGap={35}
-            tickMargin={12}
             tickFormatter={(value: string) => value.slice(5).replace('-', '/')}
+            tickLine={false}
+            tickMargin={12}
           />
           <YAxis
             allowDecimals={false}
-            tickLine={false}
             axisLine={false}
+            tickLine={false}
             tickMargin={8}
           />
           <ChartTooltip
@@ -72,29 +72,29 @@ export function ActivityChart({
           />
           <Line
             dataKey="outbound"
-            type="linear"
-            stroke="var(--color-outbound)"
-            strokeWidth={2}
             dot={false}
             isAnimationActive={false}
+            stroke="var(--color-outbound)"
+            strokeWidth={2}
+            type="linear"
           />
           <Line
             dataKey="inbound"
-            type="linear"
-            stroke="var(--color-inbound)"
-            strokeWidth={2}
-            strokeDasharray="4 4"
             dot={false}
             isAnimationActive={false}
+            stroke="var(--color-inbound)"
+            strokeDasharray="4 4"
+            strokeWidth={2}
+            type="linear"
           />
           {series.some((point) => (point.failed || 0) > 0) && (
             <Line
               dataKey="failed"
-              type="linear"
-              stroke="var(--color-failed)"
-              strokeWidth={2}
               dot={false}
               isAnimationActive={false}
+              stroke="var(--color-failed)"
+              strokeWidth={2}
+              type="linear"
             />
           )}
           <ChartLegend content={<ChartLegendContent />} />

@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
-import { CornerUpLeft, SmilePlus, Trash2, LoaderCircle } from 'lucide-react'
 import type { Message } from '@nubea-ecomm/wapo-sdk'
-import { Popover, PopoverContent, PopoverTrigger } from '@wapo/ui/popover'
 import { Button } from '@wapo/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@wapo/ui/popover'
+import { CornerUpLeft, LoaderCircle, SmilePlus, Trash2 } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { ErrorNotice } from './ui'
 
+const emojiPattern = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u
 const emojis = [
   '👍',
   '❤️',
@@ -47,15 +48,15 @@ export function MessageActions({
   )?.emoji
 
   async function react(value: string) {
-    if (busy || !canReact) return
+    if (busy || !canReact) {
+      return
+    }
 
     const emoji = own === value ? '' : value
 
     if (
       emoji &&
-      (!/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(
-        emoji,
-      ) ||
+      (!emojiPattern.test(emoji) ||
         [
           ...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(
             emoji,
@@ -67,8 +68,9 @@ export function MessageActions({
       return
     }
 
-    if (!attempt.current || attempt.current.emoji !== emoji)
+    if (!attempt.current || attempt.current.emoji !== emoji) {
       attempt.current = { emoji, key: crypto.randomUUID() }
+    }
 
     setBusy(true)
     setError(undefined)
@@ -91,27 +93,29 @@ export function MessageActions({
       data-open={open || undefined}
     >
       <button
-        type="button"
         aria-label="Responder a este mensaje"
-        title="Responder"
         disabled={!canReply || busy}
         onClick={onReply}
+        title="Responder"
+        type="button"
       >
         <CornerUpLeft size={17} />
       </button>
       {canReact && (
         <Popover
-          open={open}
           onOpenChange={(value) => {
-            if (!busy) setOpen(value)
+            if (!busy) {
+              setOpen(value)
+            }
           }}
+          open={open}
         >
           <PopoverTrigger asChild>
             <button
-              type="button"
               aria-label="Reaccionar a este mensaje"
-              title="Reaccionar"
               disabled={busy}
+              title="Reaccionar"
+              type="button"
             >
               {busy ? (
                 <LoaderCircle
@@ -124,20 +128,20 @@ export function MessageActions({
             </button>
           </PopoverTrigger>
           <PopoverContent
+            align="center"
             className="reaction-picker"
             side="top"
-            align="center"
           >
-            <span className="text-xs font-medium">Reaccionar al mensaje</span>
+            <span className="font-medium text-xs">Reaccionar al mensaje</span>
             <div className="reaction-picker-grid">
               {emojis.map((emoji) => (
                 <button
-                  type="button"
-                  key={emoji}
                   aria-label={`Reaccionar con ${emoji}`}
                   aria-pressed={own === emoji}
                   disabled={busy}
+                  key={emoji}
                   onClick={() => void react(emoji)}
+                  type="button"
                 >
                   {emoji}
                 </button>
@@ -152,17 +156,17 @@ export function MessageActions({
             >
               <input
                 aria-label="Otro emoji"
+                disabled={busy}
+                maxLength={32}
+                onChange={(event) => setCustom(event.target.value)}
                 placeholder="Otro emoji…"
                 value={custom}
-                maxLength={32}
-                disabled={busy}
-                onChange={(event) => setCustom(event.target.value)}
               />
               <Button
-                type="submit"
-                size="sm"
-                variant="ghost"
                 disabled={busy || !custom.trim()}
+                size="sm"
+                type="submit"
+                variant="ghost"
               >
                 Aplicar
               </Button>
@@ -170,11 +174,11 @@ export function MessageActions({
             {own && (
               <Button
                 className="w-full"
-                type="button"
-                variant="ghost"
-                size="sm"
                 disabled={busy}
                 onClick={() => void react('')}
+                size="sm"
+                type="button"
+                variant="ghost"
               >
                 <Trash2 /> Quitar reacción
               </Button>

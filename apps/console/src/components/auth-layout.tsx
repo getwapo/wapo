@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { useId, type ReactNode } from 'react'
 import {
   Card,
   CardContent,
@@ -7,8 +6,9 @@ import {
   CardFooter,
   CardHeader,
 } from '@wapo/ui/card'
-import { WapoLogo } from './wapo-logo'
+import { type ReactNode, useId } from 'react'
 import { AuthPreferences } from './auth-preferences'
+import { WapoLogo } from './wapo-logo'
 
 export function AuthLayout({
   title,
@@ -30,16 +30,16 @@ export function AuthLayout({
       <AuthPreferences />
       <div className="login-content">
         <Link
+          aria-label="Wapo"
           className="login-brand"
           to="/"
-          aria-label="Wapo"
         >
           <WapoLogo />
         </Link>
         <Card
+          aria-labelledby={titleID}
           className="login-panel"
           role="region"
-          aria-labelledby={titleID}
         >
           <CardHeader>
             <h1 id={titleID}>{title}</h1>

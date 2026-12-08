@@ -1,35 +1,35 @@
-import { useState } from 'react'
-import { SetupLinkResult } from './setup-link-result'
-import {
-  CheckCircle2,
-  AlertCircle,
-  XCircle,
-  RefreshCw,
-  ExternalLink,
-} from 'lucide-react'
-import { useSession } from '../app/session-context'
-import { permissions } from '../app/permissions'
-import { useApi, useAction } from '../hooks/use-api'
-import { Panel, Loading, ErrorNotice } from './ui'
 import { Button } from '@wapo/ui/button'
+import {
+  AlertCircle,
+  CheckCircle2,
+  ExternalLink,
+  RefreshCw,
+  XCircle,
+} from 'lucide-react'
+import { useState } from 'react'
+import { permissions } from '../app/permissions'
+import { useSession } from '../app/session-context'
+import { useAction, useApi } from '../hooks/use-api'
 import { dateLabel } from '../lib/message-format'
+import { SetupLinkResult } from './setup-link-result'
+import { ErrorNotice, Loading, Panel } from './ui'
 
 interface Check {
   id: string
   label: string
-  status: 'pass' | 'fail' | 'unknown' | 'warning'
-  message: string
-  provider_error?: { code?: number; message?: string }
-  possible_solution?: string
   manage_url?: string
+  message: string
+  possible_solution?: string
+  provider_error?: { code?: number; message?: string }
+  status: 'pass' | 'fail' | 'unknown' | 'warning'
 }
 interface Health {
-  status: string
+  billing: { status: string; manage_url: string }
   checked_at: string
   checks: Check[]
   issues: number
   quality_rating?: string
-  billing: { status: string; manage_url: string }
+  status: string
 }
 
 const statusColors = {
@@ -57,8 +57,9 @@ export function ConnectionHealth({
   )
   const [reconnectUrl, setReconnectUrl] = useState('')
   const reconnect = useAction(async () => {
-    if (!customerId || !phoneNumberId)
+    if (!(customerId && phoneNumberId)) {
       throw new Error('Esta conexión no tiene un customer asociado.')
+    }
 
     const result = await client.createSetupLink(customerId, {
       reconnect_phone_number: phoneNumberId,
@@ -71,20 +72,20 @@ export function ConnectionHealth({
 
   return (
     <Panel
-      title="Diagnóstico"
       action={
         <Button
-          size="sm"
-          variant="outline"
           disabled={
             run.isPending || health.isFetching || !permissions(session).canWrite
           }
           onClick={() => run.mutate()}
+          size="sm"
+          variant="outline"
         >
           <RefreshCw className={run.isPending ? 'animate-spin' : ''} />
           {run.isPending ? 'Comprobando…' : 'Comprobar ahora'}
         </Button>
       }
+      title="Diagnóstico"
     >
       <ErrorNotice error={health.error || run.error || reconnect.error} />
       {health.isLoading && <Loading variant="settings" />}
@@ -102,7 +103,7 @@ export function ConnectionHealth({
                   : 'Hay datos sin confirmar'}
             </span>
           </div>
-          <p className="mb-4 text-xs text-muted-foreground">
+          <p className="mb-4 text-muted-foreground text-xs">
             Estar conectado no garantiza todos los envíos. Las advertencias en
             ámbar requieren revisión; los problemas en rojo indican
             restricciones o fallos reportados. No se envían mensajes de prueba.
@@ -118,17 +119,17 @@ export function ConnectionHealth({
 
               return (
                 <div
-                  key={check.id}
                   className="flex gap-3 py-4"
+                  key={check.id}
                 >
                   <Icon
                     className={`mt-0.5 size-4 shrink-0 ${statusColors[check.status]}`}
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap justify-between gap-2">
-                      <h3 className="text-sm font-medium">{check.label}</h3>
+                      <h3 className="font-medium text-sm">{check.label}</h3>
                       <span
-                        className={`rounded-md border border-current/20 px-2 py-0.5 text-xs font-medium ${statusColors[check.status]}`}
+                        className={`rounded-md border border-current/20 px-2 py-0.5 font-medium text-xs ${statusColors[check.status]}`}
                       >
                         {
                           {
@@ -140,11 +141,11 @@ export function ConnectionHealth({
                         }
                       </span>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
                       {check.message}
                     </p>
                     {check.possible_solution && (
-                      <p className="mt-2 text-xs text-muted-foreground">
+                      <p className="mt-2 text-muted-foreground text-xs">
                         <span className="font-medium">Qué hacer: </span>
                         {check.possible_solution}
                       </p>
@@ -164,8 +165,8 @@ export function ConnectionHealth({
                       <a
                         className="mt-2 inline-flex items-center gap-1 text-xs underline"
                         href={check.manage_url}
-                        target="_blank"
                         rel="noreferrer"
+                        target="_blank"
                       >
                         Revisar en Meta
                         <ExternalLink className="size-3" />
@@ -186,14 +187,14 @@ export function ConnectionHealth({
               </p>
             </div>
             <Button
-              variant="outline"
-              size="sm"
               asChild
+              size="sm"
+              variant="outline"
             >
               <a
                 href={d.billing.manage_url}
-                target="_blank"
                 rel="noreferrer"
+                target="_blank"
               >
                 Administrar en Meta
                 <ExternalLink />
@@ -214,10 +215,10 @@ export function ConnectionHealth({
             ) && (
               <div className="mt-4">
                 <Button
-                  variant="outline"
-                  size="sm"
                   disabled={reconnect.isPending}
                   onClick={() => reconnect.mutate()}
+                  size="sm"
+                  variant="outline"
                 >
                   {reconnect.isPending
                     ? 'Generando…'

@@ -1,10 +1,16 @@
 import type { Message } from '@nubea-ecomm/wapo-sdk'
 import { currentLocale } from './locale'
 
-export function messageText(message?: Message): string {
-  if (!message) return ''
+const unixSeconds = /^\d+$/
 
-  if (message.display_text) return message.display_text
+export function messageText(message?: Message): string {
+  if (!message) {
+    return ''
+  }
+
+  if (message.display_text) {
+    return message.display_text
+  }
 
   const text = message.payload.text
 
@@ -13,8 +19,9 @@ export function messageText(message?: Message): string {
     text !== null &&
     'body' in text &&
     typeof text.body === 'string'
-  )
+  ) {
     return text.body
+  }
 
   const type = message.payload.type
 
@@ -27,17 +34,24 @@ export function messageText(message?: Message): string {
   }
 
   const interactive = message.payload.interactive as
-    Record<string, unknown> | undefined
+    | Record<string, unknown>
+    | undefined
 
   if (type === 'interactive' && interactive) {
     for (const key of ['body', 'button_reply', 'list_reply', 'nfm_reply']) {
       const value = interactive[key] as Record<string, unknown> | undefined
 
-      if (typeof value?.text === 'string') return value.text
+      if (typeof value?.text === 'string') {
+        return value.text
+      }
 
-      if (typeof value?.title === 'string') return value.title
+      if (typeof value?.title === 'string') {
+        return value.title
+      }
 
-      if (typeof value?.body === 'string') return value.body
+      if (typeof value?.body === 'string') {
+        return value.body
+      }
     }
 
     return 'Mensaje interactivo'
@@ -46,7 +60,9 @@ export function messageText(message?: Message): string {
   if (type === 'button') {
     const button = message.payload.button as Record<string, unknown> | undefined
 
-    if (typeof button?.text === 'string') return button.text
+    if (typeof button?.text === 'string') {
+      return button.text
+    }
   }
 
   const labels: Record<string, string> = {
@@ -72,16 +88,19 @@ export function messageText(message?: Message): string {
     template !== null &&
     'name' in template &&
     typeof template.name === 'string'
-  )
+  ) {
     return `Template: ${template.name}`
+  }
 
   return typeof type === 'string' ? `[${type}]` : 'Mensaje'
 }
 
 export function dateLabel(value?: string): string {
-  if (!value) return '-'
+  if (!value) {
+    return '-'
+  }
 
-  const date = /^\d+$/.test(value)
+  const date = unixSeconds.test(value)
     ? new Date(Number(value) * 1000)
     : new Date(value)
 

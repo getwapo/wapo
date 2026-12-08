@@ -1,5 +1,5 @@
-import { authEs } from './auth'
 import { controlsEs } from './account-controls'
+import { authEs } from './auth'
 
 export const productEs = {
   ...authEs,

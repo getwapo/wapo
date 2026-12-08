@@ -1,7 +1,4 @@
-import { useId, useState } from 'react'
-import { Check, ChevronsUpDown } from 'lucide-react'
 import { Button } from '@wapo/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@wapo/ui/popover'
 import {
   Command,
   CommandEmpty,
@@ -10,11 +7,14 @@ import {
   CommandItem,
   CommandList,
 } from '@wapo/ui/command'
+import { Popover, PopoverContent, PopoverTrigger } from '@wapo/ui/popover'
+import { Check, ChevronsUpDown } from 'lucide-react'
+import { useId, useState } from 'react'
 
 export interface FilterOption {
-  value: string
-  label: string
   keywords?: string
+  label: string
+  value: string
 }
 
 export function FilterCombobox({
@@ -36,17 +36,17 @@ export function FilterCombobox({
 
   return (
     <Popover
-      open={open}
       onOpenChange={setOpen}
+      open={open}
     >
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
-          role="combobox"
-          aria-label={label}
-          aria-expanded={open}
           aria-controls={listID}
-          className="h-8 w-full justify-between px-2.5 text-xs font-normal"
+          aria-expanded={open}
+          aria-label={label}
+          className="h-8 w-full justify-between px-2.5 font-normal text-xs"
+          role="combobox"
+          variant="outline"
         >
           <span className="truncate">{selected?.label || label}</span>
           <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
@@ -58,8 +58,8 @@ export function FilterCombobox({
       >
         <Command>
           <CommandInput
-            placeholder={searchPlaceholder}
             aria-label={`Buscar ${label}`}
+            placeholder={searchPlaceholder}
           />
           <CommandList id={listID}>
             <CommandEmpty>Sin resultados.</CommandEmpty>
@@ -67,11 +67,11 @@ export function FilterCombobox({
               {options.map((option) => (
                 <CommandItem
                   key={`${option.value}:${option.label}`}
-                  value={`${option.label} ${option.keywords || ''}`}
                   onSelect={() => {
                     onChange(option.value)
                     setOpen(false)
                   }}
+                  value={`${option.label} ${option.keywords || ''}`}
                 >
                   <span className="min-w-0 flex-1 truncate">
                     {option.label}

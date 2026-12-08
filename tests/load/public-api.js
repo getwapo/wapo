@@ -1,8 +1,8 @@
 /* global __ENV */
 
-import http from 'k6/http'
-import exec from 'k6/execution'
 import { check, fail } from 'k6'
+import exec from 'k6/execution'
+import http from 'k6/http'
 
 const baseURL = (__ENV.BASE_URL || 'http://127.0.0.1:8080').replace(/\/$/, '')
 const apiKey = __ENV.API_KEY

@@ -1,12 +1,16 @@
-import { apiUrl } from '../app/runtime-config'
-import { useEffect, useState } from 'react'
-import { AuthLayout } from '../components/auth-layout'
-import { ErrorNotice, Field } from '../components/ui'
-import { PasswordInput } from '../components/password-input'
 import { Button } from '@wapo/ui/button'
+import { useEffect, useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { apiUrl } from '../app/runtime-config'
+import { AuthLayout } from '../components/auth-layout'
+import { PasswordInput } from '../components/password-input'
+import { ErrorNotice, Field } from '../components/ui'
 
-type Invitation = { name: string; email: string; expires_at: string }
+interface Invitation {
+  email: string
+  expires_at: string
+  name: string
+}
 
 export function AcceptInvitationPage() {
   const { t } = useI18n()
@@ -27,7 +31,9 @@ export function AcceptInvitationPage() {
 
     void fetch(`${baseURL}/auth/v1/invitations/${encodeURIComponent(token)}`)
       .then(async (response) => {
-        if (!response.ok) throw new Error(t('invitation.unavailable'))
+        if (!response.ok) {
+          throw new Error(t('invitation.unavailable'))
+        }
 
         return (await response.json()) as { data: Invitation }
       })
@@ -37,7 +43,6 @@ export function AcceptInvitationPage() {
 
   return (
     <AuthLayout
-      title={accepted ? t('invitation.acceptedTitle') : t('invitation.title')}
       description={
         accepted
           ? t('invitation.acceptedDescription')
@@ -45,11 +50,12 @@ export function AcceptInvitationPage() {
             ? `${invitation.name}, ${t('invitation.createPasswordFor')} ${invitation.email}.`
             : t('invitation.verifying')
       }
+      title={accepted ? t('invitation.acceptedTitle') : t('invitation.title')}
     >
       {accepted ? (
         <Button
-          className="w-full"
           asChild
+          className="w-full"
         >
           <a href="/">{t('signInAction')}</a>
         </Button>
@@ -58,7 +64,9 @@ export function AcceptInvitationPage() {
           onSubmit={(event) => {
             event.preventDefault()
 
-            if (!token) return
+            if (!token) {
+              return
+            }
 
             setBusy(true)
             setError(null)
@@ -71,12 +79,13 @@ export function AcceptInvitationPage() {
               },
             )
               .then((response) => {
-                if (!response.ok)
+                if (!response.ok) {
                   throw new Error(
                     response.status === 422
                       ? t('invitation.passwordLength')
                       : t('invitation.unavailable'),
                   )
+                }
 
                 setAccepted(true)
               })
@@ -86,18 +95,18 @@ export function AcceptInvitationPage() {
         >
           {invitation && (
             <Field
-              label={t('invitation.createPassword')}
               hint={t('invitation.passwordHint')}
+              label={t('invitation.createPassword')}
             >
               <PasswordInput
-                strength
                 autoComplete="new-password"
-                minLength={12}
+                autoFocus
                 maxLength={72}
-                value={password}
+                minLength={12}
                 onChange={(event) => setPassword(event.target.value)}
                 required
-                autoFocus
+                strength
+                value={password}
               />
             </Field>
           )}

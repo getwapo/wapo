@@ -1,4 +1,4 @@
-import { LazyMotion, MotionConfig, domMax } from 'motion/react'
+import { domMax, LazyMotion, MotionConfig } from 'motion/react'
 import type { ReactNode } from 'react'
 
 export function MotionProvider({ children }: { children: ReactNode }) {

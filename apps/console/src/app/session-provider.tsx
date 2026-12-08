@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   WapoAdminClient,
-  WapoClient,
   WapoAuthClient,
+  WapoClient,
 } from '@nubea-ecomm/wapo-sdk'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type Session, SessionContext } from './session-context'
 import { persistSession, restoreSession } from './session-storage'
-import { SessionContext, type Session } from './session-context'
 import { useAccessRefresh } from './use-access-refresh'
+
+const trailingSlash = /\/$/
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(restoreSession)
@@ -24,7 +26,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     persistSession(session)
 
-    if (!session?.expiresAt) return
+    if (!session?.expiresAt) {
+      return
+    }
 
     const timer = window.setTimeout(
       () => {
@@ -50,18 +54,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const admin = useMemo(() => new WapoAdminClient(options), [options])
 
   async function connect(url: string, key: string, role: Session['role']) {
-    const options = { baseUrl: url.replace(/\/$/, ''), apiKey: key }
+    const connection = { baseUrl: url.replace(trailingSlash, ''), apiKey: key }
     let tenantId: string, tenantName: string
 
     if (role === 'operator') {
-      await new WapoAdminClient(options).me()
-      const tenants = await new WapoAdminClient(options).listTenants()
+      await new WapoAdminClient(connection).me()
+      const tenants = await new WapoAdminClient(connection).listTenants()
       const tenant = tenants.data.find((t) => t.status === 'active')
 
       tenantId = tenant?.id || ''
       tenantName = tenant?.name || ''
     } else {
-      const me = await new WapoClient(options).me()
+      const me = await new WapoClient(connection).me()
 
       tenantId = me.data.project_id
       tenantName = tenantId
@@ -70,7 +74,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     queryClient.clear()
     setSession({
       id: crypto.randomUUID(),
-      url: options.baseUrl,
+      url: connection.baseUrl,
       key,
       role,
       tenantId,
@@ -84,7 +88,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     password: string,
     remember = false,
   ) {
-    const normalized = url.replace(/\/$/, '')
+    const normalized = url.replace(trailingSlash, '')
     const result = await new WapoAuthClient({
       baseUrl: normalized,
       apiKey: '',
@@ -148,7 +152,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     language?: 'es' | 'pt' | 'en'
     avatar_variant?: number
   }) {
-    if (!session?.user) throw new Error('A console session is required')
+    if (!session?.user) {
+      throw new Error('A console session is required')
+    }
 
     const result = await new WapoAuthClient({
       baseUrl: session.url,

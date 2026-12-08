@@ -1,26 +1,26 @@
-import { ConnectionHealth } from '../components/connection-health'
-import { CustomerMetrics } from '../components/customer-metrics'
-import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { useState } from 'react'
 import type { Connection, Customer } from '@nubea-ecomm/wapo-sdk'
-import { ArrowLeft, MessagesSquare } from 'lucide-react'
-import { useApi } from '../hooks/use-api'
-import { usePaged } from '../hooks/use-paged'
-import {
-  PageHeader,
-  Panel,
-  Loading,
-  Empty,
-  ErrorNotice,
-  Status,
-  LoadMore,
-} from '../components/ui'
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Button } from '@wapo/ui/button'
 import { NativeSelect } from '@wapo/ui/native-select'
-import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
-import { TemplateList } from '../components/template-list'
+import { ArrowLeft, MessagesSquare } from 'lucide-react'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
 import { BusinessProfile } from '../components/business-profile'
+import { ConnectionHealth } from '../components/connection-health'
+import { CustomerMetrics } from '../components/customer-metrics'
+import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
+import { TemplateList } from '../components/template-list'
+import {
+  Empty,
+  ErrorNotice,
+  Loading,
+  LoadMore,
+  PageHeader,
+  Panel,
+  Status,
+} from '../components/ui'
+import { useApi } from '../hooks/use-api'
+import { usePaged } from '../hooks/use-paged'
 
 export function EntityDetailPage({
   kind,
@@ -73,21 +73,21 @@ export function EntityDetailPage({
   return (
     <>
       <Link
+        className="mb-5 inline-flex items-center gap-2 text-muted-foreground text-xs hover:text-foreground"
         to={`/${kind}`}
-        className="mb-5 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-3.5" />
         {kind === 'customers' ? t('customers') : t('connections')}
       </Link>
       <PageHeader
-        title={
-          current?.name ||
-          (kind === 'customers' ? 'Customer' : t('connections.connection'))
-        }
         description={
           kind === 'customers'
             ? t('detail.customerDescription')
             : t('detail.connectionDescription')
+        }
+        title={
+          current?.name ||
+          (kind === 'customers' ? 'Customer' : t('connections.connection'))
         }
       />
       <ErrorNotice error={entity.error} />
@@ -95,19 +95,19 @@ export function EntityDetailPage({
       {current && (
         <>
           <div
+            aria-label="Detalle"
             className="mb-6 flex gap-1 border-b pb-2"
             role="tablist"
-            aria-label="Detalle"
           >
             {tabs.map(([value, label]) => (
               <Button
-                key={value}
-                role="tab"
                 aria-selected={tab === value}
-                variant={tab === value ? 'secondary' : 'ghost'}
+                key={value}
                 onClick={() =>
                   void navigate({ to: '.', search: { tab: value } })
                 }
+                role="tab"
+                variant={tab === value ? 'secondary' : 'ghost'}
               >
                 {label}
               </Button>
@@ -148,14 +148,14 @@ export function EntityDetailPage({
                 </dl>
                 {kind === 'connections' && (
                   <Button
-                    variant="outline"
-                    size="sm"
                     asChild
                     className="mt-5"
+                    size="sm"
+                    variant="outline"
                   >
                     <Link
-                      to="/inbox"
                       search={{ connection: id }}
+                      to="/inbox"
                     >
                       <MessagesSquare />
                       Ver chats
@@ -167,8 +167,8 @@ export function EntityDetailPage({
           )}
           {kind === 'connections' && tab === 'health' && (
             <ConnectionHealth
-              id={id}
               customerId={current.customer_id}
+              id={id}
               phoneNumberId={current.external_id}
             />
           )}
@@ -186,9 +186,9 @@ export function EntityDetailPage({
                 >
                   <WhatsAppIcon />
                   <Link
-                    to="/connections/$id"
+                    className="flex-1 font-medium text-sm hover:underline"
                     params={{ id: connection.id }}
-                    className="flex-1 text-sm font-medium hover:underline"
+                    to="/connections/$id"
                   >
                     {connection.name ||
                       connection.display_phone_number ||
@@ -196,21 +196,21 @@ export function EntityDetailPage({
                   </Link>
                   <Status value={connection.status} />
                   <Button
-                    variant="outline"
-                    size="sm"
                     asChild
+                    size="sm"
+                    variant="outline"
                   >
                     <Link
-                      to="/connections/$id"
                       params={{ id: connection.id }}
                       search={{ tab: 'templates' }}
+                      to="/connections/$id"
                     >
                       Templates
                     </Link>
                   </Button>
                 </div>
               ))}
-              {!related.isLoading && !related.error && !connections.length && (
+              {!(related.isLoading || related.error || connections.length) && (
                 <Empty title={t('detail.noConnections')} />
               )}
               <LoadMore
@@ -232,8 +232,8 @@ export function EntityDetailPage({
                     <div className="mb-5 max-w-sm">
                       <NativeSelect
                         aria-label="Cuenta de templates"
-                        value={selected.id}
                         onChange={(event) => setChosen(event.target.value)}
+                        value={selected.id}
                       >
                         {accounts.map((connection) => (
                           <option
@@ -249,14 +249,14 @@ export function EntityDetailPage({
                     </div>
                   )}
                   <TemplateList
-                    key={selected.id}
                     connection={selected}
                     connectionId={selected.id}
                     customerId={kind === 'customers' ? id : undefined}
+                    key={selected.id}
                   />
                 </>
               )}
-              {!related.isLoading && !related.error && !selected && (
+              {!(related.isLoading || related.error || selected) && (
                 <Empty title={t('detail.noAccounts')}>
                   {t('templates.noAccountsDescription')}
                 </Empty>

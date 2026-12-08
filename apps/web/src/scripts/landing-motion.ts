@@ -8,15 +8,19 @@ const items = Array.from(
 if (!preference.matches && 'IntersectionObserver' in window) {
   const observer = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          continue
+        }
 
         const element = entry.target as HTMLElement
 
         observer.unobserve(element)
         element.classList.remove('reveal-pending')
 
-        if (preference.matches) return
+        if (preference.matches) {
+          continue
+        }
 
         const index = Array.from(element.parentElement?.children ?? []).indexOf(
           element,
@@ -34,24 +38,33 @@ if (!preference.matches && 'IntersectionObserver' in window) {
             fill: 'backwards',
           },
         )
-      })
+      }
     },
     { threshold: 0.08 },
   )
 
-  items.forEach((item) => {
-    if (item.getBoundingClientRect().top < window.innerHeight) return
+  for (const item of items) {
+    if (item.getBoundingClientRect().top < window.innerHeight) {
+      continue
+    }
 
     item.classList.add('reveal-pending')
     observer.observe(item)
-  })
+  }
+
   preference.addEventListener('change', () => {
-    if (!preference.matches) return
+    if (!preference.matches) {
+      return
+    }
 
     observer.disconnect()
-    items.forEach((item) => {
+
+    for (const item of items) {
       item.classList.remove('reveal-pending')
-      item.getAnimations().forEach((animation) => animation.cancel())
-    })
+
+      for (const animation of item.getAnimations()) {
+        animation.cancel()
+      }
+    }
   })
 }

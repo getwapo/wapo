@@ -1,11 +1,11 @@
-import { useState } from 'react'
 import type { ConsoleUser } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { useState } from 'react'
 import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
 import { FormDialog } from './form-dialog'
-import { UserAccessFields, type UserAccessValue } from './user-access-fields'
 import { ErrorNotice } from './ui'
-import { Button } from '@wapo/ui/button'
+import { UserAccessFields, type UserAccessValue } from './user-access-fields'
 
 export function UserAccessEditor({
   user,
@@ -23,16 +23,18 @@ export function UserAccessEditor({
   const save = useAction(async () => {
     await admin.updateUser(user.id, access)
 
-    if (user.id === session?.user?.id) disconnect()
+    if (user.id === session?.user?.id) {
+      disconnect()
+    }
 
     onClose()
   })
 
   return (
     <FormDialog
-      title="Editar acceso"
       description={user.email}
       onClose={onClose}
+      title="Editar acceso"
     >
       <form
         className="grid gap-5"
@@ -42,22 +44,22 @@ export function UserAccessEditor({
         }}
       >
         <UserAccessFields
-          value={access}
           onChange={setAccess}
+          value={access}
         />
         <ErrorNotice error={save.error} />
         <div className="flex justify-end gap-2">
           <Button
+            onClick={onClose}
             type="button"
             variant="outline"
-            onClick={onClose}
           >
             Cancelar
           </Button>
           <Button
             disabled={
               save.isPending ||
-              (!access.all_projects && !access.project_ids.length)
+              !(access.all_projects || access.project_ids.length)
             }
           >
             {save.isPending ? 'Guardando…' : 'Guardar acceso'}

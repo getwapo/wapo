@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { useSession } from '../app/session-context'
-import { useAction, useApi } from '../hooks/use-api'
-import { ErrorNotice, Field, Loading } from './ui'
-import { PasswordInput } from './password-input'
 import { Button } from '@wapo/ui/button'
 import { Monitor } from 'lucide-react'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import { useAction, useApi } from '../hooks/use-api'
+import { PasswordInput } from './password-input'
+import { ErrorNotice, Field, Loading } from './ui'
 
 export function AccountSecurityPanel() {
   const { t, language } = useI18n()
@@ -38,23 +38,23 @@ export function AccountSecurityPanel() {
         <Field label={t('auth.currentPassword')}>
           <PasswordInput
             autoComplete="current-password"
+            onChange={(event) => setCurrentPassword(event.target.value)}
             required
             value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
           />
         </Field>
         <Field
-          label={t('auth.newPassword')}
           hint={t('auth.changeHint')}
+          label={t('auth.newPassword')}
         >
           <PasswordInput
-            strength
             autoComplete="new-password"
-            minLength={12}
             maxLength={72}
-            required
-            value={password}
+            minLength={12}
             onChange={(event) => setPassword(event.target.value)}
+            required
+            strength
+            value={password}
           />
         </Field>
         <Button
@@ -65,7 +65,7 @@ export function AccountSecurityPanel() {
         </Button>
       </form>
       <ErrorNotice error={change.error || sessions.error || revoke.error} />
-      <h2 className="mb-3 mt-6 border-t pt-5 text-sm font-medium">
+      <h2 className="mt-6 mb-3 border-t pt-5 font-medium text-sm">
         {t('auth.sessions')}
       </h2>
       {sessions.isLoading && <Loading />}
@@ -75,14 +75,14 @@ export function AccountSecurityPanel() {
           key={session.id}
         >
           <Monitor
-            className="size-4 shrink-0 text-muted-foreground"
             aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground"
           />
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-sm font-medium">
+            <p className="m-0 font-medium text-sm">
               {session.current ? t('auth.thisSession') : t('auth.otherSession')}
             </p>
-            <p className="m-0 text-xs text-muted-foreground">
+            <p className="m-0 text-muted-foreground text-xs">
               {t('auth.expires')}{' '}
               {new Intl.DateTimeFormat(language, {
                 dateStyle: 'medium',
@@ -91,16 +91,18 @@ export function AccountSecurityPanel() {
             </p>
           </div>
           <Button
-            variant="ghost"
-            size="sm"
             disabled={revoke.isPending}
             onClick={() =>
               revoke.mutate(session.id, {
                 onSuccess: () => {
-                  if (session.current) disconnect()
+                  if (session.current) {
+                    disconnect()
+                  }
                 },
               })
             }
+            size="sm"
+            variant="ghost"
           >
             {t('signOut')}
           </Button>

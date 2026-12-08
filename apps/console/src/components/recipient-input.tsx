@@ -1,6 +1,6 @@
-import { useId, useState, type ChangeEvent, type KeyboardEvent } from 'react'
-import { X } from 'lucide-react'
 import { Badge } from '@wapo/ui/badge'
+import { X } from 'lucide-react'
+import { type ChangeEvent, type KeyboardEvent, useId, useState } from 'react'
 import { useI18n } from '../app/i18n'
 
 const emailPattern = /^[^\s@,]+@[^\s@,]+$/
@@ -47,7 +47,9 @@ export function RecipientInput({
     for (const candidate of candidates) {
       const email = candidate.trim().toLowerCase()
 
-      if (!email) continue
+      if (!email) {
+        continue
+      }
 
       if (!emailPattern.test(email)) {
         rejected.push(candidate.trim())
@@ -59,7 +61,9 @@ export function RecipientInput({
       }
     }
 
-    if (next.length !== value.length) onChange(next)
+    if (next.length !== value.length) {
+      onChange(next)
+    }
 
     if (rejected.length > 0) {
       setError(
@@ -92,7 +96,9 @@ export function RecipientInput({
   }
 
   function commit() {
-    if (draft.trim()) setDraft(add(draft.split(',')))
+    if (draft.trim()) {
+      setDraft(add(draft.split(',')))
+    }
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -125,50 +131,50 @@ export function RecipientInput({
   return (
     <div className="relative">
       <div
-        className="w-full rounded-md border border-input bg-transparent px-2.5 py-1.5 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30"
         aria-invalid={Boolean(error)}
+        className="w-full rounded-md border border-input bg-transparent px-2.5 py-1.5 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30"
       >
         <input
-          id={inputID}
-          type="email"
-          value={draft}
-          disabled={disabled || value.length >= max}
-          className="h-8 w-full min-w-0 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
-          placeholder={value.length === 0 ? 'ops@example.com' : ''}
-          aria-label={t('notifications.recipients')}
-          aria-describedby={error ? `${inputID}-error` : undefined}
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={listOpen}
-          aria-controls={`${inputID}-suggestions`}
           aria-activedescendant={
             listOpen ? `${inputID}-suggestion-${active}` : undefined
           }
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          onFocus={() => setFocused(true)}
+          aria-autocomplete="list"
+          aria-controls={`${inputID}-suggestions`}
+          aria-describedby={error ? `${inputID}-error` : undefined}
+          aria-expanded={listOpen}
+          aria-label={t('notifications.recipients')}
+          className="h-8 w-full min-w-0 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+          disabled={disabled || value.length >= max}
+          id={inputID}
           onBlur={() => {
             setFocused(false)
             commit()
           }}
+          onChange={handleChange}
+          onFocus={() => setFocused(true)}
+          onKeyDown={handleKeyDown}
+          placeholder={value.length === 0 ? 'ops@example.com' : ''}
+          role="combobox"
+          type="email"
+          value={draft}
         />
         {value.length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-1.5 border-t pt-2">
             {value.map((email) => (
               <Badge
+                className="gap-1 py-1 pr-1 pl-2.5"
                 key={email}
                 variant="secondary"
-                className="gap-1 py-1 pl-2.5 pr-1"
               >
                 {email}
                 <button
-                  type="button"
-                  disabled={disabled}
-                  className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                   aria-label={`${t('notifications.removeRecipient')} ${email}`}
+                  className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  disabled={disabled}
                   onClick={() =>
                     onChange(value.filter((item) => item !== email))
                   }
+                  type="button"
                 >
                   <X className="size-3" />
                 </button>
@@ -179,27 +185,27 @@ export function RecipientInput({
       </div>
       {listOpen && (
         <div
+          className="absolute top-full left-0 z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
           id={`${inputID}-suggestions`}
           role="listbox"
-          className="absolute left-0 top-full z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
         >
-          <p className="px-2 py-1.5 text-[11px] font-medium text-muted-foreground">
+          <p className="px-2 py-1.5 font-medium text-[11px] text-muted-foreground">
             {t('notifications.projectMembers')}
           </p>
           {available.map((suggestion, index) => (
             <button
-              id={`${inputID}-suggestion-${index}`}
-              key={suggestion.id}
-              type="button"
-              role="option"
               aria-selected={index === active}
               className="flex w-full items-center justify-between gap-4 rounded-sm px-2 py-2 text-left text-sm outline-none hover:bg-accent aria-selected:bg-accent"
+              id={`${inputID}-suggestion-${index}`}
+              key={suggestion.id}
+              onClick={() => selectSuggestion(suggestion)}
               onMouseDown={(event) => event.preventDefault()}
               onMouseEnter={() => setActive(index)}
-              onClick={() => selectSuggestion(suggestion)}
+              role="option"
+              type="button"
             >
               <span className="truncate font-medium">{suggestion.name}</span>
-              <span className="truncate text-xs text-muted-foreground">
+              <span className="truncate text-muted-foreground text-xs">
                 {suggestion.email}
               </span>
             </button>
@@ -208,8 +214,8 @@ export function RecipientInput({
       )}
       {error && (
         <p
+          className="mt-1.5 text-destructive text-xs"
           id={`${inputID}-error`}
-          className="mt-1.5 text-xs text-destructive"
           role="alert"
         >
           {error}

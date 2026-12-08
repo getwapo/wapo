@@ -9,10 +9,10 @@ export function ChatLoader({
 }) {
   return (
     <div
-      className={`chat-loader${full ? ' chat-loader-full' : ''}`}
-      role="status"
       aria-label={label}
       aria-live="polite"
+      className={`chat-loader${full ? 'chat-loader-full' : ''}`}
+      role="status"
     >
       <LoaderCircle aria-hidden="true" />
       <span>{label}…</span>

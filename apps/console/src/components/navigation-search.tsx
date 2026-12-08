@@ -1,8 +1,5 @@
-import { permissions } from '../app/permissions'
-import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { navigation, navigationLabel } from '../app/navigation'
-import { useSession } from '../app/session-context'
+import { Button } from '@wapo/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -10,8 +7,11 @@ import {
   DialogTitle,
 } from '@wapo/ui/dialog'
 import { Input } from '@wapo/ui/input'
-import { Button } from '@wapo/ui/button'
+import { useEffect, useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { navigation, navigationLabel } from '../app/navigation'
+import { permissions } from '../app/permissions'
+import { useSession } from '../app/session-context'
 
 export function NavigationSearch({
   open,
@@ -49,12 +49,14 @@ export function NavigationSearch({
 
   return (
     <Dialog
-      open={open}
       onOpenChange={(value) => {
         onOpenChange(value)
 
-        if (!value) setQuery('')
+        if (!value) {
+          setQuery('')
+        }
       }}
+      open={open}
     >
       <DialogContent
         aria-describedby={undefined}
@@ -65,32 +67,32 @@ export function NavigationSearch({
         </DialogHeader>
         <Input
           aria-label={t('searchScreen')}
+          onChange={(e) => setQuery(e.target.value)}
           placeholder={t('searchPlaceholder')}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
         />
         <div className="grid max-h-80 gap-1 overflow-y-auto">
           {results.map((item) => (
             <Button
-              key={item.to}
-              variant="ghost"
               className="justify-start"
+              key={item.to}
               onClick={() => {
                 void navigate({ to: item.to })
                 onOpenChange(false)
                 setQuery('')
                 onNavigate()
               }}
+              variant="ghost"
             >
               <item.icon />
               <span>{navigationLabel(item, t)}</span>
-              <span className="ml-auto text-xs text-muted-foreground">
+              <span className="ml-auto text-muted-foreground text-xs">
                 {t(item.group)}
               </span>
             </Button>
           ))}
           {!results.length && (
-            <p className="py-6 text-center text-sm text-muted-foreground">
+            <p className="py-6 text-center text-muted-foreground text-sm">
               {t('noResults')}
             </p>
           )}

@@ -1,12 +1,12 @@
 import {
   Children,
+  type ComponentProps,
   Fragment,
   isValidElement,
+  type ReactNode,
   useCallback,
   useMemo,
   useState,
-  type ComponentProps,
-  type ReactNode,
 } from 'react'
 import {
   Select,
@@ -16,7 +16,11 @@ import {
   SelectValue,
 } from './select'
 
-type Option = { value: string; label: ReactNode; disabled: boolean }
+interface Option {
+  disabled: boolean
+  label: ReactNode
+  value: string
+}
 
 function optionsFromChildren(children: ReactNode): Option[] {
   return Children.toArray(children).flatMap((child) => {
@@ -26,13 +30,17 @@ function optionsFromChildren(children: ReactNode): Option[] {
         children?: ReactNode
         disabled?: boolean
       }>(child)
-    )
+    ) {
       return []
+    }
 
-    if (child.type === Fragment)
+    if (child.type === Fragment) {
       return optionsFromChildren(child.props.children)
+    }
 
-    if (child.type !== 'option') return []
+    if (child.type !== 'option') {
+      return []
+    }
 
     return [
       {
@@ -76,12 +84,12 @@ export function SelectField({
 
   return (
     <Select
+      disabled={disabled}
       items={options}
-      value={value}
+      name={name}
       onValueChange={(next) => onValueChange(next ?? '')}
       required={required}
-      disabled={disabled}
-      name={name}
+      value={value}
     >
       <SelectTrigger
         {...props}
@@ -92,9 +100,9 @@ export function SelectField({
       <SelectContent container={container}>
         {options.map((option) => (
           <SelectItem
+            disabled={option.disabled}
             key={option.value}
             value={option.value}
-            disabled={option.disabled}
           >
             {option.label}
           </SelectItem>

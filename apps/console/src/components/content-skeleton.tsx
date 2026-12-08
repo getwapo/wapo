@@ -1,6 +1,6 @@
 import { Skeleton } from '@wapo/ui/skeleton'
-import { InboxLoading } from './inbox-loading'
 import { ChatLoader } from './chat-loader'
+import { InboxLoading } from './inbox-loading'
 
 export type SkeletonVariant =
   | 'list'
@@ -22,15 +22,16 @@ export function ContentSkeleton({
   decorative?: boolean
 }) {
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: role is "status" whenever the label is set
     <div
-      role={decorative ? undefined : 'status'}
-      aria-label={decorative ? undefined : 'Cargando contenido'}
-      aria-hidden={decorative || undefined}
       aria-busy={decorative ? undefined : true}
-      data-skeleton={variant}
+      aria-hidden={decorative || undefined}
+      aria-label={decorative ? undefined : 'Cargando contenido'}
       className={
         variant === 'thread' || variant === 'inbox' ? 'h-full w-full' : 'w-full'
       }
+      data-skeleton={variant}
+      role={decorative ? undefined : 'status'}
     >
       {!decorative && <span className="sr-only">Cargando…</span>}
       {variant === 'table' ? (
@@ -74,19 +75,20 @@ export function RouteSkeleton({
             ? 'settings'
             : 'table'
 
-  if (variant === 'inbox')
+  if (variant === 'inbox') {
     return (
       <InboxLoading
         selected={Boolean(new URLSearchParams(search).get('chat'))}
       />
     )
+  }
 
   return (
     <div
-      role="status"
-      aria-label="Cargando pantalla"
       aria-busy="true"
+      aria-label="Cargando pantalla"
       className="w-full"
+      role="status"
     >
       <span className="sr-only">Cargando pantalla…</span>
       <div className="mb-7 flex items-start justify-between gap-6">
@@ -97,8 +99,8 @@ export function RouteSkeleton({
         <Skeleton className="h-9 w-36 rounded-md" />
       </div>
       <ContentSkeleton
-        variant={variant}
         decorative
+        variant={variant}
       />
     </div>
   )
@@ -110,16 +112,16 @@ function TableSkeleton({ rows }: { rows: number }) {
       <div className="grid grid-cols-[minmax(170px,2fr)_minmax(110px,1fr)_minmax(90px,1fr)_40px] gap-4 border-b bg-muted/30 px-4 py-3">
         {[42, 28, 36, 8].map((width, index) => (
           <Skeleton
-            key={index}
             className="h-2.5"
+            key={index}
             style={{ width }}
           />
         ))}
       </div>
       {Array.from({ length: rows }, (_, index) => (
         <div
-          key={index}
           className="grid min-h-16 grid-cols-[minmax(170px,2fr)_minmax(110px,1fr)_minmax(90px,1fr)_40px] items-center gap-4 border-b px-4 py-3 last:border-0"
+          key={index}
         >
           <div className="flex items-center gap-3">
             <Skeleton className="size-8 shrink-0 rounded-md" />
@@ -142,8 +144,8 @@ function ListSkeleton({ rows }: { rows: number }) {
     <div>
       {Array.from({ length: rows }, (_, index) => (
         <div
-          key={index}
           className="flex min-h-16 items-center gap-3 border-b py-3 last:border-0"
+          key={index}
         >
           <Skeleton className="size-9 shrink-0 rounded-md" />
           <div className="min-w-0 flex-1 space-y-2">
@@ -162,8 +164,8 @@ function CardsSkeleton() {
     <div className="connection-grid">
       {Array.from({ length: 3 }, (_, index) => (
         <div
-          key={index}
           className="rounded-lg border p-5"
+          key={index}
         >
           <div className="mb-6 flex items-center justify-between">
             <Skeleton className="size-9 rounded-md" />
@@ -190,15 +192,15 @@ function CardsSkeleton() {
 
 function ChartSkeleton() {
   return (
-    <div className="relative h-[260px] border-b border-l px-5 pb-5 pt-8">
+    <div className="relative h-[260px] border-b border-l px-5 pt-8 pb-5">
       <div className="absolute inset-x-0 top-1/4 border-t border-dashed" />
       <div className="absolute inset-x-0 top-1/2 border-t border-dashed" />
       <div className="absolute inset-x-0 top-3/4 border-t border-dashed" />
       <div className="flex h-full items-end gap-3">
         {[38, 62, 46, 78, 58, 88, 52, 70].map((height, index) => (
           <Skeleton
-            key={index}
             className="min-w-2 flex-1 rounded-t-sm rounded-b-none"
+            key={index}
             style={{ height: `${height}%` }}
           />
         ))}

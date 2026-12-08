@@ -1,17 +1,17 @@
 import type { LogEntry } from '@nubea-ecomm/wapo-sdk'
-import { useApi } from '../hooks/use-api'
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
-  SheetDescription,
 } from '@wapo/ui/sheet'
-import { Loading, ErrorNotice } from './ui'
+import { useApi } from '../hooks/use-api'
+import { currentLocale } from '../lib/locale'
+import { logStatus } from '../lib/logs'
 import { CopyCode } from './copy-code'
 import { LogSource } from './log-presentation'
-import { logStatus } from '../lib/logs'
-import { currentLocale } from '../lib/locale'
+import { ErrorNotice, Loading } from './ui'
 
 export function LogDetail({
   entry,
@@ -26,10 +26,12 @@ export function LogDetail({
 
   return (
     <Sheet
-      open
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open) {
+          onClose()
+        }
       }}
+      open
     >
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader>
@@ -66,7 +68,7 @@ export function LogDetail({
             )}
           </dl>
           {entry.source === 'webhooks' && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               Último estado de esta entrega.
             </p>
           )}

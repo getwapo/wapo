@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type ComponentProps } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
 import { Input } from '@wapo/ui/input'
+import { Eye, EyeOff } from 'lucide-react'
+import { type ComponentProps, useEffect, useId, useRef, useState } from 'react'
 import { useI18n } from '../app/i18n'
 import { passwordBytes, passwordScore } from '../lib/password-strength'
 
@@ -31,22 +31,30 @@ export function PasswordInput({
     input.current?.setCustomValidity(invalidLength ? lengthMessage : '')
   }, [invalidLength, lengthMessage])
   useEffect(() => {
-    if (!value) setVisible(false)
+    if (!value) {
+      setVisible(false)
+    }
   }, [value])
   useEffect(() => {
     setScore(null)
     setUnavailable(false)
 
-    if (!strength || !value || bytes < 12 || bytes > 72) return
+    if (!(strength && value) || bytes < 12 || bytes > 72) {
+      return
+    }
 
     let cancelled = false
     const timer = window.setTimeout(() => {
       void passwordScore(value)
         .then((result) => {
-          if (!cancelled) setScore(result)
+          if (!cancelled) {
+            setScore(result)
+          }
         })
         .catch(() => {
-          if (!cancelled) setUnavailable(true)
+          if (!cancelled) {
+            setUnavailable(true)
+          }
         })
     }, 200)
 
@@ -89,59 +97,60 @@ export function PasswordInput({
       <div className="password-control">
         <Input
           {...props}
-          ref={input}
-          id={inputID}
-          value={value}
-          disabled={disabled}
-          type={visible ? 'text' : 'password'}
-          minLength={strength ? undefined : props.minLength}
-          maxLength={strength ? undefined : props.maxLength}
-          aria-invalid={invalidLength || props['aria-invalid']}
           aria-describedby={
             [props['aria-describedby'], strength && value ? feedbackID : null]
               .filter(Boolean)
               .join(' ') || undefined
           }
+          aria-invalid={invalidLength || props['aria-invalid']}
+          disabled={disabled}
+          id={inputID}
+          maxLength={strength ? undefined : props.maxLength}
+          minLength={strength ? undefined : props.minLength}
+          ref={input}
+          type={visible ? 'text' : 'password'}
+          value={value}
         />
         <button
-          type="button"
-          className="password-visibility"
+          aria-controls={inputID}
           aria-label={t(
             visible ? 'passwordStrength.hide' : 'passwordStrength.show',
           )}
           aria-pressed={visible}
-          aria-controls={inputID}
+          className="password-visibility"
           disabled={disabled}
           onClick={() => setVisible((current) => !current)}
+          type="button"
         >
           {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
         </button>
       </div>
       {strength && value && (
         <div
-          id={feedbackID}
+          aria-live="polite"
           className="password-feedback"
           data-grade={grade}
+          id={feedbackID}
           role="status"
-          aria-live="polite"
         >
+          {/* biome-ignore lint/a11y/useSemanticElements: segmented meter drawn with child spans; <meter> cannot hold children */}
           <div
-            className="password-meter"
-            role="meter"
             aria-label={t('passwordStrength.label')}
-            aria-valuemin={0}
             aria-valuemax={4}
+            aria-valuemin={0}
             aria-valuenow={invalidLength ? 0 : (score ?? 0)}
             aria-valuetext={label}
+            className="password-meter"
+            role="meter"
           >
             {[1, 2, 3, 4].map((level) => (
               <span
-                key={level}
                 data-filled={
                   invalidLength
                     ? level === 1
                     : score !== null && level <= Math.max(1, score)
                 }
+                key={level}
               />
             ))}
           </div>

@@ -1,16 +1,16 @@
-import { PageTransition } from './motion/page-transition'
-import { Suspense, useState, type ReactNode } from 'react'
 import { useLocation } from '@tanstack/react-router'
-import { Menu } from 'lucide-react'
-import { useSession } from '../app/session-context'
-import { navigation, navigationLabel } from '../app/navigation'
 import { Button } from '@wapo/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@wapo/ui/sheet'
-import { WorkspaceSidebar } from './workspace-sidebar'
-import { AccountMenu } from './account-menu'
-import { NavigationSearch } from './navigation-search'
-import { RouteSkeleton } from './content-skeleton'
+import { Menu } from 'lucide-react'
+import { type ReactNode, Suspense, useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { navigation, navigationLabel } from '../app/navigation'
+import { useSession } from '../app/session-context'
+import { AccountMenu } from './account-menu'
+import { RouteSkeleton } from './content-skeleton'
+import { PageTransition } from './motion/page-transition'
+import { NavigationSearch } from './navigation-search'
+import { WorkspaceSidebar } from './workspace-sidebar'
 
 function savedSidebarState() {
   try {
@@ -30,15 +30,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const current = navigation.find(
     (item) =>
       item.to === location.pathname ||
-      (item.to !== '/' && location.pathname.startsWith(item.to + '/')),
+      (item.to !== '/' && location.pathname.startsWith(`${item.to}/`)),
   )
 
   return (
     <div className="app-shell">
       <NavigationSearch
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
         onNavigate={() => setMobileOpen(false)}
+        onOpenChange={setSearchOpen}
+        open={searchOpen}
       />
       <aside
         className={`sidebar hidden md:flex ${sidebarCollapsed ? 'collapsed' : ''}`}
@@ -54,34 +54,34 @@ export function AppShell({ children }: { children: ReactNode }) {
               // The preference is optional in restricted browser contexts.
             }
           }}
-          onSearch={() => setSearchOpen(true)}
           onNavigate={() => setMobileOpen(false)}
+          onSearch={() => setSearchOpen(true)}
         />
       </aside>
       <main className={`main ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
         <header className="workspace-header">
           <Sheet
-            open={mobileOpen}
             onOpenChange={setMobileOpen}
+            open={mobileOpen}
           >
             <SheetTrigger asChild>
               <Button
-                variant="ghost"
-                size="icon-sm"
-                className="md:hidden"
                 aria-label={t('openNavigation')}
+                className="md:hidden"
+                size="icon-sm"
+                variant="ghost"
               >
                 <Menu />
               </Button>
             </SheetTrigger>
             <SheetContent
-              side="left"
               className="w-64 gap-0 bg-background p-3"
+              side="left"
             >
               <SheetTitle className="sr-only">{t('navigation')}</SheetTitle>
               <WorkspaceSidebar
-                onSearch={() => setSearchOpen(true)}
                 onNavigate={() => setMobileOpen(false)}
+                onSearch={() => setSearchOpen(true)}
               />
             </SheetContent>
           </Sheet>

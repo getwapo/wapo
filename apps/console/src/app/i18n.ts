@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
-import { productEs } from './locales/es'
 import { productEn } from './locales/en'
+import { productEs } from './locales/es'
 import { productPt } from './locales/pt'
 
 export type Language = 'es' | 'pt' | 'en'
@@ -184,7 +184,9 @@ export const I18nContext = createContext<{
   t: (key: MessageKey) => string
 }>({
   language: 'es',
-  setLanguage: async () => {},
+  setLanguage: async () => {
+    // Default context value; I18nProvider supplies the real setter.
+  },
   t: (key) => messages.es[key],
 })
 

@@ -1,4 +1,4 @@
-import { test, expect, env } from './fixtures'
+import { env, expect, test } from './fixtures'
 
 test('public registration, verification and recovery forms use the authentication API', async ({
   page,
@@ -129,7 +129,9 @@ test('verified scoped account creates its first project and manages its own team
     await page.getByRole('link', { name: 'Equipo', exact: true }).click()
     await expect(page.getByRole('row').filter({ hasText: email })).toBeVisible()
     await page.route('**/v1/members', async (route) => {
-      if (route.request().method() !== 'POST') return route.continue()
+      if (route.request().method() !== 'POST') {
+        return route.continue()
+      }
 
       expect(route.request().headers()['x-tenant-id']).toBe(project)
       expect(route.request().postDataJSON()).toEqual({
@@ -160,11 +162,12 @@ test('verified scoped account creates its first project and manages its own team
     await page.getByRole('tab', { name: 'Seguridad', exact: true }).click()
     await expect(page.getByText(/Esta sesión/)).toBeVisible()
   } finally {
-    if (project)
+    if (project) {
       await request.delete(
         `http://localhost:8080/admin/v1/tenants/${project}`,
         { headers },
       )
+    }
 
     await request.delete(
       `http://localhost:8080/admin/v1/users/${user.data.id}`,

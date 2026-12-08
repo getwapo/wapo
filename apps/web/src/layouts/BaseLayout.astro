@@ -6,14 +6,14 @@ import '../styles/fonts.css'
 import '../styles/global.css'
 import SiteFooter from '../components/SiteFooter.astro'
 import SiteHeader from '../components/SiteHeader.astro'
-import { copy, localizedPath, locales, type Locale } from '../i18n'
+import { copy, type Locale, locales, localizedPath } from '../i18n'
 
 interface Props {
-  title: string
-  description: string
   bodyClass?: string
+  description: string
   locale?: Locale
   localizedHome?: boolean
+  title: string
 }
 
 const { title, description, bodyClass = '', locale = 'en' } = Astro.props
@@ -24,72 +24,72 @@ const { title, description, bodyClass = '', locale = 'en' } = Astro.props
   <head>
     <meta charset="UTF-8" />
     <link
-      rel="preload"
+      as="font"
+      crossorigin="anonymous"
       href={interFont}
-      as="font"
+      rel="preload"
       type="font/woff2"
-      crossorigin="anonymous"
     />
     <link
-      rel="preload"
+      as="font"
+      crossorigin="anonymous"
       href={headingFont}
-      as="font"
+      rel="preload"
       type="font/woff2"
-      crossorigin="anonymous"
     />
     <link
-      rel="preload"
-      href={monoFont}
       as="font"
-      type="font/woff2"
       crossorigin="anonymous"
+      href={monoFont}
+      rel="preload"
+      type="font/woff2"
     />
     <meta
-      name="viewport"
       content="width=device-width"
+      name="viewport"
     />
     <meta
+      content={description}
       name="description"
-      content={description}
     />
     <meta
-      name="theme-color"
       content="#0f0f0f"
+      name="theme-color"
     />
     <meta
-      property="og:title"
       content={title}
+      property="og:title"
     />
     <meta
-      property="og:description"
       content={description}
+      property="og:description"
     />
     <meta
-      property="og:type"
       content="website"
+      property="og:type"
     />
     <meta
-      property="og:locale"
       content={locale}
+      property="og:locale"
     />
     {
       locales.map((code) => (
         <link
-          rel="alternate"
-          hreflang={code}
           href={localizedPath(Astro.url.pathname, code)}
+          hreflang={code}
+          rel="alternate"
         />
       ))
     }
     <link
-      rel="alternate"
-      hreflang="x-default"
       href={localizedPath(Astro.url.pathname, 'en')}
+      hreflang="x-default"
+      rel="alternate"
     />
     <link
+      href="/wapo-mark.png"
       rel="icon"
       type="image/png"
-      href="/wapo-mark.png"
     />
     <title>{title}</title>
   </head>

@@ -1,12 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { useSession } from './session-context'
-import { I18nContext, messages, type Language } from './i18n'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   browserLanguage,
   savePreference,
   storedPreference,
   supportedLanguage,
 } from './browser-preferences'
+import { I18nContext, type Language, messages } from './i18n'
+import { useSession } from './session-context'
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const { session, updateProfile } = useSession()
@@ -38,7 +38,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [profileLanguage])
 
   async function setLanguage(value: Language) {
-    if (session?.user) await updateProfile({ language: value })
+    if (session?.user) {
+      await updateProfile({ language: value })
+    }
 
     savePreference('wapo-language', value)
     setPreference(value)

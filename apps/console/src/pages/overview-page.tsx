@@ -1,23 +1,23 @@
-import { permissions } from '../app/permissions'
-import { Skeleton } from '@wapo/ui/skeleton'
-import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
-import { Button } from '@wapo/ui/button'
-import { Badge } from '@wapo/ui/badge'
+import type { Connection, Page, ProjectEvent } from '@nubea-ecomm/wapo-sdk'
 import { Link } from '@tanstack/react-router'
+import { Badge } from '@wapo/ui/badge'
+import { Button } from '@wapo/ui/button'
+import { Skeleton } from '@wapo/ui/skeleton'
 import { ArrowUpRight } from 'lucide-react'
-import type { Page, Connection, ProjectEvent } from '@nubea-ecomm/wapo-sdk'
+import { lazy, Suspense } from 'react'
+import { permissions } from '../app/permissions'
 import { useSession } from '../app/session-context'
-import { useApi } from '../hooks/use-api'
+import type { ActivityPoint } from '../components/activity-chart'
+import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
 import {
-  PageHeader,
-  Panel,
-  Status,
   Empty,
   ErrorNotice,
   Loading,
+  PageHeader,
+  Panel,
+  Status,
 } from '../components/ui'
-import { lazy, Suspense } from 'react'
-import type { ActivityPoint } from '../components/activity-chart'
+import { useApi } from '../hooks/use-api'
 
 const ActivityChart = lazy(() =>
   import('../components/activity-chart').then((module) => ({
@@ -25,18 +25,18 @@ const ActivityChart = lazy(() =>
   })),
 )
 
-import { dateLabel } from '../lib/message-format'
 import { useI18n } from '../app/i18n'
+import { dateLabel } from '../lib/message-format'
 
 interface Overview {
-  customers: number
   connections: number
   conversations: number
-  sent: number
-  received: number
+  customers: number
   delivered: number
-  read: number
   failed: number
+  read: number
+  received: number
+  sent: number
   series: ActivityPoint[]
 }
 
@@ -76,8 +76,6 @@ export function OverviewPage() {
   return (
     <>
       <PageHeader
-        title={t('overview')}
-        description={t('overview.description')}
         action={
           <Button asChild>
             <Link to="/connections">
@@ -86,6 +84,8 @@ export function OverviewPage() {
             </Link>
           </Button>
         }
+        description={t('overview.description')}
+        title={t('overview')}
       />
       <ErrorNotice error={overview.error || connections.error} />
       {!session?.tenantId && (
@@ -138,7 +138,6 @@ export function OverviewPage() {
       {!billing && (
         <div className="overview-grid">
           <Panel
-            title={t('overview.connections')}
             action={
               <Link
                 className="text-link"
@@ -147,6 +146,7 @@ export function OverviewPage() {
                 {t('common.viewAll')} ↗
               </Link>
             }
+            title={t('overview.connections')}
           >
             {connections.isLoading ? (
               <Loading />
@@ -171,15 +171,14 @@ export function OverviewPage() {
                 ))
             ) : (
               <Empty
-                title={t('overview.noConnections')}
                 icon={<WhatsAppIcon size={28} />}
+                title={t('overview.noConnections')}
               >
                 {t('overview.noConnectionsDescription')}
               </Empty>
             )}
           </Panel>
           <Panel
-            title={t('overview.recentActivity')}
             action={
               <Link
                 className="text-link"
@@ -188,6 +187,7 @@ export function OverviewPage() {
                 {t('common.viewAll')} ↗
               </Link>
             }
+            title={t('overview.recentActivity')}
           >
             {events.isLoading ? (
               <Loading />

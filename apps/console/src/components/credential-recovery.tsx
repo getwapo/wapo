@@ -1,18 +1,18 @@
-import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
-import { KeyRound, RefreshCw } from 'lucide-react'
 import type { Connection } from '@nubea-ecomm/wapo-sdk'
+import { Link } from '@tanstack/react-router'
+import { Button } from '@wapo/ui/button'
+import { KeyRound, RefreshCw } from 'lucide-react'
+import { useState } from 'react'
 import { permissions } from '../app/permissions'
 import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
 import { SetupLinkResult } from './setup-link-result'
-import { Button } from '@wapo/ui/button'
 
 export function CredentialRecovery({ connection }: { connection: Connection }) {
   const { client, session } = useSession()
   const [url, setURL] = useState('')
   const reconnect = useAction(async () => {
-    if (!connection.customer_id || !connection.external_id) {
+    if (!(connection.customer_id && connection.external_id)) {
       throw new Error('La conexión no tiene un customer y número asociados.')
     }
 
@@ -29,7 +29,7 @@ export function CredentialRecovery({ connection }: { connection: Connection }) {
       <div className="flex items-start gap-3">
         <KeyRound className="mt-0.5 size-5 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold">
+          <h3 className="font-semibold text-sm">
             La autorización de Meta venció
           </h3>
           <p className="mt-1 text-xs leading-relaxed opacity-80">
@@ -42,9 +42,9 @@ export function CredentialRecovery({ connection }: { connection: Connection }) {
             connection.external_id &&
             permissions(session).canWrite ? (
               <Button
-                size="sm"
                 disabled={reconnect.isPending}
                 onClick={() => reconnect.mutate()}
+                size="sm"
               >
                 <RefreshCw
                   className={reconnect.isPending ? 'animate-spin' : ''}
@@ -55,14 +55,14 @@ export function CredentialRecovery({ connection }: { connection: Connection }) {
               </Button>
             ) : (
               <Button
+                asChild
                 size="sm"
                 variant="outline"
-                asChild
               >
                 <Link
-                  to="/connections/$id"
                   params={{ id: connection.id }}
                   search={{ tab: 'health' }}
+                  to="/connections/$id"
                 >
                   Ver diagnóstico
                 </Link>

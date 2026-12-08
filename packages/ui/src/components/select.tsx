@@ -1,7 +1,7 @@
-import * as React from 'react'
 import { Select as SelectPrimitive } from '@base-ui/react/select'
-import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '@wapo/ui/lib/utils'
+import { Check, ChevronDown } from 'lucide-react'
+import type * as React from 'react'
 
 const Select = SelectPrimitive.Root
 const SelectValue = SelectPrimitive.Value
@@ -16,11 +16,11 @@ function SelectTrigger({
 }) {
   return (
     <SelectPrimitive.Trigger
-      data-slot="select-trigger"
       className={cn(
-        'flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm shadow-xs outline-none transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30',
+        'flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive dark:bg-input/30',
         className,
       )}
+      data-slot="select-trigger"
       {...props}
     >
       {children}
@@ -40,18 +40,18 @@ function SelectContent({
 }) {
   return (
     <SelectPrimitive.Portal
-      container={container ?? undefined}
       className="contents"
+      container={container ?? undefined}
     >
       <SelectPrimitive.Positioner
         align="start"
-        sideOffset={6}
         alignItemWithTrigger={false}
         className="z-[100] outline-none"
+        sideOffset={6}
       >
         <SelectPrimitive.Popup
-          data-slot="select-content"
           className="select-popup max-h-[min(var(--available-height),320px)] min-w-[var(--anchor-width)] max-w-[min(90vw,32rem)] overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-md outline-none"
+          data-slot="select-content"
         >
           <SelectPrimitive.List>{children}</SelectPrimitive.List>
         </SelectPrimitive.Popup>
@@ -69,11 +69,11 @@ function SelectItem({
 }) {
   return (
     <SelectPrimitive.Item
-      data-slot="select-item"
       className={cn(
-        'relative flex cursor-default select-none items-center rounded-md py-2 pr-8 pl-2 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+        'relative flex cursor-default select-none items-center rounded-md py-2 pr-8 pl-2 text-sm outline-none data-[disabled]:pointer-events-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:opacity-50',
         className,
       )}
+      data-slot="select-item"
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
@@ -86,9 +86,9 @@ function SelectItem({
 
 export {
   Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
   SelectTrigger,
   SelectValue,
-  SelectContent,
-  SelectItem,
-  SelectGroup,
 }

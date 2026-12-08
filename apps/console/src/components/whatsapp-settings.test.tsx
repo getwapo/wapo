@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import { TestRouter } from '../test/router'
 import { expect, it, vi } from 'vitest'
-import { WhatsAppSettings } from './whatsapp-settings'
+import { TestRouter } from '../test/router'
 import { MotionProvider } from './motion/motion-provider'
+import { WhatsAppSettings } from './whatsapp-settings'
 
 const state = vi.hoisted(() => ({ project: 'project-a' }))
 

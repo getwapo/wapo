@@ -1,4 +1,4 @@
-import { test, expect, env } from './fixtures'
+import { env, expect, test } from './fixtures'
 
 test('operator manages tenants, keys, customers and WhatsApp setup against the real API', async ({
   page,
@@ -155,7 +155,9 @@ test('operator manages tenants, keys, customers and WhatsApp setup against the r
   const selections: string[][] = []
 
   await page.route('**/v1/customers/*/setup_links', async (route) => {
-    if (route.request().method() !== 'POST') return route.continue()
+    if (route.request().method() !== 'POST') {
+      return route.continue()
+    }
 
     selections.push(route.request().postDataJSON().allowed_connection_types)
     await route.fulfill({
@@ -367,7 +369,8 @@ test('administrator signs in with email and password and manages users inside th
       const style = getComputedStyle(element)
       const canvas = document.createElement('canvas')
 
-      canvas.width = canvas.height = 1
+      canvas.width = 1
+      canvas.height = 1
       const context = canvas.getContext('2d')!
       const luminance = (color: string) => {
         context.fillStyle = color
@@ -377,7 +380,7 @@ test('administrator signs in with email and password and manages users inside th
           .map((value) => {
             const channel = value / 255
 
-            return channel <= 0.04045
+            return channel <= 0.040_45
               ? channel / 12.92
               : ((channel + 0.055) / 1.055) ** 2.4
           })

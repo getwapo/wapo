@@ -1,15 +1,15 @@
-import { permissions } from '../app/permissions'
-import { useState } from 'react'
-import { ProjectSettings } from '../components/project-settings'
-import { WhatsAppSettings } from '../components/whatsapp-settings'
-import { NotificationSettingsPanel } from '../components/notification-settings'
-import { Button } from '@wapo/ui/button'
 import { Link } from '@tanstack/react-router'
+import { Button } from '@wapo/ui/button'
 import { ExternalLink } from 'lucide-react'
-import { useSession } from '../app/session-context'
-import { PageHeader, Panel } from '../components/ui'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { permissions } from '../app/permissions'
+import { useSession } from '../app/session-context'
+import { NotificationSettingsPanel } from '../components/notification-settings'
 import { PreferenceControls } from '../components/preference-controls'
+import { ProjectSettings } from '../components/project-settings'
+import { PageHeader, Panel } from '../components/ui'
+import { WhatsAppSettings } from '../components/whatsapp-settings'
 
 export function SettingsPage() {
   const { t } = useI18n()
@@ -19,13 +19,13 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader
-        title={t('settings')}
         description={t('settings.description')}
+        title={t('settings')}
       />
       <div
-        role="tablist"
         aria-label={t('settings')}
         className="mb-6 flex flex-wrap gap-1 border-b pb-2"
+        role="tablist"
       >
         {[
           ['project', t('project')],
@@ -35,30 +35,30 @@ export function SettingsPage() {
           ['preferences', t('preferences.title')],
         ].map(([value, label]) => (
           <Button
-            type="button"
-            key={value}
-            role="tab"
-            id={`settings-${value}`}
             aria-controls={`panel-${value}`}
             aria-selected={tab === value}
-            variant={tab === value ? 'secondary' : 'ghost'}
+            id={`settings-${value}`}
+            key={value}
             onClick={() => setTab(value)}
+            role="tab"
+            type="button"
+            variant={tab === value ? 'secondary' : 'ghost'}
           >
             {label}
           </Button>
         ))}
       </div>
       <div
-        role="tabpanel"
-        id={`panel-${tab}`}
         aria-labelledby={`settings-${tab}`}
+        id={`panel-${tab}`}
+        role="tabpanel"
       >
         {tab === 'project' && <ProjectSettings />}
         {tab === 'whatsapp' && <WhatsAppSettings />}
         {tab === 'notifications' && <NotificationSettingsPanel />}
         {tab === 'preferences' && (
           <Panel title={t('preferences.title')}>
-            <p className="mb-5 text-sm text-muted-foreground">
+            <p className="mb-5 text-muted-foreground text-sm">
               {t('preferences.description')}
             </p>
             <div className="max-w-md">
@@ -67,70 +67,68 @@ export function SettingsPage() {
           </Panel>
         )}
         {tab === 'api' && (
-          <>
-            <div className="overview-grid">
-              <Panel title={t('settings.activeProject')}>
-                <dl className="settings-list">
-                  <dt>{t('settings.instance')}</dt>
-                  <dd>{session?.url}</dd>
-                  <dt>{t('project')}</dt>
-                  <dd className="mono">
-                    {session?.tenantId || t('settings.noneSelected')}
-                  </dd>
-                  <dt>{t('settings.role')}</dt>
-                  <dd>
-                    {session?.role === 'operator'
-                      ? 'Operador global'
-                      : t('settings.projectAccess')}
-                  </dd>
-                </dl>
-              </Panel>
-              <Panel title={t('settings.integrate')}>
-                <p className="muted">{t('settings.integrateDescription')}</p>
-                <pre className="code-block">{`curl ${session?.url}/v1/customers -H "X-API-Key: <tu-api-key>"`}</pre>
-                {permissions(session).canManageProject && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    asChild
+          <div className="overview-grid">
+            <Panel title={t('settings.activeProject')}>
+              <dl className="settings-list">
+                <dt>{t('settings.instance')}</dt>
+                <dd>{session?.url}</dd>
+                <dt>{t('project')}</dt>
+                <dd className="mono">
+                  {session?.tenantId || t('settings.noneSelected')}
+                </dd>
+                <dt>{t('settings.role')}</dt>
+                <dd>
+                  {session?.role === 'operator'
+                    ? 'Operador global'
+                    : t('settings.projectAccess')}
+                </dd>
+              </dl>
+            </Panel>
+            <Panel title={t('settings.integrate')}>
+              <p className="muted">{t('settings.integrateDescription')}</p>
+              <pre className="code-block">{`curl ${session?.url}/v1/customers -H "X-API-Key: <tu-api-key>"`}</pre>
+              {permissions(session).canManageProject && (
+                <Button
+                  asChild
+                  size="sm"
+                  variant="outline"
+                >
+                  <Link to="/api-keys">{t('settings.manageKeys')}</Link>
+                </Button>
+              )}
+            </Panel>
+            <Panel title={t('settings.publicApi')}>
+              <p className="muted">{t('settings.referenceDescription')}</p>
+              <div className="row-actions">
+                <Button
+                  asChild
+                  size="default"
+                  variant="outline"
+                >
+                  <a
+                    href={`${session?.url}/docs`}
+                    rel="noreferrer"
+                    target="_blank"
                   >
-                    <Link to="/api-keys">{t('settings.manageKeys')}</Link>
-                  </Button>
-                )}
-              </Panel>
-              <Panel title={t('settings.publicApi')}>
-                <p className="muted">{t('settings.referenceDescription')}</p>
-                <div className="row-actions">
-                  <Button
-                    variant="outline"
-                    size="default"
-                    asChild
+                    {t('settings.documentation')} <ExternalLink size={14} />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  size="default"
+                  variant="outline"
+                >
+                  <a
+                    href={`${session?.url}/openapi.json`}
+                    rel="noreferrer"
+                    target="_blank"
                   >
-                    <a
-                      href={`${session?.url}/docs`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t('settings.documentation')} <ExternalLink size={14} />
-                    </a>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="default"
-                    asChild
-                  >
-                    <a
-                      href={`${session?.url}/openapi.json`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      OpenAPI JSON <ExternalLink size={14} />
-                    </a>
-                  </Button>
-                </div>
-              </Panel>
-            </div>
-          </>
+                    OpenAPI JSON <ExternalLink size={14} />
+                  </a>
+                </Button>
+              </div>
+            </Panel>
+          </div>
         )}
       </div>
     </>

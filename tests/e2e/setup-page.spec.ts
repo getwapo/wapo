@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { expect, test } from '@playwright/test'
 
 for (const { language, allowed } of ['es', 'en'].flatMap((language) =>
   [['coexistence', 'dedicated'], ['coexistence']].map((allowed) => ({
@@ -12,12 +12,12 @@ for (const { language, allowed } of ['es', 'en'].flatMap((language) =>
   }) => {
     const root = 'apps/server/internal/api/setup/'
     const copy: Record<string, string> = JSON.parse(
-      (await readFile(root + language + '.json', 'utf8')).replaceAll(
+      (await readFile(`${root + language}.json`, 'utf8')).replaceAll(
         '{project}',
         'Proyecto de prueba',
       ),
     )
-    const html = (await readFile(root + 'page.html', 'utf8'))
+    const html = (await readFile(`${root}page.html`, 'utf8'))
       .replaceAll('{{.Copy}}', JSON.stringify(copy))
       .replace(/{{\.Copy\.(\w+)}}/g, (_, key: string) => copy[key])
       .replaceAll('{{.Language}}', language)
@@ -92,11 +92,11 @@ for (const { language, allowed } of ['es', 'en'].flatMap((language) =>
       }),
     ).toBeVisible()
 
-    if (allowed.length === 1)
+    if (allowed.length === 1) {
       await expect(
         page.getByRole('button', { name: new RegExp(copy.dedicatedTitle) }),
       ).toBeHidden()
-    else {
+    } else {
       await page
         .getByRole('button', { name: new RegExp(copy.dedicatedTitle) })
         .click()
@@ -247,7 +247,7 @@ for (const { language, allowed } of ['es', 'en'].flatMap((language) =>
     await page.getByRole('button', { name: new RegExp(copy.appTitle) }).click()
     await page.getByRole('button', { name: copy.continue }).click()
     await expect(page.getByRole('status')).toHaveText(copy.authorized)
-    await page.clock.runFor(16000)
+    await page.clock.runFor(16_000)
     await expect(page.getByRole('status')).toHaveText(copy.accountTimeout)
     await expect(
       page.getByRole('button', { name: copy.continue }),

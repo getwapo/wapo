@@ -1,22 +1,22 @@
 import { Transport } from './transport.js'
 import type {
   ApiKey,
-  MessageTemplate,
-  TemplateInput,
-  ProjectSettings,
-  NotificationSettings,
-  Connection,
   BusinessProfile,
   BusinessProfileInput,
+  Connection,
   Contact,
   ContactInput,
   Conversation,
   Customer,
   CustomerInput,
   Message,
+  MessageTemplate,
+  NotificationSettings,
   Page,
+  ProjectSettings,
   SetupLink,
   SetupLinkInput,
+  TemplateInput,
   Webhook,
 } from './types.js'
 
@@ -136,14 +136,21 @@ export class WapoClient extends Transport {
   ) {
     const query = new URLSearchParams()
 
-    if (options.after) query.set('after', options.after)
+    if (options.after) {
+      query.set('after', options.after)
+    }
 
-    if (options.search) query.set('search', options.search)
+    if (options.search) {
+      query.set('search', options.search)
+    }
 
-    if (options.connection_id) query.set('connection_id', options.connection_id)
+    if (options.connection_id) {
+      query.set('connection_id', options.connection_id)
+    }
 
-    if (options.marketing_status)
+    if (options.marketing_status) {
       query.set('marketing_status', options.marketing_status)
+    }
 
     return this.request<Page<Contact>>(
       'GET',

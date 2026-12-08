@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { Status } from './ui'
 import { I18nContext, messages } from '../app/i18n'
+import { Status } from './ui'
 
 describe('status badges', () => {
   it('uses semantic colors for positive, pending and negative states', () => {
@@ -9,8 +9,8 @@ describe('status badges', () => {
       <>
         <Status value="APPROVED" />
         <Status
-          value="PENDING"
           label="En revisión"
+          value="PENDING"
         />
         <Status value="REJECTED" />
       </>,

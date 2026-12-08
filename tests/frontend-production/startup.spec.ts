@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 test('production HTML and missing assets are not cacheable, successful assets have correct MIME types', async ({
   request,

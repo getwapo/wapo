@@ -1,8 +1,8 @@
-import { expect, it, vi } from 'vitest'
+import { WapoAdminClient, WapoClient } from '@nubea-ecomm/wapo-sdk'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { WapoClient, WapoAdminClient } from '@nubea-ecomm/wapo-sdk'
+import { expect, it, vi } from 'vitest'
 import { SessionContext } from '../app/session-context'
 import { ConnectionHealth } from './connection-health'
 import { MotionProvider } from './motion/motion-provider'
@@ -24,7 +24,7 @@ it('distinguishes amber warnings, red failures and neutral unknowns with actions
         message:
           'Los mensajes iniciados por la empresa pueden verse afectados.',
         possible_solution: 'Revisá el método de pago de la cuenta de WhatsApp.',
-        provider_error: { code: 141006, message: 'Payment method error' },
+        provider_error: { code: 141_006, message: 'Payment method error' },
         manage_url: 'https://business.facebook.com/wa/manage/accounts/',
       },
       {

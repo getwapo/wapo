@@ -2,10 +2,10 @@
 import { site } from '../config'
 import {
   copy,
-  localePaths,
-  privacyPath,
   deletionPath,
   type Locale,
+  localePaths,
+  privacyPath,
 } from '../i18n'
 import GitHubIcon from './GitHubIcon.astro'
 import WapoLogo from './WapoLogo.astro'
@@ -22,9 +22,9 @@ const t = copy[locale]
   <div class="shell footer-grid">
     <div>
       <a
+        aria-label="Wapo"
         class="brand"
         href={localePaths[locale]}
-        aria-label="Wapo"
         ><WapoLogo /></a
       >
       <p>{t.footer.summary}</p>

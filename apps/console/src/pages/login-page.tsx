@@ -1,15 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { apiUrl } from '../app/runtime-config'
-import { useState } from 'react'
-import { useSession } from '../app/session-context'
-import { useI18n } from '../app/i18n'
-import { ErrorNotice, Field } from '../components/ui'
-import { Input } from '@wapo/ui/input'
 import { Button } from '@wapo/ui/button'
 import { Checkbox } from '@wapo/ui/checkbox'
+import { Input } from '@wapo/ui/input'
 import { Label } from '@wapo/ui/label'
+import { useState } from 'react'
+import { useI18n } from '../app/i18n'
+import { apiUrl } from '../app/runtime-config'
+import { useSession } from '../app/session-context'
 import { AuthLayout } from '../components/auth-layout'
 import { PasswordInput } from '../components/password-input'
+import { ErrorNotice, Field } from '../components/ui'
 
 export function LoginPage({ description }: { description?: string } = {}) {
   const { connectUser } = useSession()
@@ -22,7 +22,6 @@ export function LoginPage({ description }: { description?: string } = {}) {
 
   return (
     <AuthLayout
-      title={t('signIn')}
       description={description || t('auth.loginDescription')}
       footer={
         <>
@@ -37,6 +36,7 @@ export function LoginPage({ description }: { description?: string } = {}) {
           {t('auth.resend')}
         </Link>
       }
+      title={t('signIn')}
     >
       <form
         onSubmit={(event) => {
@@ -50,13 +50,13 @@ export function LoginPage({ description }: { description?: string } = {}) {
       >
         <Field label="Email">
           <Input
-            type="email"
-            placeholder="m@example.com"
             autoComplete="username"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
             autoFocus
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="m@example.com"
+            required
+            type="email"
+            value={email}
           />
         </Field>
         <div className="field">
@@ -70,11 +70,11 @@ export function LoginPage({ description }: { description?: string } = {}) {
             </Link>
           </div>
           <PasswordInput
-            id="login-password"
             autoComplete="current-password"
-            value={password}
+            id="login-password"
             onChange={(event) => setPassword(event.target.value)}
             required
+            value={password}
           />
         </div>
         <Label className="remember-session">

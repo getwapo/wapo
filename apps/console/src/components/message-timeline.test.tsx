@@ -1,6 +1,6 @@
+import type { Message } from '@nubea-ecomm/wapo-sdk'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import type { Message } from '@nubea-ecomm/wapo-sdk'
 import { MessageTimeline } from './message-timeline'
 
 const message = (id: string, status = 'sent'): Message => ({

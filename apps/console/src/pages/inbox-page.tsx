@@ -1,33 +1,33 @@
-import { useState } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
-import { MessagesSquare, Plus, Search } from 'lucide-react'
 import type {
   Connection,
   Conversation,
   Customer,
   Page,
 } from '@nubea-ecomm/wapo-sdk'
-import { Input } from '@wapo/ui/input'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { Button } from '@wapo/ui/button'
-import { useSession } from '../app/session-context'
-import { usePaged } from '../hooks/use-paged'
-import { useApi } from '../hooks/use-api'
-import { Empty, ErrorNotice } from '../components/ui'
-import { ConversationListSkeleton } from '../components/conversation-list-skeleton'
-import { conversationTime, contactInitials } from '../lib/chat-time'
-import { ConversationThread } from '../components/conversation-thread'
-import { NewChatDialog } from '../components/new-chat-dialog'
-import { messageText, dateLabel } from '../lib/message-format'
-import { FilterCombobox } from '../components/filter-combobox'
+import { Input } from '@wapo/ui/input'
+import { MessagesSquare, Plus, Search } from 'lucide-react'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import { ConversationListSkeleton } from '../components/conversation-list-skeleton'
+import { ConversationThread } from '../components/conversation-thread'
+import { FilterCombobox } from '../components/filter-combobox'
+import { NewChatDialog } from '../components/new-chat-dialog'
+import { Empty, ErrorNotice } from '../components/ui'
+import { useApi } from '../hooks/use-api'
+import { usePaged } from '../hooks/use-paged'
+import { contactInitials, conversationTime } from '../lib/chat-time'
+import { dateLabel, messageText } from '../lib/message-format'
 
 export function InboxPage() {
   const { session } = useSession()
   const { t } = useI18n()
   const params = useSearch({ strict: false })
   const navigate = useNavigate()
-  const setParams = (search: Record<string, string>) =>
-    void navigate({ to: '.', search })
+  const setParams = (next: Record<string, string>) =>
+    void navigate({ to: '.', search: next })
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('open')
   const [customer, setCustomer] = useState('')
@@ -36,11 +36,17 @@ export function InboxPage() {
   const selected = params.chat || ''
   const query = new URLSearchParams()
 
-  if (connection) query.set('connection_id', connection)
+  if (connection) {
+    query.set('connection_id', connection)
+  }
 
-  if (customer) query.set('customer_id', customer)
+  if (customer) {
+    query.set('customer_id', customer)
+  }
 
-  if (status) query.set('status', status)
+  if (status) {
+    query.set('status', status)
+  }
 
   const chats = usePaged<Conversation>(
     `/v1/conversations${query.size ? `?${query}` : ''}`,
@@ -64,24 +70,25 @@ export function InboxPage() {
   return (
     <div className={`inbox ${selected ? 'has-selection' : ''}`}>
       <section
-        className="conversation-list"
         aria-label={t('inbox.conversations')}
+        className="conversation-list"
       >
         <div className="inbox-list-header">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <h1>{t('inbox.title')}</h1>
               <span
-                className="size-2 rounded-full bg-emerald-500"
                 aria-label={t('inbox.online')}
+                className="size-2 rounded-full bg-emerald-500"
+                role="img"
               />
             </div>
             <Button
-              variant="ghost"
-              size="icon-sm"
+              aria-label={t('inbox.new')}
               disabled={!session?.tenantId}
               onClick={() => setCreating(true)}
-              aria-label={t('inbox.new')}
+              size="icon-sm"
+              variant="ghost"
             >
               <Plus />
             </Button>
@@ -90,26 +97,24 @@ export function InboxPage() {
             <Search size={15} />
             <Input
               aria-label={t('inbox.search')}
-              value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={t('inbox.searchPlaceholder')}
+              value={search}
             />
           </div>
           <div className="inbox-filters">
             <FilterCombobox
               label={t('inbox.statusFilter')}
-              value={status}
               onChange={setStatus}
               options={[
                 { value: 'open', label: t('inbox.active') },
                 { value: 'closed', label: t('inbox.closed') },
                 { value: '', label: t('common.all') },
               ]}
+              value={status}
             />
             <FilterCombobox
               label={t('inbox.customerFilter')}
-              value={customer}
-              searchPlaceholder={t('search')}
               onChange={(value) => {
                 setCustomer(value)
                 setParams({})
@@ -122,12 +127,12 @@ export function InboxPage() {
                   keywords: item.external_customer_id || '',
                 })),
               ]}
+              searchPlaceholder={t('search')}
+              value={customer}
             />
           </div>
           <FilterCombobox
             label={t('inbox.connectionFilter')}
-            value={connection}
-            searchPlaceholder={t('search')}
             onChange={(value) => setParams(value ? { connection: value } : {})}
             options={[
               { value: '', label: t('inbox.allConnections') },
@@ -137,6 +142,8 @@ export function InboxPage() {
                 keywords: `${item.display_phone_number || ''} ${item.external_id || ''}`,
               })),
             ]}
+            searchPlaceholder={t('search')}
+            value={connection}
           />
         </div>
         <ErrorNotice
@@ -149,6 +156,7 @@ export function InboxPage() {
               className={`conversation-preview ${selected === conversation.id ? 'selected' : ''}`}
               key={conversation.id}
               onClick={() => select(conversation.id)}
+              type="button"
             >
               <span className="contact-avatar">
                 {contactInitials(
@@ -168,23 +176,26 @@ export function InboxPage() {
                 <span className="conversation-meta">
                   {conversation.assigned_to || t('common.unassigned')}
                   {conversation.has_unread && (
-                    <i aria-label="Mensajes sin leer" />
+                    <i
+                      aria-label="Mensajes sin leer"
+                      role="img"
+                    />
                   )}
                 </span>
               </div>
             </button>
           ))}
-          {!filtered.length && !chats.isLoading && !chats.error && (
+          {!(filtered.length || chats.isLoading || chats.error) && (
             <Empty title={t('inbox.noChats')}>
               {search ? t('noResults') : t('inbox.noChatsDescription')}
             </Empty>
           )}
           {chats.hasNextPage && (
             <Button
-              variant="ghost"
               className="w-full"
               disabled={chats.isFetchingNextPage}
               onClick={() => void chats.fetchNextPage()}
+              variant="ghost"
             >
               {chats.isFetchingNextPage
                 ? t('common.loading')
@@ -196,8 +207,8 @@ export function InboxPage() {
       <section className="thread-panel">
         {selected ? (
           <ConversationThread
-            key={selected}
             id={selected}
+            key={selected}
             onBack={() => setParams(connection ? { connection } : {})}
           />
         ) : (

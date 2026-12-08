@@ -1,8 +1,8 @@
-import { it, expect, vi, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { SessionProvider } from './session-provider'
+import { afterEach, expect, it, vi } from 'vitest'
 import { useSession } from './session-context'
+import { SessionProvider } from './session-provider'
 
 function Probe() {
   const { session, connect, selectTenant, client, disconnect } = useSession()
@@ -39,13 +39,15 @@ it('scopes operator requests explicitly and clears the session without persistin
     vi.fn(async (url: string, init: RequestInit) => {
       calls.push({ url, headers: init.headers as Record<string, string> })
 
-      if (url.endsWith('/admin/v1/me'))
+      if (url.endsWith('/admin/v1/me')) {
         return Response.json({ data: { role: 'operator' } })
+      }
 
-      if (url.endsWith('/tenants'))
+      if (url.endsWith('/tenants')) {
         return Response.json({
           data: [{ id: 'tenant-a', name: 'A', status: 'active' }],
         })
+      }
 
       return Response.json({ data: { project_id: 'tenant-b' } })
     }),

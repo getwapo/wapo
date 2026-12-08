@@ -1,13 +1,13 @@
-import { WhatsAppIcon } from './icons/whatsapp-icon'
-import { NativeSelect } from '@wapo/ui/native-select'
-import { FormDialog } from './form-dialog'
-import { Input } from '@wapo/ui/input'
-import { Button } from '@wapo/ui/button'
-import { useState } from 'react'
 import type { Customer, Page } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { NativeSelect } from '@wapo/ui/native-select'
+import { useState } from 'react'
 import { useSession } from '../app/session-context'
-import { useApi, useAction } from '../hooks/use-api'
-import { Field, ErrorNotice } from './ui'
+import { useAction, useApi } from '../hooks/use-api'
+import { FormDialog } from './form-dialog'
+import { WhatsAppIcon } from './icons/whatsapp-icon'
+import { ErrorNotice, Field } from './ui'
 
 export function ManualConnectionEditor({ onClose }: { onClose: () => void }) {
   const { client } = useSession()
@@ -32,14 +32,14 @@ export function ManualConnectionEditor({ onClose }: { onClose: () => void }) {
 
   return (
     <FormDialog
+      description="Conectá un número de WhatsApp que ya esté configurado en Meta."
+      onClose={onClose}
       title={
         <span className="flex items-center gap-2">
           <WhatsAppIcon size={20} />
           Conexión manual de WhatsApp
         </span>
       }
-      description="Conectá un número de WhatsApp que ya esté configurado en Meta."
-      onClose={onClose}
     >
       <form
         className="form-stack"
@@ -52,16 +52,16 @@ export function ManualConnectionEditor({ onClose }: { onClose: () => void }) {
           <Field label="Nombre">
             <Input
               autoFocus
-              value={name}
               onChange={(e) => setName(e.target.value)}
               required
+              value={name}
             />
           </Field>
         </div>
         <Field label="Customer">
           <NativeSelect
-            value={customer}
             onChange={(e) => setCustomer(e.target.value)}
+            value={customer}
           >
             <option value="">Conexión del proyecto</option>
             {customers.data?.data.map((c) => (
@@ -74,55 +74,55 @@ export function ManualConnectionEditor({ onClose }: { onClose: () => void }) {
             ))}
           </NativeSelect>
         </Field>
-        <>
-          <Field label="Phone Number ID de Meta">
-            <Input
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              required
-              pattern="[0-9]+"
-            />
-          </Field>
-          <Field label="WhatsApp Business Account ID">
-            <Input
-              value={waba}
-              onChange={(e) => setWaba(e.target.value)}
-              required
-              pattern="[0-9]+"
-            />
-          </Field>
-          <Field
-            label="Access token de Meta"
-            hint="Se verifica con Meta y se guarda cifrado."
-          >
-            <Input
-              type="password"
-              autoComplete="off"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              required
-            />
-          </Field>
-          <p className="hint">
-            Para autorizar un número nuevo o Coexistence, generá un enlace desde
-            Customers.
-          </p>
-        </>
+
+        <Field label="Phone Number ID de Meta">
+          <Input
+            onChange={(e) => setPhone(e.target.value)}
+            pattern="[0-9]+"
+            required
+            value={phone}
+          />
+        </Field>
+        <Field label="WhatsApp Business Account ID">
+          <Input
+            onChange={(e) => setWaba(e.target.value)}
+            pattern="[0-9]+"
+            required
+            value={waba}
+          />
+        </Field>
+        <Field
+          hint="Se verifica con Meta y se guarda cifrado."
+          label="Access token de Meta"
+        >
+          <Input
+            autoComplete="off"
+            onChange={(e) => setToken(e.target.value)}
+            required
+            type="password"
+            value={token}
+          />
+        </Field>
+        <p className="hint">
+          Para autorizar un número nuevo o Coexistence, generá un enlace desde
+          Customers.
+        </p>
+
         <ErrorNotice error={create.error} />
         <ErrorNotice error={customers.error} />
         <div className="row-actions">
           <Button
-            variant="outline"
+            onClick={onClose}
             size="default"
             type="button"
-            onClick={onClose}
+            variant="outline"
           >
             Cancelar
           </Button>
           <Button
-            variant="default"
-            size="default"
             disabled={create.isPending}
+            size="default"
+            variant="default"
           >
             <WhatsAppIcon />
             {create.isPending ? 'Conectando…' : 'Conectar WhatsApp'}

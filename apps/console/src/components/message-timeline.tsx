@@ -1,10 +1,12 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Message, MessageReference } from '@nubea-ecomm/wapo-sdk'
 import { Button } from '@wapo/ui/button'
-import { ErrorNotice } from './ui'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { chatDayKey, chatDayLabel, messageDate } from '../lib/chat-time'
 import { ChatLoader } from './chat-loader'
 import { ChatMessage } from './chat-message'
-import { chatDayKey, chatDayLabel, messageDate } from '../lib/chat-time'
+import { ErrorNotice } from './ui'
+
+const conversationPrefix = /^conv_/
 
 export function MessageTimeline({
   messages,
@@ -49,10 +51,14 @@ export function MessageTimeline({
   useEffect(() => {
     const element = viewport.current
 
-    if (!element || typeof ResizeObserver === 'undefined') return
+    if (!element || typeof ResizeObserver === 'undefined') {
+      return
+    }
 
     const observer = new ResizeObserver(() => {
-      if (nearBottom.current) element.scrollTop = element.scrollHeight
+      if (nearBottom.current) {
+        element.scrollTop = element.scrollHeight
+      }
 
       previous.current.height = element.scrollHeight
       previous.current.top = element.scrollTop
@@ -60,20 +66,25 @@ export function MessageTimeline({
 
     observer.observe(element)
 
-    if (content.current) observer.observe(content.current)
+    if (content.current) {
+      observer.observe(content.current)
+    }
 
     return () => observer.disconnect()
   }, [loading])
   const unique = new Map<string, Message>()
 
   for (const message of messages) {
-    if (message.payload.type !== 'reaction' && !unique.has(message.id))
+    if (message.payload.type !== 'reaction' && !unique.has(message.id)) {
       unique.set(message.id, message)
+    }
   }
 
   const timeline = [...unique.values()].reverse()
 
-  if (pending && pending.payload.type !== 'reaction') timeline.push(pending)
+  if (pending && pending.payload.type !== 'reaction') {
+    timeline.push(pending)
+  }
 
   function jump(id: string) {
     const target = [
@@ -82,7 +93,9 @@ export function MessageTimeline({
       ) || []),
     ].find((element) => element.dataset.messageId === id)
 
-    if (!target) return
+    if (!target) {
+      return
+    }
 
     target.scrollIntoView({
       block: 'center',
@@ -97,10 +110,13 @@ export function MessageTimeline({
   useLayoutEffect(() => {
     const element = viewport.current
 
-    if (!element) return
+    if (!element) {
+      return
+    }
 
-    if (pending?.id && activeSend.current !== pending.id)
+    if (pending?.id && activeSend.current !== pending.id) {
       nearBottom.current = true
+    }
 
     activeSend.current = pending?.id || ''
 
@@ -124,21 +140,23 @@ export function MessageTimeline({
   return (
     <div
       className="timeline"
-      ref={viewport}
       onScroll={() => {
         const element = viewport.current
 
-        if (!element) return
+        if (!element) {
+          return
+        }
 
         nearBottom.current =
           element.scrollHeight - element.scrollTop - element.clientHeight < 80
         previous.current.top = element.scrollTop
       }}
+      ref={viewport}
     >
       {loading && !timeline.length ? (
         <ChatLoader
-          label="Cargando mensajes"
           full
+          label="Cargando mensajes"
         />
       ) : (
         <div
@@ -148,29 +166,30 @@ export function MessageTimeline({
           {hasMore && (
             <Button
               className="load-older"
-              variant="outline"
-              size="sm"
               disabled={loadingMore}
               onClick={loadMore}
+              size="sm"
+              variant="outline"
             >
               {loadingMore ? 'Cargando…' : 'Cargar anteriores'}
             </Button>
           )}
           <ErrorNotice error={error} />
           {timeline.map((message, index) => {
-            const previous = timeline[index - 1]
+            const prior = timeline[index - 1]
             const dayChanged =
-              !previous ||
-              chatDayKey(previous.timestamp) !== chatDayKey(message.timestamp)
+              !prior ||
+              chatDayKey(prior.timestamp) !== chatDayKey(message.timestamp)
             const time = messageDate(message.timestamp)?.getTime() || 0
-            const priorTime = messageDate(previous?.timestamp)?.getTime() || 0
+            const priorTime = messageDate(prior?.timestamp)?.getTime() || 0
             const grouped =
               !dayChanged &&
-              previous.direction === message.direction &&
+              prior.direction === message.direction &&
               time >= priorTime &&
               time - priorTime < 300_000
             const context = message.payload.context as
-              { id?: string; message_id?: string } | undefined
+              | { id?: string; message_id?: string }
+              | undefined
             const referenceID =
               message.reply_to?.message_id || context?.id || context?.message_id
             const parent = referenceID ? unique.get(referenceID) : undefined
@@ -201,29 +220,29 @@ export function MessageTimeline({
                   <div className="chat-conversation-divider">
                     <span>
                       Conversación{' '}
-                      {conversationID.replace(/^conv_/, '').slice(-8)}
+                      {conversationID.replace(conversationPrefix, '').slice(-8)}
                     </span>
                   </div>
                 )}
                 <ChatMessage
-                  message={message}
-                  contactName={contactName}
-                  grouped={grouped}
-                  reference={reference}
-                  onJump={
-                    referenceID && parent ? () => jump(referenceID) : undefined
-                  }
-                  canReply={available && Boolean(onReply)}
                   canReact={
                     available &&
                     Boolean(onReact) &&
                     message.direction === 'inbound' &&
-                    Boolean(time && now - time <= 30 * 86400_000)
+                    Boolean(time && now - time <= 30 * 86_400_000)
                   }
-                  onReply={() => onReply?.(message)}
+                  canReply={available && Boolean(onReply)}
+                  contactName={contactName}
+                  grouped={grouped}
+                  message={message}
+                  onJump={
+                    referenceID && parent ? () => jump(referenceID) : undefined
+                  }
                   onReact={(emoji, key) =>
                     onReact ? onReact(message, emoji, key) : Promise.resolve()
                   }
+                  onReply={() => onReply?.(message)}
+                  reference={reference}
                 />
               </Fragment>
             )

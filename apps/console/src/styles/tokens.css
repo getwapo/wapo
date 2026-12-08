@@ -1,19 +1,15 @@
 :root {
-  font-family:
-    'Geist',
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
-  color: var(--foreground);
-  background: var(--background);
-  font-synthesis: none;
   --ink: #171717;
   --muted-foreground: #737373;
   --line: #ededed;
   --surface: #fff;
 
   --sidebar: #fff;
+  font-family:
+    'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  color: var(--foreground);
+  background: var(--background);
 }
 * {
   box-sizing: border-box;
@@ -48,13 +44,13 @@ a {
 input,
 select,
 textarea {
+  width: 100%;
+  padding: 11px 12px;
+  font-size: 12px;
+  color: var(--foreground);
+  background: var(--background);
   border: 1px solid var(--border);
   border-radius: 7px;
-  background: var(--background);
-  padding: 11px 12px;
-  color: var(--foreground);
-  width: 100%;
-  font-size: 12px;
 }
 textarea {
   resize: vertical;
@@ -67,15 +63,15 @@ select {
   cursor: pointer;
 }
 h1 {
-  font-size: 22px;
-  letter-spacing: -0.8px;
   margin: 9px 0 10px;
-  line-height: 1.2;
+  font-size: 22px;
   font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
 }
 h2 {
-  font-size: 14px;
   margin: 0;
+  font-size: 14px;
   font-weight: 650;
 }
 h3 {
@@ -103,12 +99,12 @@ pre,
 }
 .hint {
   font-size: 11px;
-  color: var(--muted-foreground);
   line-height: 1.7;
+  color: var(--muted-foreground);
 }
 .hint svg {
-  vertical-align: middle;
   margin-right: 4px;
+  vertical-align: middle;
 }
 .grow {
   flex: 1;
@@ -120,22 +116,22 @@ pre,
 .eyebrow {
   font-size: 9px;
   font-weight: 650;
-  letter-spacing: 1.8px;
   color: #879678;
+  letter-spacing: 1.8px;
 }
 .row-actions {
   display: flex;
-  align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 .text-link {
+  padding: 0;
   font-size: 12px;
   color: var(--foreground);
+  cursor: pointer;
   background: transparent;
   border: 0;
-  padding: 0;
-  cursor: pointer;
 }
 .spin {
   animation: spin 1s linear infinite;

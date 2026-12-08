@@ -10,7 +10,9 @@ export const logSources = [
 ]
 
 export function logStatus(entry: LogEntry) {
-  if (entry.http_status) return `HTTP ${entry.http_status}`
+  if (entry.http_status) {
+    return `HTTP ${entry.http_status}`
+  }
 
   return (
     (

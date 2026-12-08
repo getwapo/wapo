@@ -1,14 +1,14 @@
-import { Store } from 'lucide-react'
 import type { BusinessProfile, BusinessVertical } from '@nubea-ecomm/wapo-sdk'
-import { useI18n } from '../app/i18n'
 import { Input } from '@wapo/ui/input'
 import { NativeSelect } from '@wapo/ui/native-select'
 import { Textarea } from '@wapo/ui/textarea'
-import { Field, Panel } from './ui'
+import { Store } from 'lucide-react'
+import { useI18n } from '../app/i18n'
 import {
   businessVerticalLabel,
   businessVerticals,
 } from './business-profile-verticals'
+import { Field, Panel } from './ui'
 
 export function BusinessProfileFields({
   profile,
@@ -31,69 +31,71 @@ export function BusinessProfileFields({
         <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-muted">
           {profile.profile_picture_url ? (
             <img
-              src={profile.profile_picture_url}
               alt={t('businessProfile.imageAlt')}
-              referrerPolicy="no-referrer"
               className="size-full object-cover"
+              height={80}
+              referrerPolicy="no-referrer"
+              src={profile.profile_picture_url}
+              width={80}
             />
           ) : (
             <Store className="size-7 text-muted-foreground" />
           )}
         </div>
         <div>
-          <p className="text-sm font-medium">{t('businessProfile.image')}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="font-medium text-sm">{t('businessProfile.image')}</p>
+          <p className="mt-1 text-muted-foreground text-xs">
             {t('businessProfile.imageHint')}
           </p>
         </div>
       </div>
       <div className="grid gap-4">
         <Field
-          label={t('businessProfile.about')}
           hint={`${profile.about?.length || 0}/139`}
+          label={t('businessProfile.about')}
         >
           <Input
-            value={profile.about || ''}
             maxLength={139}
-            required
             onChange={(event) => update({ about: event.target.value })}
+            required
+            value={profile.about || ''}
           />
         </Field>
         <Field label={t('businessProfile.description')}>
           <Textarea
-            value={profile.description || ''}
             maxLength={512}
-            rows={4}
             onChange={(event) => update({ description: event.target.value })}
+            rows={4}
+            value={profile.description || ''}
           />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t('businessProfile.address')}>
             <Input
-              value={profile.address || ''}
               maxLength={256}
               onChange={(event) => update({ address: event.target.value })}
+              value={profile.address || ''}
             />
           </Field>
           <Field label={t('businessProfile.email')}>
             <Input
-              type="email"
-              value={profile.email || ''}
               maxLength={128}
               onChange={(event) => update({ email: event.target.value })}
+              type="email"
+              value={profile.email || ''}
             />
           </Field>
         </div>
         <Field label={t('businessProfile.category')}>
           <NativeSelect
-            value={profile.vertical || ''}
             onChange={(event) =>
               update({ vertical: event.target.value as BusinessVertical })
             }
+            value={profile.vertical || ''}
           >
             <option
-              value=""
               disabled
+              value=""
             >
               {t('businessProfile.chooseCategory')}
             </option>
@@ -110,21 +112,22 @@ export function BusinessProfileFields({
         <div className="grid gap-4 sm:grid-cols-2">
           {[websiteOne, websiteTwo].map((website, index) => (
             <Field
+              // biome-ignore lint/suspicious/noArrayIndexKey: two fixed website slots; the index is the slot
               key={index}
               label={`${t('businessProfile.website')} ${index + 1}`}
             >
               <Input
-                type="url"
-                value={website}
                 maxLength={256}
+                onChange={(event) =>
+                  updateWebsite(index as 0 | 1, event.target.value)
+                }
                 placeholder={
                   index === 0
                     ? 'https://example.com'
                     : 'https://instagram.com/example'
                 }
-                onChange={(event) =>
-                  updateWebsite(index as 0 | 1, event.target.value)
-                }
+                type="url"
+                value={website}
               />
             </Field>
           ))}

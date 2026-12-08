@@ -1,17 +1,4 @@
-import { useDeferredValue, useState } from 'react'
 import type { Connection, Contact, Page } from '@nubea-ecomm/wapo-sdk'
-import { Plus, Search, X } from 'lucide-react'
-import { useAction, useApi } from '../hooks/use-api'
-import { usePaged } from '../hooks/use-paged'
-import { ContactEditor } from '../components/contact-editor'
-import { ContactRow } from '../components/contact-row'
-import {
-  Empty,
-  ErrorNotice,
-  LoadMore,
-  Loading,
-  PageHeader,
-} from '../components/ui'
 import { Button } from '@wapo/ui/button'
 import { Input } from '@wapo/ui/input'
 import { NativeSelect } from '@wapo/ui/native-select'
@@ -22,8 +9,21 @@ import {
   TableHeader,
   TableRow,
 } from '@wapo/ui/table'
-import { useSession } from '../app/session-context'
+import { Plus, Search, X } from 'lucide-react'
+import { useDeferredValue, useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import { ContactEditor } from '../components/contact-editor'
+import { ContactRow } from '../components/contact-row'
+import {
+  Empty,
+  ErrorNotice,
+  Loading,
+  LoadMore,
+  PageHeader,
+} from '../components/ui'
+import { useAction, useApi } from '../hooks/use-api'
+import { usePaged } from '../hooks/use-paged'
 
 export function ContactsPage() {
   const { client } = useSession()
@@ -36,11 +36,17 @@ export function ContactsPage() {
   const query = new URLSearchParams()
   const deferredSearch = useDeferredValue(search)
 
-  if (deferredSearch) query.set('search', deferredSearch)
+  if (deferredSearch) {
+    query.set('search', deferredSearch)
+  }
 
-  if (connection) query.set('connection_id', connection)
+  if (connection) {
+    query.set('connection_id', connection)
+  }
 
-  if (marketing) query.set('marketing_status', marketing)
+  if (marketing) {
+    query.set('marketing_status', marketing)
+  }
 
   const contacts = usePaged<Contact>(`/v1/contacts?${query.toString()}`)
   const connections = useApi<Page<Connection>>('/v1/connections')
@@ -51,8 +57,6 @@ export function ContactsPage() {
   return (
     <>
       <PageHeader
-        title={t('contacts')}
-        description={t('contacts.description')}
         action={
           <Button
             disabled={!whatsappConnections.length}
@@ -61,24 +65,26 @@ export function ContactsPage() {
             <Plus /> {t('contacts.new')}
           </Button>
         }
+        description={t('contacts.description')}
+        title={t('contacts')}
       />
       <ErrorNotice error={contacts.error || connections.error} />
       <div className="mb-5 rounded-lg border bg-muted/20 p-3">
         <div className="grid gap-2 md:grid-cols-[minmax(260px,460px)_minmax(200px,260px)_190px_auto]">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
             <Input
-              className="pl-9"
               aria-label={t('contacts.search')}
+              className="pl-9"
+              onChange={(event) => setSearch(event.target.value)}
               placeholder={t('contacts.searchPlaceholder')}
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
             />
           </div>
           <NativeSelect
             aria-label={t('contacts.connectionFilter')}
-            value={connection}
             onChange={(event) => setConnection(event.target.value)}
+            value={connection}
           >
             <option value="">{t('contacts.allConnections')}</option>
             {whatsappConnections.map((item) => (
@@ -92,22 +98,22 @@ export function ContactsPage() {
           </NativeSelect>
           <NativeSelect
             aria-label={t('contacts.marketingFilter')}
-            value={marketing}
             onChange={(event) => setMarketing(event.target.value)}
+            value={marketing}
           >
             <option value="">{t('contacts.allMarketing')}</option>
             <option value="resumed">{t('contacts.marketingAllowed')}</option>
             <option value="stopped">{t('contacts.marketingStopped')}</option>
           </NativeSelect>
           <Button
-            variant="ghost"
-            size="sm"
             className={filtered ? '' : 'invisible'}
             onClick={() => {
               setSearch('')
               setConnection('')
               setMarketing('')
             }}
+            size="sm"
+            variant="ghost"
           >
             <X /> {t('contacts.clearFilters')}
           </Button>
@@ -127,17 +133,17 @@ export function ContactsPage() {
           <TableBody>
             {contacts.items.map((contact) => (
               <ContactRow
-                key={contact.id}
                 contact={contact}
-                erasePending={erase.isPending}
                 edit={() => setEditor(contact)}
                 erase={() => erase.mutateAsync(contact.id)}
+                erasePending={erase.isPending}
+                key={contact.id}
               />
             ))}
           </TableBody>
         </Table>
         {contacts.isLoading && <Loading variant="table" />}
-        {!contacts.isLoading && !contacts.items.length && (
+        {!(contacts.isLoading || contacts.items.length) && (
           <Empty title={t('contacts.none')}>
             {t('contacts.noneDescription')}
           </Empty>
@@ -150,8 +156,8 @@ export function ContactsPage() {
       />
       {editor && (
         <ContactEditor
-          contact={editor === 'new' ? undefined : editor}
           connections={whatsappConnections}
+          contact={editor === 'new' ? undefined : editor}
           onClose={() => setEditor(null)}
         />
       )}

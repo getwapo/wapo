@@ -8,7 +8,7 @@ describe('failureReason', () => {
         {
           status: 'failed',
           errors: [
-            { code: 131042, title: 'Business eligibility payment issue' },
+            { code: 131_042, title: 'Business eligibility payment issue' },
           ],
         },
       ]),
@@ -20,7 +20,7 @@ describe('failureReason', () => {
       failureReason([
         {
           errors: [
-            { code: 131026, title: 'x', message: 'Message undeliverable' },
+            { code: 131_026, title: 'x', message: 'Message undeliverable' },
           ],
         },
       ]),

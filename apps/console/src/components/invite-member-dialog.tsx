@@ -1,3 +1,6 @@
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { SelectField } from '@wapo/ui/select-field'
 import { useState } from 'react'
 import { useI18n } from '../app/i18n'
 import { useSession } from '../app/session-context'
@@ -5,9 +8,6 @@ import { useAction } from '../hooks/use-api'
 import { teamRoles } from '../lib/team'
 import { FormDialog } from './form-dialog'
 import { ErrorNotice, Field } from './ui'
-import { Button } from '@wapo/ui/button'
-import { Input } from '@wapo/ui/input'
-import { SelectField } from '@wapo/ui/select-field'
 
 export function InviteMemberDialog({
   onClose,
@@ -27,12 +27,14 @@ export function InviteMemberDialog({
 
   return (
     <FormDialog
-      title={t('team.invite')}
+      contentClassName="sm:max-w-md"
       description={t('team.inviteDescription')}
       onClose={() => {
-        if (!invite.isPending) onClose()
+        if (!invite.isPending) {
+          onClose()
+        }
       }}
-      contentClassName="sm:max-w-md"
+      title={t('team.invite')}
     >
       <form
         className="form-stack"
@@ -43,21 +45,21 @@ export function InviteMemberDialog({
       >
         <Field label={t('team.email')}>
           <Input
-            type="email"
-            autoFocus
             autoComplete="email"
-            placeholder="m@example.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
+            autoFocus
             disabled={invite.isPending}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="m@example.com"
+            required
+            type="email"
+            value={email}
           />
         </Field>
         <Field label={t('team.role')}>
           <SelectField
-            value={role}
-            onValueChange={setRole}
             disabled={invite.isPending}
+            onValueChange={setRole}
+            value={role}
           >
             {teamRoles.map(([value, key]) => (
               <option
@@ -72,10 +74,10 @@ export function InviteMemberDialog({
         <ErrorNotice error={invite.error} />
         <div className="flex justify-end gap-2">
           <Button
-            type="button"
-            variant="outline"
             disabled={invite.isPending}
             onClick={onClose}
+            type="button"
+            variant="outline"
           >
             {t('common.cancel')}
           </Button>

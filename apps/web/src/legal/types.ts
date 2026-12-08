@@ -1,19 +1,10 @@
 export interface LegalSection {
-  title: string
-  paragraphs?: string[]
   items?: string[]
+  paragraphs?: string[]
+  title: string
 }
 
 export interface LegalCopy {
-  updated: string
-  privacy: {
-    title: string
-    description: string
-    intro: string
-    sections: LegalSection[]
-    contact: string
-    deletionLink: string
-  }
   deletion: {
     title: string
     description: string
@@ -30,4 +21,13 @@ export interface LegalCopy {
     contactNote: string
     privacyLink: string
   }
+  privacy: {
+    title: string
+    description: string
+    intro: string
+    sections: LegalSection[]
+    contact: string
+    deletionLink: string
+  }
+  updated: string
 }

@@ -1,21 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import type { Message } from '@nubea-ecomm/wapo-sdk'
+import { Button } from '@wapo/ui/button'
+import { Textarea } from '@wapo/ui/textarea'
 import { Paperclip, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useSession } from '../app/session-context'
 import { useVoiceRecorder } from '../hooks/use-voice-recorder'
 import {
   mediaLimit,
   mediaPayload,
-  uploadChatMedia,
   type UploadedMedia,
+  uploadChatMedia,
 } from '../lib/chat-media'
 import { dateLabel } from '../lib/message-format'
-import { Button } from '@wapo/ui/button'
-import { Textarea } from '@wapo/ui/textarea'
-import { ErrorNotice } from './ui'
-import { InteractiveMessageDialog } from './interactive-message-dialog'
 import { ComposerTools } from './composer-tools'
-import type { Message } from '@nubea-ecomm/wapo-sdk'
+import { InteractiveMessageDialog } from './interactive-message-dialog'
 import { MessageQuote } from './message-quote'
+import { ErrorNotice } from './ui'
 
 export function ChatComposer({
   connection,
@@ -56,7 +56,9 @@ export function ChatComposer({
   useEffect(() => {
     setKey(crypto.randomUUID())
 
-    if (replyTo?.id) textarea.current?.focus()
+    if (replyTo?.id) {
+      textarea.current?.focus()
+    }
   }, [replyTo?.id])
 
   useEffect(() => {
@@ -100,7 +102,9 @@ export function ChatComposer({
   function format(marker: string) {
     const element = textarea.current
 
-    if (!element || blocked) return
+    if (!element || blocked) {
+      return
+    }
 
     const start = element.selectionStart,
       end = element.selectionEnd
@@ -135,7 +139,9 @@ export function ChatComposer({
   }
 
   async function send() {
-    if (blocked || (!text.trim() && !attachment)) return
+    if (blocked || !(text.trim() || attachment)) {
+      return
+    }
 
     setBusy(true)
     setError(undefined)
@@ -163,7 +169,9 @@ export function ChatComposer({
 
       await onSend(payload, key)
 
-      if (!audio) setText('')
+      if (!audio) {
+        setText('')
+      }
 
       selectFile(null)
       setKey(crypto.randomUUID())
@@ -190,6 +198,7 @@ export function ChatComposer({
         {replyTo && (
           <div className="composer-reply">
             <MessageQuote
+              contactName={contactName}
               reference={{
                 message_id: replyTo.id,
                 unavailable: false,
@@ -197,15 +206,14 @@ export function ChatComposer({
                 payload: replyTo.payload,
                 display_text: replyTo.display_text,
               }}
-              contactName={contactName}
             />
             <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
               aria-label="Cancelar respuesta"
               disabled={busy}
               onClick={onCancelReply}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
             >
               <X />
             </Button>
@@ -214,10 +222,11 @@ export function ChatComposer({
         {attachment && (
           <div className="composer-attachment">
             {audio && preview ? (
+              // biome-ignore lint/a11y/useMediaCaption: preview of the user's own voice recording; no captions exist
               <audio
+                aria-label="Vista previa del audio"
                 controls
                 src={preview}
-                aria-label="Vista previa del audio"
               />
             ) : (
               <>
@@ -231,12 +240,12 @@ export function ChatComposer({
               </>
             )}
             <Button
+              aria-label="Quitar adjunto"
+              disabled={busy}
+              onClick={() => selectFile(null)}
+              size="icon-sm"
               type="button"
               variant="ghost"
-              size="icon-sm"
-              disabled={busy}
-              aria-label="Quitar adjunto"
-              onClick={() => selectFile(null)}
             >
               <X />
             </Button>
@@ -256,22 +265,27 @@ export function ChatComposer({
                     2,
                     '0',
                   )}:${(voice.seconds % 60).toString().padStart(2, '0')}`}
-            <span className="ml-auto text-xs text-muted-foreground">
+            <span className="ml-auto text-muted-foreground text-xs">
               Máx. 2 min
             </span>
           </div>
-        ) : !audio ? (
+        ) : audio ? (
+          <p className="composer-audio-hint">
+            {attachment?.voice
+              ? 'Nota de voz lista para enviar.'
+              : 'Audio listo para enviar.'}
+            {text && ' Tu borrador de texto se conserva.'}
+          </p>
+        ) : (
           <Textarea
-            ref={textarea}
             aria-label="Responder conversación"
-            placeholder="Escribí un mensaje…"
-            value={text}
             disabled={disabled || busy}
-            rows={1}
             maxLength={attachment ? 1024 : 4096}
             onChange={(event) => edit(event.target.value)}
             onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing) return
+              if (event.nativeEvent.isComposing) {
+                return
+              }
 
               if (
                 (event.metaKey || event.ctrlKey) &&
@@ -286,26 +300,23 @@ export function ChatComposer({
                 void send()
               }
             }}
+            placeholder="Escribí un mensaje…"
+            ref={textarea}
+            rows={1}
+            value={text}
           />
-        ) : (
-          <p className="composer-audio-hint">
-            {attachment?.voice
-              ? 'Nota de voz lista para enviar.'
-              : 'Audio listo para enviar.'}
-            {text && ' Tu borrador de texto se conserva.'}
-          </p>
         )}
         <ComposerTools
-          blocked={blocked}
           audio={audio}
-          hasAttachment={Boolean(attachment)}
+          blocked={blocked}
           busy={busy}
-          uploading={uploading}
           canSend={Boolean(text.trim() || attachment)}
-          voice={voice}
-          onFormat={format}
+          hasAttachment={Boolean(attachment)}
           onFile={selectFile}
+          onFormat={format}
           onInteractive={() => setInteractive(true)}
+          uploading={uploading}
+          voice={voice}
         />
       </form>
       <div className="composer-hint">

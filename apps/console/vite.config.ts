@@ -1,8 +1,8 @@
-import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
+import { defineConfig } from 'vite'
 
 const vendorChunks = [
   ['vendor-charts', ['recharts']],
@@ -14,7 +14,9 @@ const vendorChunks = [
 ] as const
 
 function manualChunks(id: string) {
-  if (!id.includes('/node_modules/')) return
+  if (!id.includes('/node_modules/')) {
+    return
+  }
 
   for (const [chunk, packages] of vendorChunks) {
     if (packages.some((name) => id.includes(`/node_modules/${name}/`))) {

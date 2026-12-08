@@ -1,8 +1,8 @@
 ---
-import WapoLogo from './WapoLogo.astro'
-import ProviderIcon from './ProviderIcon.astro'
-import DashboardIcon from './DashboardIcon.astro'
 import type { Locale } from '../i18n'
+import DashboardIcon from './DashboardIcon.astro'
+import ProviderIcon from './ProviderIcon.astro'
+import WapoLogo from './WapoLogo.astro'
 
 interface Props {
   locale: Locale
@@ -140,13 +140,13 @@ const activityLabels = {
 
 <div class="page-shell console-wrap">
   <div
+    aria-label={`${labels.panel}: ${labels.overview}. ${demoLabel}. ${labels.metrics[0]}: ${number.format(sentTotal)}. ${labels.metrics[1]}: ${number.format(receivedTotal)}.`}
     class="dashboard-preview"
     role="img"
-    aria-label={`${labels.panel}: ${labels.overview}. ${demoLabel}. ${labels.metrics[0]}: ${number.format(sentTotal)}. ${labels.metrics[1]}: ${number.format(receivedTotal)}.`}
   >
     <aside
-      class="dashboard-sidebar"
       aria-hidden="true"
+      class="dashboard-sidebar"
     >
       <WapoLogo />
       <div class="dashboard-project">
@@ -204,8 +204,8 @@ const activityLabels = {
       </div>
     </aside>
     <div
-      class="dashboard-content"
       aria-hidden="true"
+      class="dashboard-content"
     >
       <div class="dashboard-breadcrumb">
         {labels.panel}<span>/</span><b>{labels.overview}</b><small
@@ -251,9 +251,9 @@ const activityLabels = {
                 }
               </div>
               <svg
-                viewBox="0 0 600 160"
-                preserveAspectRatio="none"
                 aria-hidden="true"
+                preserveAspectRatio="none"
+                viewBox="0 0 600 160"
               >
                 {
                   [8, 44, 80, 116, 152].map((y) => (
@@ -351,13 +351,13 @@ const activityLabels = {
     display: grid;
     grid-template-columns: 170px minmax(0, 1fr);
     overflow: hidden;
-    border: 1px solid #353537;
-    border-radius: 12px;
-    background: #0c0c0d;
+    font-size: 11px;
     color: #eee;
     text-align: left;
+    background: #0c0c0d;
+    border: 1px solid #353537;
+    border-radius: 12px;
     box-shadow: 0 30px 100px #0005;
-    font-size: 11px;
   }
   .dashboard-sidebar {
     display: flex;
@@ -372,19 +372,19 @@ const activityLabels = {
     margin: 0 8px 24px;
   }
   .dashboard-preview :global(.dashboard-icon) {
+    display: block;
+    flex: none;
     width: 15px;
     height: 15px;
-    flex: none;
-    display: block;
   }
   .dashboard-project {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 9px;
+    background: #222;
     border: 1px solid #363638;
     border-radius: 5px;
-    background: #222;
   }
   .dashboard-menu {
     padding: 17px 0;
@@ -392,28 +392,28 @@ const activityLabels = {
   }
   .dashboard-menu strong {
     display: flex;
-    align-items: center;
     gap: 8px;
+    align-items: center;
     margin: 0 8px 12px;
     font-size: 10px;
     font-weight: 500;
   }
   .dashboard-menu strong :global(svg:last-child) {
-    margin-left: auto;
     width: 12px;
     height: 12px;
+    margin-left: auto;
   }
   .dashboard-nav-item {
     display: flex;
-    align-items: center;
     gap: 10px;
+    align-items: center;
     padding: 10px 8px;
     color: #aaa;
     border-radius: 5px;
   }
   .dashboard-nav-item.selected {
-    background: #29292b;
     color: #fff;
+    background: #29292b;
   }
   .dashboard-nav-item :global(.provider-icon) {
     width: 15px;
@@ -422,13 +422,13 @@ const activityLabels = {
   }
   .dashboard-subitem {
     display: flex;
-    align-items: center;
     gap: 8px;
+    align-items: center;
     padding: 8px 12px;
     margin-left: 12px;
-    border-left: 1px solid #38383a;
-    color: #b4b4b7;
     font-size: 10px;
+    color: #b4b4b7;
+    border-left: 1px solid #38383a;
   }
   .dashboard-subitem :global(.dashboard-icon) {
     width: 13px;
@@ -436,10 +436,10 @@ const activityLabels = {
   }
   .dashboard-docs {
     display: flex;
-    align-items: center;
     gap: 8px;
-    margin-top: auto;
+    align-items: center;
     padding: 24px 8px 0;
+    margin-top: auto;
     color: #aaa;
   }
   .dashboard-content {
@@ -447,24 +447,24 @@ const activityLabels = {
   }
   .dashboard-breadcrumb {
     display: flex;
-    align-items: center;
     gap: 14px;
+    align-items: center;
     height: 45px;
-    border-bottom: 1px solid #303032;
     padding: 0 24px;
     color: #aaa;
+    border-bottom: 1px solid #303032;
   }
   .dashboard-breadcrumb > span {
     color: #555;
   }
   .dashboard-breadcrumb b {
-    color: #eee;
     font-weight: 500;
+    color: #eee;
   }
   .dashboard-breadcrumb small {
     display: inline-flex;
-    align-items: center;
     gap: 9px;
+    align-items: center;
     margin-left: auto;
     color: #eee;
   }
@@ -478,9 +478,9 @@ const activityLabels = {
   }
   .dashboard-heading {
     display: flex;
+    gap: 16px;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
     margin-bottom: 25px;
   }
   .dashboard-heading h2 {
@@ -490,20 +490,20 @@ const activityLabels = {
   }
   .dashboard-preview p {
     margin: 6px 0 0;
-    color: #aaa;
     font-size: 10px;
     line-height: 1.5;
+    color: #aaa;
   }
   .dashboard-connect {
     display: flex;
-    align-items: center;
     gap: 6px;
+    align-items: center;
     padding: 9px 12px;
-    background: #e7e7e7;
-    color: #111;
-    border-radius: 5px;
     font-size: 10px;
+    color: #111;
     white-space: nowrap;
+    background: #e7e7e7;
+    border-radius: 5px;
   }
   .dashboard-connect :global(svg) {
     width: 14px;
@@ -512,31 +512,31 @@ const activityLabels = {
   }
   .dashboard-section-label {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     margin-bottom: 10px;
   }
   .dashboard-section-label > b {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
     gap: 8px;
+    align-items: center;
   }
   .dashboard-demo-label {
-    color: #888;
     font-size: 8px;
     font-weight: 400;
+    color: #888;
   }
   .dashboard-section-label > span {
     padding: 4px 8px;
+    font-size: 9px;
     border: 1px solid #333;
     border-radius: 20px;
-    font-size: 9px;
   }
   .dashboard-messages {
+    overflow: hidden;
     border: 1px solid #303032;
     border-radius: 6px;
-    overflow: hidden;
   }
   .dashboard-metrics {
     display: grid;
@@ -554,8 +554,8 @@ const activityLabels = {
   }
   .dashboard-metrics span,
   .dashboard-metrics small {
-    color: #aaa;
     font-size: 10px;
+    color: #aaa;
   }
   .dashboard-metrics b {
     font-size: 24px;
@@ -575,9 +575,9 @@ const activityLabels = {
     flex-direction: column;
     justify-content: space-between;
     padding-block: 3px;
-    text-align: right;
-    color: #777;
     font-size: 9px;
+    color: #777;
+    text-align: right;
   }
   .dashboard-plot svg {
     display: block;
@@ -610,8 +610,8 @@ const activityLabels = {
   }
   .dashboard-chart-legend {
     display: flex;
-    justify-content: center;
     gap: 14px;
+    justify-content: center;
     margin-top: 16px;
     font-size: 9px;
   }
@@ -626,24 +626,24 @@ const activityLabels = {
   }
   .dashboard-bottom section {
     padding: 16px;
+    background: #121213;
     border: 1px solid #303032;
     border-radius: 6px;
-    background: #121213;
   }
   .dashboard-bottom h3 {
     display: flex;
-    align-items: center;
     gap: 8px;
+    align-items: center;
     margin: 0;
     font-size: 11px;
   }
   .dashboard-count {
     padding: 2px 5px;
-    border: 1px solid #333;
-    border-radius: 4px;
-    color: #aaa;
     font-size: 9px;
     font-weight: 400;
+    color: #aaa;
+    border: 1px solid #333;
+    border-radius: 4px;
   }
   .dashboard-connection-list,
   .dashboard-event-list {
@@ -652,8 +652,8 @@ const activityLabels = {
   .dashboard-connection,
   .dashboard-event {
     display: flex;
-    align-items: center;
     gap: 9px;
+    align-items: center;
     padding: 13px 0;
   }
   .dashboard-connection + .dashboard-connection,
@@ -673,16 +673,16 @@ const activityLabels = {
   }
   .dashboard-connection small,
   .dashboard-event small {
-    color: #929292;
-    font-size: 9px;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-size: 9px;
+    color: #929292;
     white-space: nowrap;
   }
   .dashboard-channel-icon {
     display: grid;
-    place-items: center;
     flex: none;
+    place-items: center;
     width: 28px;
     height: 28px;
     background: #ffffff05;
@@ -696,11 +696,11 @@ const activityLabels = {
   }
   .dashboard-connected {
     display: flex;
-    align-items: center;
     gap: 5px;
+    align-items: center;
     margin-left: auto;
-    color: #8de3a8;
     font-size: 8px;
+    color: #8de3a8;
     white-space: nowrap;
   }
   .dashboard-connected i,
@@ -708,16 +708,16 @@ const activityLabels = {
     flex: none;
     width: 4px;
     height: 4px;
-    border-radius: 50%;
     background: #60dc8a;
+    border-radius: 50%;
   }
   .dashboard-event-dot {
     margin-inline: 3px;
   }
   .dashboard-event-time {
     margin-left: auto;
-    color: #888;
     font-size: 8px;
+    color: #888;
     white-space: nowrap;
   }
   @media (min-width: 681px) and (max-width: 950px) {
@@ -750,8 +750,8 @@ const activityLabels = {
       padding: 16px;
     }
     .dashboard-heading {
-      align-items: flex-start;
       flex-direction: column;
+      align-items: flex-start;
     }
     .dashboard-metrics {
       grid-template-columns: repeat(2, 1fr);

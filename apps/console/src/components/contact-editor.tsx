@@ -1,19 +1,19 @@
-import { useState } from 'react'
-import { RotateCcw } from 'lucide-react'
 import type {
   Connection,
   Contact,
   ContactProperty,
 } from '@nubea-ecomm/wapo-sdk'
-import { useSession } from '../app/session-context'
-import { useI18n } from '../app/i18n'
-import { useAction } from '../hooks/use-api'
 import { Button } from '@wapo/ui/button'
 import { Input } from '@wapo/ui/input'
 import { NativeSelect } from '@wapo/ui/native-select'
 import { Textarea } from '@wapo/ui/textarea'
-import { ErrorNotice, Field } from './ui'
+import { RotateCcw } from 'lucide-react'
+import { useState } from 'react'
+import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import { useAction } from '../hooks/use-api'
 import { FormDialog } from './form-dialog'
+import { ErrorNotice, Field } from './ui'
 
 export function ContactEditor({
   contact,
@@ -45,16 +45,17 @@ export function ContactEditor({
       throw new Error(t('contacts.propertiesInvalid'))
     }
 
-    if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object')
+    if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') {
       throw new Error(t('contacts.propertiesInvalid'))
+    }
 
     if (contact) {
       await client.updateContact(contact.id, {
         ...(useProviderName
           ? { use_provider_name: true as const }
-          : name !== contact.display_name
-            ? { display_name: name }
-            : {}),
+          : name === contact.display_name
+            ? {}
+            : { display_name: name }),
         email,
         properties: parsed,
       })
@@ -73,9 +74,9 @@ export function ContactEditor({
 
   return (
     <FormDialog
-      title={contact ? t('contacts.edit') : t('contacts.new')}
       description={t('contacts.editorDescription')}
       onClose={onClose}
+      title={contact ? t('contacts.edit') : t('contacts.new')}
     >
       <form
         className="form-stack"
@@ -113,9 +114,9 @@ export function ContactEditor({
         {!contact && (
           <Field label={t('contacts.whatsappConnection')}>
             <NativeSelect
-              value={connectionID}
-              required
               onChange={(event) => setConnectionID(event.target.value)}
+              required
+              value={connectionID}
             >
               {connections.map((connection) => (
                 <option
@@ -132,27 +133,27 @@ export function ContactEditor({
         )}
         {!contact && (
           <Field
-            label={t('contacts.phone')}
             hint={t('contacts.phoneHint')}
+            label={t('contacts.phone')}
           >
             <Input
-              value={phone}
               inputMode="tel"
-              required
               onChange={(event) => setPhone(event.target.value)}
+              required
+              value={phone}
             />
           </Field>
         )}
         <Field label={t('contacts.displayName')}>
           <Input
-            value={name}
-            maxLength={120}
-            required
             autoFocus
+            maxLength={120}
             onChange={(event) => {
               setName(event.target.value)
               setUseProviderName(false)
             }}
+            required
+            value={name}
           />
         </Field>
         {contact && (contact.profile_name || contact.username) && (
@@ -166,9 +167,6 @@ export function ContactEditor({
               </strong>
             </div>
             <Button
-              type="button"
-              variant="ghost"
-              size="sm"
               onClick={() => {
                 setName(
                   contact.profile_name ||
@@ -177,6 +175,9 @@ export function ContactEditor({
                 )
                 setUseProviderName(true)
               }}
+              size="sm"
+              type="button"
+              variant="ghost"
             >
               <RotateCcw /> {t('contacts.useProviderName')}
             </Button>
@@ -184,27 +185,27 @@ export function ContactEditor({
         )}
         <Field label={t('contacts.email')}>
           <Input
+            onChange={(event) => setEmail(event.target.value)}
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
           />
         </Field>
         <Field
-          label={t('contacts.properties')}
           hint={t('contacts.propertiesHint')}
+          label={t('contacts.properties')}
         >
           <Textarea
             className="code-input min-h-32"
-            value={properties}
             onChange={(event) => setProperties(event.target.value)}
+            value={properties}
           />
         </Field>
         <ErrorNotice error={save.error} />
         <div className="flex justify-end gap-2">
           <Button
+            onClick={onClose}
             type="button"
             variant="outline"
-            onClick={onClose}
           >
             {t('common.cancel')}
           </Button>

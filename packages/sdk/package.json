@@ -2,16 +2,6 @@
   "name": "@nubea-ecomm/wapo-sdk",
   "version": "0.7.0",
   "description": "Typed JavaScript and TypeScript client for the Wapo messaging API",
-  "type": "module",
-  "license": "Apache-2.0",
-  "sideEffects": false,
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/nubea-ecomm/wapo.git",
-    "directory": "packages/sdk"
-  },
-  "homepage": "https://github.com/nubea-ecomm/wapo#readme",
-  "bugs": "https://github.com/nubea-ecomm/wapo/issues",
   "keywords": [
     "wapo",
     "whatsapp",
@@ -19,25 +9,27 @@
     "sdk",
     "typescript"
   ],
-  "engines": {
-    "node": ">=18"
+  "homepage": "https://github.com/nubea-ecomm/wapo#readme",
+  "bugs": "https://github.com/nubea-ecomm/wapo/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nubea-ecomm/wapo.git",
+    "directory": "packages/sdk"
   },
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist"
   ],
-  "publishConfig": {
-    "access": "public",
-    "provenance": true,
-    "registry": "https://registry.npmjs.org"
-  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -45,5 +37,13 @@
   "devDependencies": {
     "@wapo/tsconfig": "workspace:*",
     "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
   }
 }

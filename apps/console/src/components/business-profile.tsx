@@ -1,16 +1,16 @@
-import { useState } from 'react'
-import { Save } from 'lucide-react'
 import type {
-  BusinessProfile as Profile,
   BusinessProfileInput,
+  BusinessProfile as Profile,
 } from '@nubea-ecomm/wapo-sdk'
-import { permissions } from '../app/permissions'
+import { Button } from '@wapo/ui/button'
+import { Save } from 'lucide-react'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { permissions } from '../app/permissions'
 import { useSession } from '../app/session-context'
 import { useAction, useApi } from '../hooks/use-api'
-import { Button } from '@wapo/ui/button'
-import { ErrorNotice, Loading, Panel } from './ui'
 import { BusinessProfileFields } from './business-profile-fields'
+import { ErrorNotice, Loading, Panel } from './ui'
 
 export function BusinessProfile({ connectionId }: { connectionId: string }) {
   const { t } = useI18n()
@@ -18,20 +18,23 @@ export function BusinessProfile({ connectionId }: { connectionId: string }) {
     `/v1/connections/${encodeURIComponent(connectionId)}/business-profile`,
   )
 
-  if (query.isLoading)
+  if (query.isLoading) {
     return (
       <Panel title={t('businessProfile.title')}>
         <Loading variant="settings" />
       </Panel>
     )
+  }
 
-  if (!query.data) return <ErrorNotice error={query.error} />
+  if (!query.data) {
+    return <ErrorNotice error={query.error} />
+  }
 
   return (
     <BusinessProfileForm
-      key={JSON.stringify(query.data.data)}
       connectionId={connectionId}
       initial={query.data.data}
+      key={JSON.stringify(query.data.data)}
     />
   )
 }
@@ -74,30 +77,35 @@ function BusinessProfileForm({
       onSubmit={(event) => {
         event.preventDefault()
 
-        if (canWrite) save.mutate()
+        if (canWrite) {
+          save.mutate()
+        }
       }}
     >
       <fieldset
-        disabled={!canWrite || save.isPending}
         className="grid gap-5"
+        disabled={!canWrite || save.isPending}
       >
         <BusinessProfileFields
           profile={profile}
           update={update}
-          websiteOne={websiteOne}
-          websiteTwo={websiteTwo}
           updateWebsite={(index, value) => {
-            if (index === 0) setWebsiteOne(value)
-            else setWebsiteTwo(value)
+            if (index === 0) {
+              setWebsiteOne(value)
+            } else {
+              setWebsiteTwo(value)
+            }
 
             setSaved(false)
           }}
+          websiteOne={websiteOne}
+          websiteTwo={websiteTwo}
         />
       </fieldset>
       <ErrorNotice error={save.error} />
       <div className="flex items-center justify-between gap-3">
         <p
-          className="text-xs text-muted-foreground"
+          className="text-muted-foreground text-xs"
           role="status"
         >
           {saved ? t('businessProfile.saved') : t('businessProfile.sourceHint')}
@@ -126,16 +134,20 @@ function profilePatch(
   for (const field of fields) {
     const value = current[field]?.trim() || ''
 
-    if (value !== (initial[field]?.trim() || '')) input[field] = value
+    if (value !== (initial[field]?.trim() || '')) {
+      input[field] = value
+    }
   }
 
-  if (current.vertical && current.vertical !== initial.vertical)
+  if (current.vertical && current.vertical !== initial.vertical) {
     input.vertical = current.vertical
+  }
 
   const websites = [websiteOne.trim(), websiteTwo.trim()].filter(Boolean)
 
-  if (JSON.stringify(websites) !== JSON.stringify(initial.websites || []))
+  if (JSON.stringify(websites) !== JSON.stringify(initial.websites || [])) {
     input.websites = websites
+  }
 
   return input
 }

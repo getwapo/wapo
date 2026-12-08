@@ -1,4 +1,8 @@
-export type RuntimeConfig = { apiUrl: string }
+const trailingSlashes = /\/+$/
+
+export interface RuntimeConfig {
+  apiUrl: string
+}
 
 declare global {
   interface Window {
@@ -17,5 +21,5 @@ export function apiUrl() {
   const configured =
     typeof window === 'undefined' ? undefined : window.__WAPO_CONFIG__?.apiUrl
 
-  return (configured || defaultApiUrl).replace(/\/+$/, '')
+  return (configured || defaultApiUrl).replace(trailingSlashes, '')
 }

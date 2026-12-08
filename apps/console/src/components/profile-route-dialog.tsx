@@ -9,12 +9,14 @@ export function ProfileRouteDialog() {
   const query = new URLSearchParams(location.searchStr)
   const tab = query.get('profile')
 
-  if (!session?.user || (tab !== 'security' && tab !== 'profile')) return null
+  if (!session?.user || (tab !== 'security' && tab !== 'profile')) {
+    return null
+  }
 
   return (
     <ProfileDialog
-      key={tab}
       initialTab={tab}
+      key={tab}
       onClose={() => {
         query.delete('profile')
         void navigate({

@@ -1,9 +1,14 @@
 import { currentLocale } from './locale'
 
-export function messageDate(value?: string) {
-  if (!value) return null
+const unixSeconds = /^\d+$/
+const whitespace = /\s+/
 
-  const date = new Date(/^\d+$/.test(value) ? Number(value) * 1000 : value)
+export function messageDate(value?: string) {
+  if (!value) {
+    return null
+  }
+
+  const date = new Date(unixSeconds.test(value) ? Number(value) * 1000 : value)
 
   return Number.isNaN(date.getTime()) ? null : date
 }
@@ -28,7 +33,9 @@ export function messageTime(value?: string) {
 export function chatDayLabel(value?: string) {
   const date = messageDate(value)
 
-  if (!date) return 'Sin fecha'
+  if (!date) {
+    return 'Sin fecha'
+  }
 
   const now = new Date(),
     yesterday = new Date(now)
@@ -53,7 +60,7 @@ export function chatDayLabel(value?: string) {
     weekday: 'long',
     day: 'numeric',
     month: 'short',
-    ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
+    ...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
   })
 }
 
@@ -69,11 +76,11 @@ export function conversationTime(value?: string) {
 }
 
 export function contactInitials(name: string) {
-  const parts = name.trim().split(/\s+/)
+  const parts = name.trim().split(whitespace)
 
   return (
     parts.length > 1
-      ? `${parts[0][0]}${parts[parts.length - 1][0]}`
+      ? `${parts[0][0]}${parts.at(-1)?.[0] ?? ''}`
       : name.slice(0, 2)
   ).toLocaleUpperCase(currentLocale())
 }

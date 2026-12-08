@@ -1,19 +1,19 @@
-import { ProjectAvatar } from './project-avatar'
-import { useState } from 'react'
-import { Check, ChevronsUpDown } from 'lucide-react'
 import type { Page, Project } from '@nubea-ecomm/wapo-sdk'
-import { useSession } from '../app/session-context'
-import { useApi } from '../hooks/use-api'
 import { Button } from '@wapo/ui/button'
-import { Popover, PopoverTrigger, PopoverContent } from '@wapo/ui/popover'
 import {
   Command,
-  CommandInput,
-  CommandList,
   CommandEmpty,
   CommandGroup,
+  CommandInput,
   CommandItem,
+  CommandList,
 } from '@wapo/ui/command'
+import { Popover, PopoverContent, PopoverTrigger } from '@wapo/ui/popover'
+import { Check, ChevronsUpDown } from 'lucide-react'
+import { useState } from 'react'
+import { useSession } from '../app/session-context'
+import { useApi } from '../hooks/use-api'
+import { ProjectAvatar } from './project-avatar'
 
 export function TenantPicker() {
   const { session, selectTenant } = useSession()
@@ -29,34 +29,35 @@ export function TenantPicker() {
     (project) => project.id === session?.tenantId,
   )
 
-  if (session?.role !== 'operator')
+  if (session?.role !== 'operator') {
     return (
       <div className="workspace-picker">
         <ProjectAvatar
-          name={session?.tenantName || ''}
           logoUrl={projectSettings.data?.data.logo_url}
+          name={session?.tenantName || ''}
         />
         <span className="truncate text-sm">{session?.tenantName}</span>
       </div>
     )
+  }
 
   return (
     <Popover
-      open={open}
       onOpenChange={setOpen}
+      open={open}
     >
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
           aria-controls="tenant-options"
+          aria-expanded={open}
           aria-label="Proyecto activo"
           className="tenant-picker-trigger"
+          role="combobox"
+          variant="outline"
         >
           <ProjectAvatar
-            name={session.tenantName}
             logoUrl={activeProject?.logo_url}
+            name={session.tenantName}
           />
           <span className="min-w-0 flex-1 truncate text-left">
             {session.tenantName || 'Elegí un proyecto'}
@@ -74,8 +75,8 @@ export function TenantPicker() {
           }
         >
           <CommandInput
-            placeholder="Buscar proyecto…"
             aria-label="Buscar proyecto"
+            placeholder="Buscar proyecto…"
           />
           <CommandList id="tenant-options">
             <CommandEmpty>
@@ -91,15 +92,15 @@ export function TenantPicker() {
                 .map((tenant) => (
                   <CommandItem
                     key={tenant.id}
-                    value={`${tenant.name} ${tenant.id}`}
                     onSelect={() => {
                       selectTenant(tenant.id, tenant.name)
                       setOpen(false)
                     }}
+                    value={`${tenant.name} ${tenant.id}`}
                   >
                     <ProjectAvatar
-                      name={tenant.name}
                       logoUrl={tenant.logo_url}
+                      name={tenant.name}
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{tenant.name}</span>

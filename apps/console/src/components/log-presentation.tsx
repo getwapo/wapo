@@ -1,13 +1,13 @@
-import { logSources } from '../lib/logs'
 import { Badge } from '@wapo/ui/badge'
+import { logSources } from '../lib/logs'
 
 export function LogSource({ source }: { source: string }) {
-  const item = logSources.find((item) => item.id === source)
+  const item = logSources.find((entry) => entry.id === source)
 
   return (
     <Badge
-      variant="outline"
       className="gap-1.5 font-normal"
+      variant="outline"
     >
       <span
         className={`size-1.5 rounded-full ${item?.color || 'bg-neutral-500'}`}

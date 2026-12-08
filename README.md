@@ -98,7 +98,7 @@ Coding agents (Claude Code, Codex and similar) can follow
 - Project email alerts and daily/weekly summaries through SMTP or Amazon SES SMTP,
   with durable retries and configurable notification switches.
 - TypeScript SDK, OpenAPI reference and optional project-scoped upstream bridge.
-- Prettier, ESLint, TypeScript checks, Go unit/integration tests, frontend tests,
+- Biome (Ultracite) and oxlint, TypeScript checks, Go unit/integration tests, frontend tests,
   upstream API contracts and Playwright management-flow tests.
 
 The console's visual reference is [Mailcheap](https://github.com/marclou/mailcheap):
@@ -162,8 +162,7 @@ docs/                Architecture, Meta setup and upstream compatibility
 ## Checks
 
 ```bash
-bun run format:check
-bun run lint
+bun run check            # Biome (Ultracite) + oxlint; `bun run fix` applies safe fixes.
 bun run typecheck
 bun run build
 bun run test

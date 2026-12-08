@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
 import type { Message } from '@nubea-ecomm/wapo-sdk'
-import { messageText, dateLabel } from './message-format'
+import { describe, expect, it } from 'vitest'
+import { dateLabel, messageText } from './message-format'
 
 const base: Message = {
   id: 'msg',

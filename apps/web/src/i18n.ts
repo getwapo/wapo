@@ -1,3 +1,5 @@
+const trailingSlash = /\/$/
+
 export const locales = ['en', 'es', 'pt'] as const
 
 export type Locale = (typeof locales)[number]
@@ -367,13 +369,15 @@ export function deletionPath(locale: Locale) {
 }
 
 export function localizedPath(pathname: string, locale: Locale) {
-  const path = pathname.replace(/\/$/, '') || '/'
+  const path = pathname.replace(trailingSlash, '') || '/'
 
-  if (locales.some((code) => privacyPath(code) === path))
+  if (locales.some((code) => privacyPath(code) === path)) {
     return privacyPath(locale)
+  }
 
-  if (locales.some((code) => deletionPath(code) === path))
+  if (locales.some((code) => deletionPath(code) === path)) {
     return deletionPath(locale)
+  }
 
   return localePaths[locale]
 }

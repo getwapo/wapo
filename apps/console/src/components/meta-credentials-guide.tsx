@@ -1,5 +1,5 @@
-import { apiUrl } from '../app/runtime-config'
 import { ExternalLink } from 'lucide-react'
+import { apiUrl } from '../app/runtime-config'
 
 const steps = [
   {
@@ -62,14 +62,14 @@ export function MetaCredentialsGuide() {
     <div className="divide-y rounded-lg border">
       {steps.map((step, index) => (
         <details
-          key={step.title}
           className="group px-4 py-3"
+          key={step.title}
           open={index === 0}
         >
-          <summary className="cursor-pointer text-xs font-medium">
+          <summary className="cursor-pointer font-medium text-xs">
             {step.title}
           </summary>
-          <ol className="mt-3 list-decimal space-y-2 pl-4 text-xs leading-relaxed text-muted-foreground">
+          <ol className="mt-3 list-decimal space-y-2 pl-4 text-muted-foreground text-xs leading-relaxed">
             {step.items.map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -80,16 +80,16 @@ export function MetaCredentialsGuide() {
         <a
           className="mb-3 block text-xs underline underline-offset-4"
           href={`${apiUrl()}/docs#meta-setup`}
-          target="_blank"
           rel="noreferrer"
+          target="_blank"
         >
           Guía completa de configuración y revisión
         </a>
         <a
           className="inline-flex items-center gap-1 text-xs underline underline-offset-4"
           href="https://github.com/fbsamples/business-messaging-sample-tech-provider-app#3-meta-developer-app"
-          target="_blank"
           rel="noreferrer"
+          target="_blank"
         >
           Referencia oficial de Meta
           <ExternalLink className="size-3" />

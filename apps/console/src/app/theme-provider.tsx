@@ -1,10 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { ThemeContext } from './theme-context'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   savePreference,
-  themePreference,
   type ThemePreference,
+  themePreference,
 } from './browser-preferences'
+import { ThemeContext } from './theme-context'
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setPreference] = useState(themePreference)

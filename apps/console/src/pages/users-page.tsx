@@ -1,33 +1,33 @@
-import { UserAccessEditor } from '../components/user-access-editor'
-import { UserAvatar } from '../components/user-avatar'
-import { useState } from 'react'
 import type { ConsoleUser, Page, Project } from '@nubea-ecomm/wapo-sdk'
-import { Plus, Search } from 'lucide-react'
-import { useSession } from '../app/session-context'
-import { useApi } from '../hooks/use-api'
-import {
-  PageHeader,
-  ErrorNotice,
-  Empty,
-  Loading,
-  Status,
-} from '../components/ui'
+import { Badge } from '@wapo/ui/badge'
 import { Button } from '@wapo/ui/button'
 import { Input } from '@wapo/ui/input'
 import { NativeSelect } from '@wapo/ui/native-select'
-import { Badge } from '@wapo/ui/badge'
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@wapo/ui/table'
-import { UserEditor } from '../components/user-editor'
-import { UserActions } from '../components/user-actions'
-import { dateLabel } from '../lib/message-format'
+import { Plus, Search } from 'lucide-react'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import {
+  Empty,
+  ErrorNotice,
+  Loading,
+  PageHeader,
+  Status,
+} from '../components/ui'
+import { UserAccessEditor } from '../components/user-access-editor'
+import { UserActions } from '../components/user-actions'
+import { UserAvatar } from '../components/user-avatar'
+import { UserEditor } from '../components/user-editor'
+import { useApi } from '../hooks/use-api'
+import { dateLabel } from '../lib/message-format'
 
 export function UsersPage() {
   const { t } = useI18n()
@@ -54,39 +54,39 @@ export function UsersPage() {
   return (
     <>
       <PageHeader
-        title={t('users')}
-        description={t('users.description')}
         action={
           <Button onClick={() => setEditor('new')}>
             <Plus />
             {t('users.create')}
           </Button>
         }
+        description={t('users.description')}
+        title={t('users')}
       />
       <ErrorNotice error={users.error} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
           <Input
             aria-label={t('users.search')}
-            placeholder={t('users.searchPlaceholder')}
             className="pl-9"
-            value={search}
             onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('users.searchPlaceholder')}
+            value={search}
           />
         </div>
         <div className="w-36">
           <NativeSelect
             aria-label={t('users.filterStatus')}
-            value={status}
             onChange={(e) => setStatus(e.target.value)}
+            value={status}
           >
             <option value="all">{t('common.all')}</option>
             <option value="active">{t('status.active')}</option>
             <option value="inactive">{t('status.inactive')}</option>
           </NativeSelect>
         </div>
-        <span className="ml-auto text-xs text-muted-foreground">
+        <span className="ml-auto text-muted-foreground text-xs">
           {all.length} {t('users').toLowerCase()} / {activeCount}{' '}
           {t('users.active')}
         </span>
@@ -119,23 +119,23 @@ export function UsersPage() {
                         {user.name}
                         {user.id === session?.user?.id && (
                           <Badge
-                            variant="secondary"
                             className="text-[10px]"
+                            variant="secondary"
                           >
                             Vos
                           </Badge>
                         )}
                       </div>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-muted-foreground text-xs">
                         {user.email}
                       </span>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="capitalize text-muted-foreground">
+                <TableCell className="text-muted-foreground capitalize">
                   {user.role || 'admin'}
                 </TableCell>
-                <TableCell className="text-xs text-muted-foreground">
+                <TableCell className="text-muted-foreground text-xs">
                   {user.all_projects
                     ? 'Todos'
                     : projects.data?.data
@@ -154,20 +154,20 @@ export function UsersPage() {
                     <Status value={user.active ? 'active' : 'inactive'} />
                   )}
                 </TableCell>
-                <TableCell className="text-xs text-muted-foreground">
+                <TableCell className="text-muted-foreground text-xs">
                   {dateLabel(user.created_at)}
                 </TableCell>
                 <TableCell>
                   <UserActions
-                    user={user}
                     lastActive={
                       user.active &&
                       user.role === 'admin' &&
                       user.all_projects &&
                       operatorCount === 1
                     }
-                    onReset={() => setEditor(user)}
                     onAccess={() => setAccessUser(user)}
+                    onReset={() => setEditor(user)}
+                    user={user}
                   />
                 </TableCell>
               </TableRow>
@@ -184,19 +184,19 @@ export function UsersPage() {
           )
         )}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 text-muted-foreground text-xs">
         {t('users.permissionsHint')}
       </p>
       {accessUser && (
         <UserAccessEditor
-          user={accessUser}
           onClose={() => setAccessUser(null)}
+          user={accessUser}
         />
       )}
       {editor && (
         <UserEditor
-          user={editor === 'new' ? undefined : editor}
           onClose={() => setEditor(null)}
+          user={editor === 'new' ? undefined : editor}
         />
       )}
     </>

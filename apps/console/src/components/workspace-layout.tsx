@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from '@tanstack/react-router'
-import { AppShell } from './app-shell'
 import { permissions } from '../app/permissions'
 import { useSession } from '../app/session-context'
+import { AppShell } from './app-shell'
 
 export function WorkspaceLayout() {
   return (
@@ -19,8 +19,8 @@ function PermissionGuard() {
     <Outlet />
   ) : (
     <Navigate
-      to="/"
       replace
+      to="/"
     />
   )
 }

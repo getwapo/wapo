@@ -1,4 +1,4 @@
-import { Check, CheckCheck, Clock, CircleAlert } from 'lucide-react'
+import { Check, CheckCheck, CircleAlert, Clock } from 'lucide-react'
 
 export function MessageDeliveryStatus({
   status,
@@ -20,13 +20,14 @@ export function MessageDeliveryStatus({
 
   return (
     <span
-      className={`message-delivery-status ${status === 'read' || status === 'played' ? 'is-read' : status === 'failed' ? 'is-failed' : ''}`}
       aria-label={label}
+      className={`message-delivery-status ${status === 'read' || status === 'played' ? 'is-read' : status === 'failed' ? 'is-failed' : ''}`}
+      role="img"
       title={label}
     >
       <state.Icon
-        size={13}
         aria-hidden="true"
+        size={13}
       />
       <span className="sr-only">{label}</span>
     </span>

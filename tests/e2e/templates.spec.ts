@@ -1,4 +1,4 @@
-import { test, expect, env } from './fixtures'
+import { env, expect, test } from './fixtures'
 
 test('customer and connection details list and create templates using a fake provider boundary', async ({
   page,
@@ -67,7 +67,7 @@ test('customer and connection details list and create templates using a fake pro
             data: { id: 'tpl_ui', status: 'PENDING', category: 'UTILITY' },
           },
         })
-      } else if (credentialExpired)
+      } else if (credentialExpired) {
         await route.fulfill({
           status: 409,
           json: {
@@ -78,7 +78,9 @@ test('customer and connection details list and create templates using a fake pro
             },
           },
         })
-      else await route.fulfill({ json: { data: templates } })
+      } else {
+        await route.fulfill({ json: { data: templates } })
+      }
     } else if (url.pathname.endsWith('/con_template_ui')) {
       if (request.method() === 'PATCH') {
         connectionUpdate = request.postDataJSON()
@@ -86,9 +88,11 @@ test('customer and connection details list and create templates using a fake pro
       }
 
       await route.fulfill({ json: { data: connection } })
-    } else if (url.pathname === '/v1/connections')
+    } else if (url.pathname === '/v1/connections') {
       await route.fulfill({ json: { data: [connection] } })
-    else await route.continue()
+    } else {
+      await route.continue()
+    }
   })
   await page.route('**/v1/customers/*/templates*', (route) =>
     route.fulfill({ json: { data: templates } }),
@@ -101,7 +105,7 @@ test('customer and connection details list and create templates using a fake pro
         status: 400,
         json: {
           error: {
-            code: 131030,
+            code: 131_030,
             message: '(#131030) Recipient phone number not in allowed list',
           },
         },

@@ -1,15 +1,15 @@
 ---
 import { site } from '../config'
 import { copy, type Locale } from '../i18n'
-import GitHubIcon from './GitHubIcon.astro'
-import SectionDivider from './SectionDivider.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
 import DashboardPreview from './DashboardPreview.astro'
+import GitHubIcon from './GitHubIcon.astro'
 import PixelSignal from './PixelSignal.astro'
 import PlatformVisual from './PlatformVisual.astro'
 import ProviderIcon from './ProviderIcon.astro'
+import SectionDivider from './SectionDivider.astro'
 import WapoLogo from './WapoLogo.astro'
 import WhatsAppRain from './WhatsAppRain.astro'
-import BaseLayout from '../layouts/BaseLayout.astro'
 import '../styles/home.css'
 import '../styles/landing-motion.css'
 import '../styles/section-frame.css'
@@ -23,16 +23,16 @@ const t = copy[locale]
 ---
 
 <BaseLayout
-  title={t.metaTitle}
-  description={t.metaDescription}
   bodyClass="home-page"
+  description={t.metaDescription}
   locale={locale}
   localizedHome
+  title={t.metaTitle}
 >
   <section class="hero">
     <div
-      class="pixel-background"
       aria-hidden="true"
+      class="pixel-background"
     >
     </div>
     <div class="page-shell hero-copy">
@@ -52,11 +52,11 @@ const t = copy[locale]
       </div>
       <button
         class="command-line"
-        type="button"
+        data-copied-label={t.hero.copied}
         data-copy-command
         data-copy-label={t.hero.copy}
-        data-copied-label={t.hero.copied}
         title={t.hero.command}
+        type="button"
       >
         <span>$</span><code>git clone github.com/nubea-ecomm/wapo</code><small
           >{t.hero.copy}</small
@@ -97,8 +97,8 @@ const t = copy[locale]
 
             {index === 0 && (
               <div
-                class="feature-demo messaging-demo"
                 aria-hidden="true"
+                class="feature-demo messaging-demo"
               >
                 <div class="demo-message incoming">
                   <span class="demo-avatar">N</span>
@@ -118,8 +118,8 @@ const t = copy[locale]
             )}
             {index === 1 && (
               <div
-                class="feature-demo onboarding-demo"
                 aria-hidden="true"
+                class="feature-demo onboarding-demo"
               >
                 <div class="onboarding-head">
                   <ProviderIcon name="meta" />
@@ -143,8 +143,8 @@ const t = copy[locale]
             )}
             {index === 2 && (
               <div
-                class="feature-demo templates-demo"
                 aria-hidden="true"
+                class="feature-demo templates-demo"
               >
                 <div>
                   <code>order_shipped</code>
@@ -162,8 +162,8 @@ const t = copy[locale]
             )}
             {index === 3 && (
               <div
-                class="feature-demo webhook-demo"
                 aria-hidden="true"
+                class="feature-demo webhook-demo"
               >
                 <div>
                   <i />
@@ -184,8 +184,8 @@ const t = copy[locale]
             )}
             {index === 4 && (
               <div
-                class="feature-demo inbox-demo"
                 aria-hidden="true"
+                class="feature-demo inbox-demo"
               >
                 {['Northwind', 'Acme Store', 'Atlas'].map((name, row) => (
                   <div>
@@ -205,8 +205,8 @@ const t = copy[locale]
             )}
             {index === 5 && (
               <div
-                class="feature-demo observability-demo"
                 aria-hidden="true"
+                class="feature-demo observability-demo"
               >
                 <div class="observability-top">
                   <span>
@@ -216,8 +216,9 @@ const t = copy[locale]
                   <code>30d</code>
                 </div>
                 <svg
-                  viewBox="0 0 480 150"
+                  aria-hidden="true"
                   preserveAspectRatio="none"
+                  viewBox="0 0 480 150"
                 >
                   <path
                     class="chart-grid-line"
@@ -259,8 +260,8 @@ const t = copy[locale]
     <div class="page-shell section-heading">
       <div class="section-banner">
         <span
-          class="banner-glyph"
           aria-hidden="true"
+          class="banner-glyph"
           >↗</span
         ><span>WhatsApp / API</span>
       </div>
@@ -270,8 +271,8 @@ const t = copy[locale]
     <div class="page-shell operations-grid">
       <article class="operation-card">
         <div
-          class="operation-visual connect-visual"
           aria-hidden="true"
+          class="operation-visual connect-visual"
         >
           <div class="flow-node customer-node">
             <span>N</span><small>Northwind</small>
@@ -280,8 +281,8 @@ const t = copy[locale]
           <div class="flow-node wapo-node">
             <span class="brand-image"
               ><img
-                src="/wapo-mark.png"
                 alt=""
+                src="/wapo-mark.png"
               /></span
             ><small>Wapo</small>
           </div>
@@ -301,8 +302,8 @@ const t = copy[locale]
 
       <article class="operation-card">
         <div
-          class="operation-visual delivery-visual"
           aria-hidden="true"
+          class="operation-visual delivery-visual"
         >
           <div class="delivery-command">
             <code>POST /v1/messages</code><span>202</span>
@@ -326,8 +327,8 @@ const t = copy[locale]
 
       <article class="operation-card">
         <div
-          class="operation-visual template-sync"
           aria-hidden="true"
+          class="operation-visual template-sync"
         >
           <div class="sync-header">
             <span>{t.flows.cards.templates[0]}</span><i class="sync-loader"></i>
@@ -352,8 +353,8 @@ const t = copy[locale]
 
       <article class="operation-card">
         <div
-          class="operation-visual webhook-visual"
           aria-hidden="true"
+          class="operation-visual webhook-visual"
         >
           <div class="webhook-endpoint">
             <span>message.received</span><code>200</code>
@@ -375,8 +376,8 @@ const t = copy[locale]
 
   <section
     class="api-section"
-    id="developers"
     data-reveal
+    id="developers"
   >
     <SectionDivider />
     <div class="page-shell api-grid">
@@ -391,53 +392,55 @@ const t = copy[locale]
         <div class="code-top">
           <div class="code-file">
             <span
-              class="code-language"
               aria-hidden="true"
+              class="code-language"
               >TS</span
             ><span>send-message.ts</span>
           </div>
           <button
-            type="button"
+            aria-label={t.hero.copy}
+            data-copied-label={t.hero.copied}
             data-copy-code
             data-copy-label={t.hero.copy}
-            data-copied-label={t.hero.copied}
             data-error-label={t.api.copyError}
-            aria-label={t.hero.copy}
             title={t.hero.copy}
+            type="button"
           >
             <svg
+              aria-hidden="true"
               class="copy-icon"
               viewBox="0 0 24 24"
-              aria-hidden="true"
               ><rect
-                x="8"
-                y="8"
-                width="12"
                 height="12"
                 rx="2"
+                width="12"
+                x="8"
+                y="8"
               ></rect><path
                 d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"
               ></path></svg
             >
             <svg
+              aria-hidden="true"
               class="copy-check"
               viewBox="0 0 24 24"
-              aria-hidden="true"
               ><path d="m5 12 4 4L19 6"></path></svg
             >
             <span data-copy-text>{t.hero.copy}</span>
           </button>
         </div>
         <p
+          aria-live="polite"
           class="code-feedback"
           data-copy-feedback
           role="status"
-          aria-live="polite"
         >
         </p>
+        <!-- biome-ignore lint/a11y/useSemanticElements: <pre> must keep its whitespace; role="region" names the scrollable code sample -->
         <pre
-          tabindex="0"
-          aria-label="TypeScript"><code><span class="code-line"><span class="line-number" aria-hidden="true">1</span><span class="line-code"><span class="syntax-keyword">import</span> &lbrace; <span class="syntax-type">WapoClient</span> &rbrace; <span class="syntax-keyword">from</span> <span class="syntax-string">'@nubea-ecomm/wapo-sdk'</span></span></span>
+          aria-label="TypeScript"
+          role="region"
+          tabindex="0"><code><span class="code-line"><span aria-hidden="true" class="line-number" >1</span><span class="line-code"><span class="syntax-keyword">import</span> &lbrace; <span class="syntax-type">WapoClient</span> &rbrace; <span class="syntax-keyword">from</span> <span class="syntax-string">'@nubea-ecomm/wapo-sdk'</span></span></span>
 <span class="code-line"><span class="line-number">2</span><span class="line-code" /></span>
 <span class="code-line"><span class="line-number">3</span><span class="line-code"><span class="syntax-keyword">const</span> wapo = <span class="syntax-keyword">new</span> <span class="syntax-type">WapoClient</span>(&lbrace;</span></span>
 <span class="code-line"><span class="line-number">4</span><span class="line-code">  baseUrl: process.env.<span class="syntax-property">WAPO_URL</span>!,</span></span>
@@ -468,12 +471,12 @@ const t = copy[locale]
           <pre><code>{'{\n  "status": '}<span class="syntax-string">"delivered"</span>{',\n  "provider": '}<span class="syntax-string">"meta"</span>{'\n}'}</code></pre>
         </div>
         <button
-          type="button"
           class="request-replay"
           data-replay-demo
+          type="button"
           ><svg
-            viewBox="0 0 24 24"
             aria-hidden="true"
+            viewBox="0 0 24 24"
             ><path d="m9 5 10 7-10 7V5Z"></path></svg
           >{t.api.replay}</button
         >
@@ -488,15 +491,15 @@ const t = copy[locale]
 
   <section
     class="enterprise"
-    id="security"
     data-reveal
+    id="security"
   >
     <SectionDivider />
     <div class="page-shell section-heading">
       <div class="section-banner">
         <span
-          class="banner-glyph"
           aria-hidden="true"
+          class="banner-glyph"
           >⌘</span
         ><span>{t.enterprise.label}</span>
       </div><h2>{t.enterprise.title}</h2>
@@ -536,8 +539,8 @@ const t = copy[locale]
       </div>
     </div>
     <div
-      class="page-shell closing-mark"
       aria-hidden="true"
+      class="page-shell closing-mark"
     >
       <WapoLogo />
     </div>
@@ -547,26 +550,32 @@ const t = copy[locale]
     import '../scripts/api-demo'
     import '../scripts/landing-motion'
 
-    document
-      .querySelectorAll<HTMLButtonElement>('[data-copy-command]')
-      .forEach((button) => {
-        button.addEventListener('click', async () => {
-          const command = button.querySelector('code')?.textContent ?? ''
-          const label = button.querySelector('small')
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      '[data-copy-command]',
+    )) {
+      button.addEventListener('click', async () => {
+        const command = button.querySelector('code')?.textContent ?? ''
+        const label = button.querySelector('small')
 
-          try {
-            await navigator.clipboard.writeText(command)
-            if (label)
-              label.textContent = button.dataset.copiedLabel ?? 'Copied'
-            button.classList.add('is-copied')
-            window.setTimeout(() => {
-              if (label) label.textContent = button.dataset.copyLabel ?? 'Copy'
-              button.classList.remove('is-copied')
-            }, 1600)
-          } catch {
-            // Clipboard access can be unavailable outside HTTPS.
+        try {
+          await navigator.clipboard.writeText(command)
+
+          if (label) {
+            label.textContent = button.dataset.copiedLabel ?? 'Copied'
           }
-        })
+
+          button.classList.add('is-copied')
+          window.setTimeout(() => {
+            if (label) {
+              label.textContent = button.dataset.copyLabel ?? 'Copy'
+            }
+
+            button.classList.remove('is-copied')
+          }, 1600)
+        } catch {
+          // Clipboard access can be unavailable outside HTTPS.
+        }
       })
+    }
   </script>
 </BaseLayout>

@@ -1,9 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { TenantPicker } from './tenant-picker'
-import { BookOpen, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
-import { useSession } from '../app/session-context'
-import { useI18n } from '../app/i18n'
-import { WorkspaceNavigation } from './workspace-navigation'
 import { Button } from '@wapo/ui/button'
 import {
   Tooltip,
@@ -11,7 +6,12 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@wapo/ui/tooltip'
+import { BookOpen, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
+import { useI18n } from '../app/i18n'
+import { useSession } from '../app/session-context'
+import { TenantPicker } from './tenant-picker'
 import { WapoLogo } from './wapo-logo'
+import { WorkspaceNavigation } from './workspace-navigation'
 
 export function WorkspaceSidebar({
   onSearch,
@@ -34,25 +34,25 @@ export function WorkspaceSidebar({
     <TooltipProvider delayDuration={250}>
       <div className="sidebar-brand-row">
         <Link
+          aria-label="Wapo console"
           className="brand"
           to="/"
-          aria-label="Wapo console"
         >
           <WapoLogo className="brand-full" />
           <WapoLogo
-            compact
             className="brand-compact"
+            compact
           />
         </Link>
         {onCollapsedChange && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="ghost"
-                size="icon-sm"
+                aria-label={collapseLabel}
                 className="sidebar-collapse-trigger"
                 onClick={() => onCollapsedChange(!collapsed)}
-                aria-label={collapseLabel}
+                size="icon-sm"
+                variant="ghost"
               >
                 {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
               </Button>
@@ -65,9 +65,9 @@ export function WorkspaceSidebar({
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
-            variant="outline"
             className="navigation-search-trigger"
             onClick={onSearch}
+            variant="outline"
           >
             <Search />
             <span>{t('search')}</span>
@@ -79,21 +79,21 @@ export function WorkspaceSidebar({
         )}
       </Tooltip>
       <WorkspaceNavigation
-        onNavigate={onNavigate}
         collapsed={collapsed}
+        onNavigate={onNavigate}
       />
       <div className="sidebar-bottom">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              variant="ghost"
               asChild
               className="sidebar-docs text-muted-foreground"
+              variant="ghost"
             >
               <a
                 href={`${session?.url}/docs`}
-                target="_blank"
                 rel="noreferrer"
+                target="_blank"
               >
                 <BookOpen /> <span>{t('documentation')}</span>
               </a>

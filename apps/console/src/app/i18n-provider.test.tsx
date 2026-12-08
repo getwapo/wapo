@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { I18nProvider } from './i18n-provider'
 import { useI18n } from './i18n'
+import { I18nProvider } from './i18n-provider'
 import { SessionContext, type SessionContextValue } from './session-context'
 
 function Probe() {

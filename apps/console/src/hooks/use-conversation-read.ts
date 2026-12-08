@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react'
-import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import type { Conversation, Page } from '@nubea-ecomm/wapo-sdk'
+import { type InfiniteData, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 import { useSession } from '../app/session-context'
+
+const conversationListPath = /^\/v1\/conversations(?:\?|$)/
 
 export function useConversationRead(
   id: string,
@@ -18,15 +20,14 @@ export function useConversationRead(
   useEffect(() => {
     const mark = async () => {
       if (
-        !loaded ||
-        !message ||
-        !conversation?.has_unread ||
+        !(loaded && message && conversation?.has_unread) ||
         busy.current ||
         marked.current === message ||
         document.visibilityState !== 'visible' ||
         !document.hasFocus()
-      )
+      ) {
         return
+      }
 
       busy.current = true
 
@@ -53,7 +54,7 @@ export function useConversationRead(
             predicate: (query) =>
               query.queryKey[0] === session?.id &&
               query.queryKey[2] === 'pages' &&
-              /^\/v1\/conversations(?:\?|$)/.test(String(query.queryKey[1])),
+              conversationListPath.test(String(query.queryKey[1])),
           },
           (old) =>
             old && {

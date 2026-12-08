@@ -1,34 +1,34 @@
-import { ProjectAvatar } from '../components/project-avatar'
-import { useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
-import { Plus, Search } from 'lucide-react'
 import type { Page, Project } from '@nubea-ecomm/wapo-sdk'
-import { useSession } from '../app/session-context'
-import { useApi } from '../hooks/use-api'
-import {
-  PageHeader,
-  ErrorNotice,
-  Empty,
-  Loading,
-  Status,
-} from '../components/ui'
-import { Input } from '@wapo/ui/input'
-import { Button } from '@wapo/ui/button'
+import { useNavigate } from '@tanstack/react-router'
 import { Badge } from '@wapo/ui/badge'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
 import { NativeSelect } from '@wapo/ui/native-select'
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@wapo/ui/table'
-import { TenantEditor } from '../components/tenant-editor'
-import { TenantActions } from '../components/tenant-actions'
-import { dateLabel } from '../lib/message-format'
+import { Plus, Search } from 'lucide-react'
+import { useState } from 'react'
 import { useI18n } from '../app/i18n'
 import { permissions } from '../app/permissions'
+import { useSession } from '../app/session-context'
+import { ProjectAvatar } from '../components/project-avatar'
+import { TenantActions } from '../components/tenant-actions'
+import { TenantEditor } from '../components/tenant-editor'
+import {
+  Empty,
+  ErrorNotice,
+  Loading,
+  PageHeader,
+  Status,
+} from '../components/ui'
+import { useApi } from '../hooks/use-api'
+import { dateLabel } from '../lib/message-format'
 
 export function TenantsPage() {
   const { t } = useI18n()
@@ -55,46 +55,47 @@ export function TenantsPage() {
     void navigate({ to: '/' })
   }
 
-  if (session?.role !== 'operator')
+  if (session?.role !== 'operator') {
     return <Empty title="Acceso de administrador requerido" />
+  }
 
   return (
     <>
       <PageHeader
-        title={t('projects')}
-        description={t('projects.description')}
-        readOnlyAction
         action={
           <Button onClick={() => setEditor('new')}>
             <Plus />
             {t('projects.new')}
           </Button>
         }
+        description={t('projects.description')}
+        readOnlyAction
+        title={t('projects')}
       />
       <ErrorNotice error={tenants.error} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
           <Input
             aria-label={t('projects.search')}
-            placeholder={t('projects.searchPlaceholder')}
             className="pl-9"
-            value={search}
             onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('projects.searchPlaceholder')}
+            value={search}
           />
         </div>
         <div className="w-40">
           <NativeSelect
             aria-label={t('projects.filterStatus')}
-            value={status}
             onChange={(event) => setStatus(event.target.value)}
+            value={status}
           >
             <option value="all">{t('common.all')}</option>
             <option value="active">{t('projects.active')}</option>
             <option value="suspended">{t('projects.suspended')}</option>
           </NativeSelect>
         </div>
-        <span className="ml-auto text-xs text-muted-foreground">
+        <span className="ml-auto text-muted-foreground text-xs">
           {all.length} {t('projects').toLowerCase()} /{' '}
           {all.filter((tenant) => tenant.status === 'active').length}{' '}
           {t('projects.active').toLowerCase()}
@@ -119,22 +120,23 @@ export function TenantsPage() {
                 <TableCell className="py-3 pl-4">
                   <div className="flex items-center gap-3">
                     <ProjectAvatar
-                      name={tenant.name}
                       logoUrl={tenant.logo_url}
+                      name={tenant.name}
                     />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <button
-                          className="text-left text-sm font-medium text-foreground hover:underline disabled:no-underline"
+                          className="text-left font-medium text-foreground text-sm hover:underline disabled:no-underline"
                           disabled={tenant.status !== 'active'}
                           onClick={() => openTenant(tenant)}
+                          type="button"
                         >
                           {tenant.name}
                         </button>
                         {session?.tenantId === tenant.id && (
                           <Badge
-                            variant="secondary"
                             className="text-[10px]"
+                            variant="secondary"
                           >
                             {t('common.current')}
                           </Badge>
@@ -149,29 +151,29 @@ export function TenantsPage() {
                 <TableCell>
                   <Status value={tenant.status} />
                 </TableCell>
-                <TableCell className="tabular-nums text-muted-foreground">
+                <TableCell className="text-muted-foreground tabular-nums">
                   {tenant.active_keys ?? 0}
                 </TableCell>
-                <TableCell className="text-xs text-muted-foreground">
+                <TableCell className="text-muted-foreground text-xs">
                   {dateLabel(tenant.created_at)}
                 </TableCell>
                 <TableCell>
                   {permissions(session).canManagePlatform ? (
                     <TenantActions
-                      tenant={tenant}
-                      onOpen={() => openTenant(tenant)}
-                      onRename={() => setEditor(tenant)}
                       onConfigure={() => {
                         selectTenant(tenant.id, tenant.name)
                         void navigate({ to: '/settings' })
                       }}
+                      onOpen={() => openTenant(tenant)}
+                      onRename={() => setEditor(tenant)}
+                      tenant={tenant}
                     />
                   ) : (
                     <Button
-                      size="sm"
-                      variant="ghost"
                       disabled={tenant.status !== 'active'}
                       onClick={() => openTenant(tenant)}
+                      size="sm"
+                      variant="ghost"
                     >
                       Abrir
                     </Button>
@@ -194,8 +196,8 @@ export function TenantsPage() {
       {editor && (
         <TenantEditor
           key={editor === 'new' ? 'new' : editor.id}
-          tenant={editor === 'new' ? undefined : editor}
           onClose={() => setEditor(null)}
+          tenant={editor === 'new' ? undefined : editor}
         />
       )}
     </>

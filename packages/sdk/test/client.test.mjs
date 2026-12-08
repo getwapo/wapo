@@ -1,5 +1,5 @@
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { test } from 'node:test'
 import { WapoClient, WapoError } from '../dist/index.js'
 
 test('send uses stable idempotency key, bounded request and project authentication', async () => {
@@ -32,7 +32,7 @@ test('typed errors preserve status without automatic retries', async () => {
     baseUrl: 'https://wapo.example',
     apiKey: 'key',
     fetch: async () => {
-      calls++
+      calls += 1
 
       return Response.json(
         { error: { code: 'send_unresolved' } },
