@@ -10,6 +10,17 @@
       "include-v-in-tag": true,
       "changelog-path": "CHANGELOG.md",
       "pull-request-title-pattern": "chore${scope}: release ${component} ${version}"
+    },
+    ".": {
+      "release-type": "node",
+      "package-name": "wapo",
+      "component": "wapo",
+      "include-component-in-tag": true,
+      "include-v-in-tag": true,
+      "exclude-paths": ["packages/sdk"],
+      "changelog-path": "CHANGELOG.md",
+      "pull-request-title-pattern": "chore${scope}: release ${component} ${version}"
     }
-  }
+  },
+  "separate-pull-requests": true
 }
