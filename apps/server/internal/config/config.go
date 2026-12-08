@@ -1,7 +1,6 @@
 package config
 
 import (
-	"encoding/base64"
 	"fmt"
 	"math"
 	"net/mail"
@@ -122,10 +121,8 @@ func Load() (Config, error) {
 
 	c.DBMaxConns, c.DBMinConns = int32(maxConns), int32(minConns)
 
-	c.EncryptionKey, err = base64.StdEncoding.DecodeString(os.Getenv("ENCRYPTION_KEY"))
-
-	if err != nil || len(c.EncryptionKey) != 32 {
-		return c, fmt.Errorf("ENCRYPTION_KEY must be 32 random bytes encoded as base64")
+	if c.EncryptionKey, err = ParseEncryptionKey(os.Getenv("ENCRYPTION_KEY")); err != nil {
+		return c, fmt.Errorf("ENCRYPTION_KEY %w", err)
 	}
 
 	if c.AdminKey != "" && len(c.AdminKey) < 32 {

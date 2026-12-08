@@ -98,6 +98,9 @@ rotate it without exposing plaintext:
 1. Stop every API and worker replica.
 2. Create and verify a database backup.
 3. Keep the current `ENCRYPTION_KEY` configured and generate a new 32-byte key.
+   Both variables accept base64 (32 bytes), 64 hex characters or a random
+   passphrase of at least 43 characters (derived with HKDF-SHA256), so platform
+   secret generators that emit only alphanumeric text can be used directly.
 4. Run the atomic rotation command.
 5. Replace `ENCRYPTION_KEY` with the new value and remove `NEW_ENCRYPTION_KEY`.
 6. Restart all replicas and validate connection health and webhook delivery.

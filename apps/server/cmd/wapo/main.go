@@ -77,11 +77,9 @@ func run() error {
 	}
 
 	if len(os.Args) > 1 && os.Args[1] == "rotate-encryption-key" {
-		encoded := os.Getenv("NEW_ENCRYPTION_KEY")
-		key, decodeErr := base64.StdEncoding.DecodeString(encoded)
-
-		if decodeErr != nil || len(key) != 32 {
-			return fmt.Errorf("NEW_ENCRYPTION_KEY must be a base64-encoded 32-byte key")
+		key, decodeErr := config.ParseEncryptionKey(os.Getenv("NEW_ENCRYPTION_KEY"))
+		if decodeErr != nil {
+			return fmt.Errorf("NEW_ENCRYPTION_KEY %w", decodeErr)
 		}
 
 		count, rotateErr := s.RotateEncryptionKey(ctx, key)
