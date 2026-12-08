@@ -1,5 +1,5 @@
 import { WebhookSubscriptions } from '../components/webhook-subscriptions'
-import { Button } from '../components/ui/button'
+import { Button } from '@wapo/ui/button'
 import {
   Table,
   TableHeader,
@@ -7,7 +7,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '../components/ui/table'
+} from '@wapo/ui/table'
 import { usePaged } from '../hooks/use-paged'
 import { LoadMore } from '../components/ui'
 import { useState } from 'react'

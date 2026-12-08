@@ -6,7 +6,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetDescription,
-} from './ui/sheet'
+} from '@wapo/ui/sheet'
 import { Loading, ErrorNotice } from './ui'
 import { CopyCode } from './copy-code'
 import { LogSource } from './log-presentation'

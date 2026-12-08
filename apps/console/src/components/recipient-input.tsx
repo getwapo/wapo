@@ -1,6 +1,6 @@
 import { useId, useState, type ChangeEvent, type KeyboardEvent } from 'react'
 import { X } from 'lucide-react'
-import { Badge } from './ui/badge'
+import { Badge } from '@wapo/ui/badge'
 import { useI18n } from '../app/i18n'
 
 const emailPattern = /^[^\s@,]+@[^\s@,]+$/

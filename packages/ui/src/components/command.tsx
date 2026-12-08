@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Command as CommandPrimitive } from 'cmdk'
-import { cn } from '@/lib/utils'
+import { cn } from '@wapo/ui/lib/utils'
 import { SearchIcon } from 'lucide-react'
 import {
   Dialog,
@@ -8,7 +8,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
+} from '@wapo/ui/dialog'
 
 function Command({
   className,

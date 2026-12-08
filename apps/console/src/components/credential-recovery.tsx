@@ -6,7 +6,7 @@ import { permissions } from '../app/permissions'
 import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
 import { SetupLinkResult } from './setup-link-result'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 
 export function CredentialRecovery({ connection }: { connection: Connection }) {
   const { client, session } = useSession()

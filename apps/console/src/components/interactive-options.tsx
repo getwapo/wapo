@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react'
 import type { InteractiveDraft } from '../lib/interactive-message'
-import { Button } from './ui/button'
-import { Input } from './ui/input'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
 import { Field } from './ui'
 
 export function InteractiveOptions({

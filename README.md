@@ -247,8 +247,10 @@ technical API keys are never persisted. The server still expires sessions after
 12 hours.
 
 The console uses shadcn/ui (New York / neutral), Radix primitives and Tailwind
-CSS v4. Components live in `apps/console/src/components/ui`; add them using
-`bunx shadcn@latest add <component>` from `apps/console`. Activity charts use
+CSS v4. Shared primitives live in the `@wapo/ui` package (`packages/ui/src/components`)
+and are imported as `@wapo/ui/<component>` (`cn` from `@wapo/ui/lib/utils`). Add one
+with `bunx shadcn@latest add <component>` from `packages/ui`; if the CLI emits
+`import { cn } from "cn"`, point it at `@wapo/ui/lib/utils`. Activity charts use
 Recharts through the shadcn Chart component and load separately from the console.
 
 The login asks only for email and password. Set the initial administrator with

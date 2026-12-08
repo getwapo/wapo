@@ -6,8 +6,8 @@ import { useSession } from '../app/session-context'
 import { useAction, useApi } from '../hooks/use-api'
 import { FormDialog } from './form-dialog'
 import { Field, ErrorNotice, Loading } from './ui'
-import { Input } from './ui/input'
-import { Button } from './ui/button'
+import { Input } from '@wapo/ui/input'
+import { Button } from '@wapo/ui/button'
 
 export function UserEditor({
   user,

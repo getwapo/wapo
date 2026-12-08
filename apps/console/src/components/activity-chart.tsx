@@ -6,7 +6,7 @@ import {
   ChartLegend,
   ChartLegendContent,
   type ChartConfig,
-} from './ui/chart'
+} from '@wapo/ui/chart'
 
 export interface ActivityPoint {
   day: string

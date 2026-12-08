@@ -3,7 +3,7 @@ import { useSession } from '../app/session-context'
 import { useAction, useApi } from '../hooks/use-api'
 import { ErrorNotice, Field, Loading } from './ui'
 import { PasswordInput } from './password-input'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import { Monitor } from 'lucide-react'
 import { useI18n } from '../app/i18n'
 

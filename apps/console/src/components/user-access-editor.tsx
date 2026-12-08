@@ -5,7 +5,7 @@ import { useAction } from '../hooks/use-api'
 import { FormDialog } from './form-dialog'
 import { UserAccessFields, type UserAccessValue } from './user-access-fields'
 import { ErrorNotice } from './ui'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 
 export function UserAccessEditor({
   user,

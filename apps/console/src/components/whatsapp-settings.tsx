@@ -7,7 +7,7 @@ import { Link } from '@tanstack/react-router'
 import { useSession } from '../app/session-context'
 import { useApi } from '../hooks/use-api'
 import { Panel, ErrorNotice, Loading, Status } from './ui'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import { CopyCode } from './copy-code'
 
 const credentials = [

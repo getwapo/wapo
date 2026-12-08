@@ -2,8 +2,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { permissions } from '../app/permissions'
 import { ResourceActions } from '../components/resource-actions'
 import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
-import { Input } from '../components/ui/input'
-import { Button } from '../components/ui/button'
+import { Input } from '@wapo/ui/input'
+import { Button } from '@wapo/ui/button'
 import {
   Table,
   TableHeader,
@@ -11,7 +11,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '../components/ui/table'
+} from '@wapo/ui/table'
 import { usePaged } from '../hooks/use-paged'
 import { LoadMore } from '../components/ui'
 import { useState } from 'react'

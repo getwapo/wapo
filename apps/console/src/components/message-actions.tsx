@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { CornerUpLeft, SmilePlus, Trash2, LoaderCircle } from 'lucide-react'
 import type { Message } from '@nubea-ecomm/wapo-sdk'
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
-import { Button } from './ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@wapo/ui/popover'
+import { Button } from '@wapo/ui/button'
 import { ErrorNotice } from './ui'
 
 const emojis = [

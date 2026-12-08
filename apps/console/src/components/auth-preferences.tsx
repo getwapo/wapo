@@ -11,7 +11,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from './ui/dropdown-menu'
+} from '@wapo/ui/dropdown-menu'
 import { ErrorNotice } from './ui'
 
 export function AuthPreferences() {

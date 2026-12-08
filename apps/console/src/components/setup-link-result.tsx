@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Copy, ExternalLink, Link2 } from 'lucide-react'
-import { Button } from './ui/button'
-import { Input } from './ui/input'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
 
 export function SetupLinkResult({ url }: { url: string }) {
   const [copied, setCopied] = useState(false)

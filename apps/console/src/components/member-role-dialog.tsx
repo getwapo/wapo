@@ -5,8 +5,8 @@ import { useAction } from '../hooks/use-api'
 import { teamRoles, type TeamMember } from '../lib/team'
 import { FormDialog } from './form-dialog'
 import { ErrorNotice, Field } from './ui'
-import { Button } from './ui/button'
-import { SelectField } from './ui/select-field'
+import { Button } from '@wapo/ui/button'
+import { SelectField } from '@wapo/ui/select-field'
 
 export function MemberRoleDialog({
   member,

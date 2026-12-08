@@ -9,7 +9,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from './ui/table'
+} from '@wapo/ui/table'
 
 export function WebhookSubscriptions({
   hooks,

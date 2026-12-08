@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentProps } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
-import { Input } from './ui/input'
+import { Input } from '@wapo/ui/input'
 import { useI18n } from '../app/i18n'
 import { passwordBytes, passwordScore } from '../lib/password-strength'
 

@@ -8,8 +8,8 @@ import { CustomerOnboarding } from './customer-onboarding'
 import { ManualConnectionEditor } from './manual-connection-editor'
 import { WhatsAppIcon } from './icons/whatsapp-icon'
 import { ErrorNotice, Field } from './ui'
-import { NativeSelect } from './ui/native-select'
-import { Button } from './ui/button'
+import { NativeSelect } from '@wapo/ui/native-select'
+import { Button } from '@wapo/ui/button'
 
 export function ConnectionEditor({ onClose }: { onClose: () => void }) {
   const [manual, setManual] = useState(false)

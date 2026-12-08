@@ -5,9 +5,9 @@ import { useAction } from '../hooks/use-api'
 import { teamRoles } from '../lib/team'
 import { FormDialog } from './form-dialog'
 import { ErrorNotice, Field } from './ui'
-import { Button } from './ui/button'
-import { Input } from './ui/input'
-import { SelectField } from './ui/select-field'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { SelectField } from '@wapo/ui/select-field'
 
 export function InviteMemberDialog({
   onClose,

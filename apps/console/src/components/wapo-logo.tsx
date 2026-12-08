@@ -1,4 +1,4 @@
-import { cn } from '../lib/utils'
+import { cn } from '@wapo/ui/lib/utils'
 
 const glyphs = {
   W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],

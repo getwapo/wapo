@@ -5,6 +5,8 @@ COPY apps/console/package.json apps/console/package.json
 COPY apps/server/package.json apps/server/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY packages/sdk/package.json packages/sdk/package.json
+COPY packages/tsconfig/package.json packages/tsconfig/package.json
+COPY packages/ui/package.json packages/ui/package.json
 COPY scripts/copy-docs-assets.mjs scripts/copy-docs-assets.mjs
 RUN bun install --frozen-lockfile
 FROM golang:1.26-alpine AS build

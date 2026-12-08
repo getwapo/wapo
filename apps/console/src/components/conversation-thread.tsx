@@ -8,8 +8,8 @@ import {
   UserRound,
 } from 'lucide-react'
 import { permissions } from '../app/permissions'
-import { Input } from './ui/input'
-import { Button } from './ui/button'
+import { Input } from '@wapo/ui/input'
+import { Button } from '@wapo/ui/button'
 import { useSession } from '../app/session-context'
 import { useApi, useAction } from '../hooks/use-api'
 import { usePaged } from '../hooks/use-paged'
@@ -21,7 +21,7 @@ import { MessageTimeline } from './message-timeline'
 import { useConversationReply } from '../hooks/use-conversation-reply'
 import { WhatsAppIcon } from './icons/whatsapp-icon'
 import { TemplateSendDialog } from './template-send-dialog'
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@wapo/ui/popover'
 
 export function ConversationThread({
   id,

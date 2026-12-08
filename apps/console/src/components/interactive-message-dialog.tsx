@@ -14,10 +14,10 @@ import {
 } from '../lib/interactive-message'
 import { FormDialog } from './form-dialog'
 import { Field, ErrorNotice } from './ui'
-import { Button } from './ui/button'
-import { Input } from './ui/input'
-import { Textarea } from './ui/textarea'
-import { NativeSelect } from './ui/native-select'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { Textarea } from '@wapo/ui/textarea'
+import { NativeSelect } from '@wapo/ui/native-select'
 import { InteractiveOptions } from './interactive-options'
 
 const kinds = [

@@ -6,7 +6,7 @@ import { useSession } from '../app/session-context'
 import { useI18n } from '../app/i18n'
 import { ProfileDialog } from './profile-dialog'
 import { nextAvatarVariant } from '../lib/avatar'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from './ui/dropdown-menu'
+} from '@wapo/ui/dropdown-menu'
 
 export function AccountMenu() {
   const { session, disconnect, updateProfile } = useSession()

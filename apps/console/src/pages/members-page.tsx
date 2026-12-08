@@ -10,10 +10,10 @@ import {
   Loading,
   Status,
 } from '../components/ui'
-import { Input } from '../components/ui/input'
-import { Button } from '../components/ui/button'
-import { Badge } from '../components/ui/badge'
-import { SelectField } from '../components/ui/select-field'
+import { Input } from '@wapo/ui/input'
+import { Button } from '@wapo/ui/button'
+import { Badge } from '@wapo/ui/badge'
+import { SelectField } from '@wapo/ui/select-field'
 import {
   Table,
   TableHeader,
@@ -21,7 +21,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '../components/ui/table'
+} from '@wapo/ui/table'
 import { UserAvatar } from '../components/user-avatar'
 import { InviteMemberDialog } from '../components/invite-member-dialog'
 import { MemberRoleDialog } from '../components/member-role-dialog'

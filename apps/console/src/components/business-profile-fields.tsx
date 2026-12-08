@@ -1,9 +1,9 @@
 import { Store } from 'lucide-react'
 import type { BusinessProfile, BusinessVertical } from '@nubea-ecomm/wapo-sdk'
 import { useI18n } from '../app/i18n'
-import { Input } from './ui/input'
-import { NativeSelect } from './ui/native-select'
-import { Textarea } from './ui/textarea'
+import { Input } from '@wapo/ui/input'
+import { NativeSelect } from '@wapo/ui/native-select'
+import { Textarea } from '@wapo/ui/textarea'
 import { Field, Panel } from './ui'
 import {
   businessVerticalLabel,

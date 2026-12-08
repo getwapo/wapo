@@ -2,8 +2,8 @@ import type { Page, Project, UserRole } from '@nubea-ecomm/wapo-sdk'
 import { useState } from 'react'
 import { useApi } from '../hooks/use-api'
 import { Field, ErrorNotice, Loading } from './ui'
-import { NativeSelect } from './ui/native-select'
-import { Input } from './ui/input'
+import { NativeSelect } from '@wapo/ui/native-select'
+import { Input } from '@wapo/ui/input'
 import { ProjectAvatar } from './project-avatar'
 
 export interface UserAccessValue {

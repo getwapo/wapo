@@ -6,7 +6,7 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-} from './ui/card'
+} from '@wapo/ui/card'
 import { WapoLogo } from './wapo-logo'
 import { AuthPreferences } from './auth-preferences'
 

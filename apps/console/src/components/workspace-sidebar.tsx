@@ -4,13 +4,13 @@ import { BookOpen, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
 import { useSession } from '../app/session-context'
 import { useI18n } from '../app/i18n'
 import { WorkspaceNavigation } from './workspace-navigation'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from './ui/tooltip'
+} from '@wapo/ui/tooltip'
 import { WapoLogo } from './wapo-logo'
 
 export function WorkspaceSidebar({

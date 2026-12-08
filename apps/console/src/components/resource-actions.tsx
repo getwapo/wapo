@@ -3,14 +3,14 @@ import { permissions } from '../app/permissions'
 import { ErrorNotice } from './ui'
 import { useState, type ReactNode } from 'react'
 import { MoreHorizontal, Trash2 } from 'lucide-react'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from './ui/dropdown-menu'
+} from '@wapo/ui/dropdown-menu'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -20,7 +20,7 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from './ui/alert-dialog'
+} from '@wapo/ui/alert-dialog'
 
 export function ResourceActions({
   name,

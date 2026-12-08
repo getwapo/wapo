@@ -17,9 +17,9 @@ import {
 } from '../lib/template-message'
 import { FormDialog } from './form-dialog'
 import { ErrorNotice, Field, Loading, Status } from './ui'
-import { Button } from './ui/button'
-import { Input } from './ui/input'
-import { NativeSelect } from './ui/native-select'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { NativeSelect } from '@wapo/ui/native-select'
 
 export function TemplateSendDialog({
   connection,

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import type { Project } from '@nubea-ecomm/wapo-sdk'
 import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
-import { Input } from './ui/input'
-import { Label } from './ui/label'
+import { Input } from '@wapo/ui/input'
+import { Label } from '@wapo/ui/label'
 import { ErrorNotice } from './ui'
 import {
   AlertDialog,
@@ -14,7 +14,7 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from './ui/alert-dialog'
+} from '@wapo/ui/alert-dialog'
 
 export function TenantDeleteDialog({
   tenant,

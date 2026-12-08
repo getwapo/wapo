@@ -3,9 +3,14 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { navigation, navigationLabel } from '../app/navigation'
 import { useSession } from '../app/session-context'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog'
-import { Input } from './ui/input'
-import { Button } from './ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@wapo/ui/dialog'
+import { Input } from '@wapo/ui/input'
+import { Button } from '@wapo/ui/button'
 import { useI18n } from '../app/i18n'
 
 export function NavigationSearch({

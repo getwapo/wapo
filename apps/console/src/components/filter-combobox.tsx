@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { Check, ChevronsUpDown } from 'lucide-react'
-import { Button } from './ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
+import { Button } from '@wapo/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@wapo/ui/popover'
 import {
   Command,
   CommandEmpty,
@@ -9,7 +9,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from './ui/command'
+} from '@wapo/ui/command'
 
 export interface FilterOption {
   value: string

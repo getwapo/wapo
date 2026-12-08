@@ -19,10 +19,10 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from './ui/alert-dialog'
-import { Card } from './ui/card'
-import { Label } from './ui/label'
-import { Button } from './ui/button'
+} from '@wapo/ui/alert-dialog'
+import { Card } from '@wapo/ui/card'
+import { Label } from '@wapo/ui/label'
+import { Button } from '@wapo/ui/button'
 import { useI18n } from '../app/i18n'
 
 export { Status } from './status'

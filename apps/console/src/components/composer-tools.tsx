@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import type { useVoiceRecorder } from '../hooks/use-voice-recorder'
 import { mediaAccept } from '../lib/chat-media'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 
 export function ComposerTools({
   blocked,

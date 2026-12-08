@@ -3,7 +3,7 @@ import { useI18n, type Language } from '../app/i18n'
 import { useTheme } from '../app/theme-context'
 import type { ThemePreference } from '../app/browser-preferences'
 import { ErrorNotice, Field } from './ui'
-import { NativeSelect } from './ui/native-select'
+import { NativeSelect } from '@wapo/ui/native-select'
 
 export function PreferenceControls() {
   const { language, setLanguage, t } = useI18n()

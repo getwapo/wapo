@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import { ErrorNotice } from './ui'
 import {
   DropdownMenu,
@@ -18,7 +18,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from './ui/dropdown-menu'
+} from '@wapo/ui/dropdown-menu'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -28,7 +28,7 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from './ui/alert-dialog'
+} from '@wapo/ui/alert-dialog'
 
 export function UserActions({
   user,

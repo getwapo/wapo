@@ -12,16 +12,16 @@ import {
   Loading,
   PageHeader,
 } from '../components/ui'
-import { Button } from '../components/ui/button'
-import { Input } from '../components/ui/input'
-import { NativeSelect } from '../components/ui/native-select'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { NativeSelect } from '@wapo/ui/native-select'
 import {
   Table,
   TableBody,
   TableHead,
   TableHeader,
   TableRow,
-} from '../components/ui/table'
+} from '@wapo/ui/table'
 import { useSession } from '../app/session-context'
 import { useI18n } from '../app/i18n'
 

@@ -9,9 +9,9 @@ import {
   Loading,
   LoadMore,
 } from '../components/ui'
-import { Button } from '../components/ui/button'
-import { Input } from '../components/ui/input'
-import { NativeSelect } from '../components/ui/native-select'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { NativeSelect } from '@wapo/ui/native-select'
 import {
   Table,
   TableHeader,
@@ -19,7 +19,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '../components/ui/table'
+} from '@wapo/ui/table'
 import { LogDetail } from '../components/log-detail'
 import { useI18n } from '../app/i18n'
 import { currentLocale } from '../lib/locale'

@@ -43,6 +43,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
+    "@wapo/tsconfig": "workspace:*",
     "typescript": "~5.9.3"
   }
 }

@@ -1,4 +1,4 @@
-import { Badge } from './ui/badge'
+import { Badge } from '@wapo/ui/badge'
 import { useI18n, type MessageKey } from '../app/i18n'
 
 const statusKeys: Record<string, MessageKey> = {

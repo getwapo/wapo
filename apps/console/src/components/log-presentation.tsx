@@ -1,5 +1,5 @@
 import { logSources } from '../lib/logs'
-import { Badge } from './ui/badge'
+import { Badge } from '@wapo/ui/badge'
 
 export function LogSource({ source }: { source: string }) {
   const item = logSources.find((item) => item.id === source)

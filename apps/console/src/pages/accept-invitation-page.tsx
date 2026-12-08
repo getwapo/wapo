@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { AuthLayout } from '../components/auth-layout'
 import { ErrorNotice, Field } from '../components/ui'
 import { PasswordInput } from '../components/password-input'
-import { Button } from '../components/ui/button'
+import { Button } from '@wapo/ui/button'
 import { useI18n } from '../app/i18n'
 
 type Invitation = { name: string; email: string; expires_at: string }

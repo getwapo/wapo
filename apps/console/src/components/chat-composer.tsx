@@ -9,8 +9,8 @@ import {
   type UploadedMedia,
 } from '../lib/chat-media'
 import { dateLabel } from '../lib/message-format'
-import { Button } from './ui/button'
-import { Textarea } from './ui/textarea'
+import { Button } from '@wapo/ui/button'
+import { Textarea } from '@wapo/ui/textarea'
 import { ErrorNotice } from './ui'
 import { InteractiveMessageDialog } from './interactive-message-dialog'
 import { ComposerTools } from './composer-tools'

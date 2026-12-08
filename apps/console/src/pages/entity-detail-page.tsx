@@ -15,8 +15,8 @@ import {
   Status,
   LoadMore,
 } from '../components/ui'
-import { Button } from '../components/ui/button'
-import { NativeSelect } from '../components/ui/native-select'
+import { Button } from '@wapo/ui/button'
+import { NativeSelect } from '@wapo/ui/native-select'
 import { WhatsAppIcon } from '../components/icons/whatsapp-icon'
 import { TemplateList } from '../components/template-list'
 import { useI18n } from '../app/i18n'

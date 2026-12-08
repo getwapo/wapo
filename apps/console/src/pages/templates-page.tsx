@@ -8,7 +8,7 @@ import {
   Empty,
   LoadMore,
 } from '../components/ui'
-import { NativeSelect } from '../components/ui/native-select'
+import { NativeSelect } from '@wapo/ui/native-select'
 import { TemplateList } from '../components/template-list'
 import { useI18n } from '../app/i18n'
 

@@ -11,7 +11,7 @@ import { useSession } from '../app/session-context'
 import { permissions } from '../app/permissions'
 import { useApi, useAction } from '../hooks/use-api'
 import { Panel, Loading, ErrorNotice } from './ui'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import { dateLabel } from '../lib/message-format'
 
 interface Check {

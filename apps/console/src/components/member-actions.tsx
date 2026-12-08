@@ -4,7 +4,7 @@ import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
 import type { TeamMember } from '../lib/team'
 import { useState } from 'react'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import { ErrorNotice } from './ui'
 import {
   DropdownMenu,
@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from './ui/dropdown-menu'
+} from '@wapo/ui/dropdown-menu'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,7 +22,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from './ui/alert-dialog'
+} from '@wapo/ui/alert-dialog'
 
 export function MemberActions({
   member,

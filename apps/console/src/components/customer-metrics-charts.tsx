@@ -2,7 +2,11 @@ import { BarChart, Bar, CartesianGrid, XAxis, YAxis } from 'recharts'
 import type { CustomerMetricsData } from './customer-metrics'
 import { ActivityChart } from './activity-chart'
 import { Panel, Empty } from './ui'
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from './ui/chart'
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@wapo/ui/chart'
 
 export default function CustomerMetricsCharts({
   data,

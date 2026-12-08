@@ -1,4 +1,4 @@
-import { Skeleton } from './ui/skeleton'
+import { Skeleton } from '@wapo/ui/skeleton'
 import { ConversationListSkeleton } from './conversation-list-skeleton'
 import { ChatLoader } from './chat-loader'
 

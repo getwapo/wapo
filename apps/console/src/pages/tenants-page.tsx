@@ -12,10 +12,10 @@ import {
   Loading,
   Status,
 } from '../components/ui'
-import { Input } from '../components/ui/input'
-import { Button } from '../components/ui/button'
-import { Badge } from '../components/ui/badge'
-import { NativeSelect } from '../components/ui/native-select'
+import { Input } from '@wapo/ui/input'
+import { Button } from '@wapo/ui/button'
+import { Badge } from '@wapo/ui/badge'
+import { NativeSelect } from '@wapo/ui/native-select'
 import {
   Table,
   TableHeader,
@@ -23,7 +23,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '../components/ui/table'
+} from '@wapo/ui/table'
 import { TenantEditor } from '../components/tenant-editor'
 import { TenantActions } from '../components/tenant-actions'
 import { dateLabel } from '../lib/message-format'

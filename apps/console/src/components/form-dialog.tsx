@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
-import { cn } from '../lib/utils'
+import { cn } from '@wapo/ui/lib/utils'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from './ui/dialog'
+} from '@wapo/ui/dialog'
 
 export function FormDialog({
   title,

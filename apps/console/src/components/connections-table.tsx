@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { MessageCircle } from 'lucide-react'
 import type { Connection } from '@nubea-ecomm/wapo-sdk'
 import { useI18n } from '../app/i18n'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import { Panel, Status } from './ui'
 import { WhatsAppIcon } from './icons/whatsapp-icon'
 import {
@@ -13,7 +13,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from './ui/table'
+} from '@wapo/ui/table'
 import { connectionTypeKey } from './connection-display'
 
 export function ConnectionsTable({

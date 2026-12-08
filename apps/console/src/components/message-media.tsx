@@ -3,7 +3,7 @@ import { Download, FileText, LoaderCircle, Play } from 'lucide-react'
 import type { Message } from '@nubea-ecomm/wapo-sdk'
 import { useSession } from '../app/session-context'
 import { downloadChatMedia } from '../lib/chat-media'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import { ErrorNotice } from './ui'
 import { WhatsAppText } from './whatsapp-text'
 

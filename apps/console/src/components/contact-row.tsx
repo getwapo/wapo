@@ -3,8 +3,8 @@ import { CircleUserRound, Eye, Phone, Trash2 } from 'lucide-react'
 import { useI18n } from '../app/i18n'
 import { dateLabel } from '../lib/message-format'
 import { ConfirmButton } from './ui'
-import { Button } from './ui/button'
-import { TableCell, TableRow } from './ui/table'
+import { Button } from '@wapo/ui/button'
+import { TableCell, TableRow } from '@wapo/ui/table'
 
 export function ContactRow({
   contact,

@@ -4,10 +4,10 @@ import { useSession } from '../app/session-context'
 import { useAction } from '../hooks/use-api'
 import { FormDialog } from './form-dialog'
 import { Field, ErrorNotice } from './ui'
-import { Input } from './ui/input'
-import { Textarea } from './ui/textarea'
-import { NativeSelect } from './ui/native-select'
-import { Button } from './ui/button'
+import { Input } from '@wapo/ui/input'
+import { Textarea } from '@wapo/ui/textarea'
+import { NativeSelect } from '@wapo/ui/native-select'
+import { Button } from '@wapo/ui/button'
 
 export function TemplateEditor({
   connectionId,

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 
 export function CopyCode({
   value,

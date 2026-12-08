@@ -1,6 +1,6 @@
 import { ResourceActions } from '../components/resource-actions'
-import { Input } from '../components/ui/input'
-import { Button } from '../components/ui/button'
+import { Input } from '@wapo/ui/input'
+import { Button } from '@wapo/ui/button'
 import {
   Table,
   TableHeader,
@@ -8,7 +8,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '../components/ui/table'
+} from '@wapo/ui/table'
 import { useState } from 'react'
 import type { ApiKey, Page } from '@nubea-ecomm/wapo-sdk'
 import { Copy, KeyRound, Check } from 'lucide-react'

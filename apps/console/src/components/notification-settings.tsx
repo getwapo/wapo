@@ -6,7 +6,7 @@ import { permissions } from '../app/permissions'
 import { useI18n } from '../app/i18n'
 import { useSession } from '../app/session-context'
 import { useAction, useApi } from '../hooks/use-api'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import { ErrorNotice, Field, Loading, Panel } from './ui'
 import { RecipientInput } from './recipient-input'
 

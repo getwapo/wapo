@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Message, MessageReference } from '@nubea-ecomm/wapo-sdk'
-import { Button } from './ui/button'
+import { Button } from '@wapo/ui/button'
 import { ErrorNotice } from './ui'
 import { ChatLoader } from './chat-loader'
 import { ChatMessage } from './chat-message'

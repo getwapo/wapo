@@ -13,11 +13,11 @@ import {
   Collapsible,
   CollapsibleTrigger,
   CollapsibleContent,
-} from './ui/collapsible'
-import { Button } from './ui/button'
+} from '@wapo/ui/collapsible'
+import { Button } from '@wapo/ui/button'
 import { useI18n } from '../app/i18n'
-import { Separator } from './ui/separator'
-import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
+import { Separator } from '@wapo/ui/separator'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@wapo/ui/tooltip'
 
 export function WorkspaceNavigation({
   onNavigate,

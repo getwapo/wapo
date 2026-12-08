@@ -6,9 +6,9 @@ import { useSession } from '../app/session-context'
 import { permissions } from '../app/permissions'
 import { usePaged } from '../hooks/use-paged'
 import { Panel, Loading, Empty, ErrorNotice, LoadMore, Status } from './ui'
-import { Button } from './ui/button'
-import { Input } from './ui/input'
-import { NativeSelect } from './ui/native-select'
+import { Button } from '@wapo/ui/button'
+import { Input } from '@wapo/ui/input'
+import { NativeSelect } from '@wapo/ui/native-select'
 import {
   Table,
   TableHeader,
@@ -16,7 +16,7 @@ import {
   TableHead,
   TableCell,
   TableRow,
-} from './ui/table'
+} from '@wapo/ui/table'
 import { FormDialog } from './form-dialog'
 import { CopyCode } from './copy-code'
 import { TemplateEditor } from './template-editor'

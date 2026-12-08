@@ -7,8 +7,8 @@ import type {
   Customer,
   Page,
 } from '@nubea-ecomm/wapo-sdk'
-import { Input } from '../components/ui/input'
-import { Button } from '../components/ui/button'
+import { Input } from '@wapo/ui/input'
+import { Button } from '@wapo/ui/button'
 import { useSession } from '../app/session-context'
 import { usePaged } from '../hooks/use-paged'
 import { useApi } from '../hooks/use-api'

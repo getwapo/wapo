@@ -7,9 +7,13 @@ COPY apps/console/package.json apps/console/package.json
 COPY apps/server/package.json apps/server/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY packages/sdk/package.json packages/sdk/package.json
+COPY packages/tsconfig/package.json packages/tsconfig/package.json
+COPY packages/ui/package.json packages/ui/package.json
 COPY scripts/copy-docs-assets.mjs scripts/copy-docs-assets.mjs
 RUN bun install --frozen-lockfile
 COPY packages/sdk packages/sdk
+COPY packages/tsconfig packages/tsconfig
+COPY packages/ui packages/ui
 COPY apps/console apps/console
 RUN bun run --filter @nubea-ecomm/wapo-sdk build \
   && bun run --filter @wapo/console build

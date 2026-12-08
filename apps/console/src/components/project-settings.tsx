@@ -5,9 +5,9 @@ import { Building2, Upload, Save, Trash2 } from 'lucide-react'
 import { useSession } from '../app/session-context'
 import { useApi, useAction } from '../hooks/use-api'
 import { Panel, Field, ErrorNotice, Loading } from './ui'
-import { Input } from './ui/input'
-import { Button } from './ui/button'
-import { NativeSelect } from './ui/native-select'
+import { Input } from '@wapo/ui/input'
+import { Button } from '@wapo/ui/button'
+import { NativeSelect } from '@wapo/ui/native-select'
 import { ProjectBrandingPreview } from './project-branding-preview'
 
 export function ProjectSettings() {
