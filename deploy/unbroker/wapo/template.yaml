@@ -1,0 +1,72 @@
+name: Wapo
+tagline: Open-source WhatsApp messaging API with a multi-tenant console
+category: backend
+tags: [whatsapp, messaging, api, webhooks]
+maintainer: Wapo
+links:
+  website: https://getwapo.dev
+  source: https://github.com/getwapo/wapo
+  docs: https://github.com/getwapo/wapo/blob/main/docs/deployment.md
+
+# Only what the server needs to boot securely. SMTP and Meta credentials are
+# added later in the service's variables (see README).
+variables:
+  ADMIN_EMAIL:
+    description: Email of the first administrator. You sign in to the console with it.
+    pattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    patternMessage: 'must be an email address, like you@example.com'
+  ADMIN_PASSWORD:
+    description: Password of the first administrator, 12 to 72 characters. Use a long random one.
+    minLength: 12
+    maxLength: 72
+
+services:
+  db:
+    preset: postgres
+    # Messages, events and request logs grow with traffic.
+    volumeSizeGb: 5
+    resources:
+      memoryMiB: 512
+    env:
+      POSTGRES_DB: wapo
+
+  server:
+    name: Wapo API
+    image: ghcr.io/getwapo/wapo-server:0.1.0
+    port: 8080
+    public: true
+    # 200 only when PostgreSQL answers.
+    healthcheck: /readyz
+    # `all` runs the API and the background workers (webhook delivery, email,
+    # template sync, maintenance) in one container. The entrypoint migrates first.
+    startCommand: exec /usr/local/bin/docker-entrypoint.sh all
+    # Go API + workers, plus short-lived ffmpeg for voice notes.
+    resources:
+      memoryMiB: 512
+      cpuMillicores: 500
+    env:
+      DATABASE_URL: postgres://postgres:${{services.db.env.POSTGRES_PASSWORD}}@${{services.db.host}}:${{services.db.port}}/wapo?sslmode=disable
+      # The preset is reached over the project's private network without TLS.
+      DB_TLS_MODE: 'off'
+      # Alphanumeric passphrase of 64 characters, stretched with HKDF-SHA256.
+      # Never change it: stored Meta credentials become unreadable.
+      ENCRYPTION_KEY: ${{secret(64)}}
+      BOOTSTRAP_API_KEY: ${{secret(48)}}
+      ADMIN_EMAIL: ${{vars.ADMIN_EMAIL}}
+      ADMIN_PASSWORD: ${{vars.ADMIN_PASSWORD}}
+      PUBLIC_URL: ${{services.server.url}}
+      WEB_ORIGIN: ${{services.console.url}}
+      DB_MAX_CONNS: '20'
+      DB_MIN_CONNS: '2'
+
+  console:
+    name: Wapo Console
+    image: ghcr.io/getwapo/wapo-console:0.1.0
+    port: 8080
+    public: true
+    healthcheck: /healthz
+    resources:
+      memoryMiB: 384
+      cpuMillicores: 250
+    env:
+      WAPO_API_URL: ${{services.server.url}}

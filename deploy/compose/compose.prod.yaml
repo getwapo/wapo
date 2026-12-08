@@ -1,0 +1,104 @@
+# Wapo on one VPS: PostgreSQL 17, the server (API + workers), the console and
+# Caddy with automatic HTTPS for API_DOMAIN and CONSOLE_DOMAIN.
+#
+#   cd deploy/compose && ./install.sh
+#   docker compose -f compose.prod.yaml --env-file .env up -d
+#
+# Only Caddy publishes ports (80, 443/tcp, 443/udp). Point both domains' DNS at
+# this host before starting so Let's Encrypt can issue certificates.
+name: wapo
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs: ['/tmp:size=256m']
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: '5' }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wapo
+      POSTGRES_DB: wapo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: ['postgres-data:/var/lib/postgresql/data']
+    shm_size: 256m
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U wapo -d wapo']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  server:
+    <<: *hardening
+    image: ghcr.io/getwapo/wapo-server:${WAPO_VERSION:-latest}
+    # API and background workers in one process; the entrypoint migrates first.
+    # For more throughput, run `server` without a command plus a copy with command ["worker"].
+    command: ['all']
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://wapo:${POSTGRES_PASSWORD}@postgres:5432/wapo?sslmode=disable
+      # PostgreSQL is only reachable on the internal Compose network.
+      DB_TLS_MODE: 'off'
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
+      PUBLIC_URL: https://${API_DOMAIN:?set API_DOMAIN in .env}
+      WEB_ORIGIN: https://${CONSOLE_DOMAIN:?set CONSOLE_DOMAIN in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      BOOTSTRAP_API_KEY: ${BOOTSTRAP_API_KEY:-}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      META_APP_ID: ${META_APP_ID:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-}
+      META_EMBEDDED_SIGNUP_CONFIG_ID: ${META_EMBEDDED_SIGNUP_CONFIG_ID:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_ADDRESS: ${SMTP_FROM_ADDRESS:-}
+      SMTP_TLS: ${SMTP_TLS:-starttls}
+      DB_MAX_CONNS: ${DB_MAX_CONNS:-20}
+      DB_MIN_CONNS: ${DB_MIN_CONNS:-2}
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/readyz']
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 6
+
+  console:
+    <<: *hardening
+    image: ghcr.io/getwapo/wapo-console:${WAPO_VERSION:-latest}
+    environment:
+      WAPO_API_URL: https://${API_DOMAIN}
+      PORT: '8080'
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      server: { condition: service_healthy }
+      console: { condition: service_started }
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+      CONSOLE_DOMAIN: ${CONSOLE_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:-${ADMIN_EMAIL}}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

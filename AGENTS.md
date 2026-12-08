@@ -15,3 +15,6 @@ credential encryption, idempotency and durable event/outbox transactions.
 
 The visual reference is Mailcheap's light monochrome dashboard. Implement the
 style with original code; do not import its application source or branding.
+
+To deploy, upgrade or roll back Wapo, follow `skills/deploy-wapo/SKILL.md`; it drives the
+recipes in `deploy/` and never creates paid resources without explicit confirmation.

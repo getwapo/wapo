@@ -37,10 +37,11 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
     "test:console": "turbo run test --filter=@wapo/console",
-    "test": "turbo run build --filter=@nubea-ecomm/wapo-sdk && bun run test:sdk && bun run test:sdk-release && bun run test:console && bun run test:openapi && bun run test:migrations",
+    "test": "turbo run build --filter=@nubea-ecomm/wapo-sdk && bun run test:sdk && bun run test:sdk-release && bun run test:console && bun run test:openapi && bun run test:migrations && bun run test:deploy",
     "test:e2e": "playwright test",
     "test:landing": "playwright test --config playwright.landing.config.ts",
-    "postinstall": "node scripts/copy-docs-assets.mjs"
+    "postinstall": "node scripts/copy-docs-assets.mjs",
+    "test:deploy": "node --test scripts/check-deploy-env.test.mjs && node scripts/check-deploy-env.mjs"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",

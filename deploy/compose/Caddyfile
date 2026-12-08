@@ -1,0 +1,16 @@
+# Caddy obtains and renews certificates for both hostnames automatically.
+# Caddy 2.10+ (Go 1.24+) offers the hybrid post-quantum key exchange
+# X25519MLKEM768 by default.
+{
+	email {$ACME_EMAIL}
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy server:8080
+}
+
+{$CONSOLE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy console:8080
+}

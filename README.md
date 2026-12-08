@@ -54,6 +54,21 @@ Select an active tenant to manage its customers, channels, conversations, keys,
 webhooks and events. Suspending a tenant blocks API access but continues accepting
 provider webhooks to preserve incoming data.
 
+## Deploy
+
+The API (`ghcr.io/getwapo/wapo-server`) deploys on its own; the console
+(`ghcr.io/getwapo/wapo-console`) is an optional add-on configured at runtime with
+`WAPO_API_URL`. Ready-to-use recipes live in [`deploy/`](deploy) and are described in
+[Deployment](docs/deployment.md):
+
+- **Fly.io**: `deploy/fly/deploy.sh` (dry-run first with `--dry-run`).
+- **Unbroker Cloud**: one-click template in `deploy/unbroker/wapo`.
+- **Railway**: template definition in `deploy/railway/TEMPLATE.md`.
+- **VPS / Docker Compose + Caddy**: `deploy/compose/install.sh`.
+
+Coding agents (Claude Code, Codex and similar) can follow
+[`skills/deploy-wapo`](skills/deploy-wapo/SKILL.md).
+
 ## Included
 
 - Authboss-backed public signup, email verification, password recovery, account
@@ -237,8 +252,9 @@ CSS v4. Components live in `apps/console/src/components/ui`; add them using
 Recharts through the shadcn Chart component and load separately from the console.
 
 The login asks only for email and password. Set the initial administrator with
-`ADMIN_EMAIL` and `ADMIN_PASSWORD` in the server environment. Set `VITE_API_URL`
-for the public API address (restart Vite or rebuild the dashboard after changing it).
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` in the server environment. The console
+server reads `WAPO_API_URL` at runtime (default `http://localhost:8080`); restart it
+after changing the value, no rebuild needed.
 
 Sidebar navigation groups the main screens, Integraciones, Multitenant and
 Proyecto in one place. Sections collapse independently; `Cmd+K` / `Ctrl+K`
