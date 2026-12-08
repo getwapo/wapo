@@ -4,6 +4,10 @@ Read README.md, CONTRIBUTING.md and relevant docs before modifying a domain.
 Keep changes in this repository; external applications are compatibility references
 unless the user explicitly requests modifying them. Do not read or copy other projects' secrets.
 
+The repo is a bun + Turborepo monorepo: `apps/server` (Go API), `apps/console`
+(TanStack Start), `apps/web` (Astro landing) and shared `packages/` (`@wapo/ui`,
+`@wapo/tsconfig`, SDK, OpenAPI). Use bun, never npm/pnpm/yarn, for repo scripts.
+
 Use Go for the backend and PostgreSQL as the source of truth. Keep frontend
 screens/components, API endpoint concerns and connector code in focused files.
 Update OpenAPI and compatibility documentation alongside API changes.
