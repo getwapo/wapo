@@ -35,9 +35,9 @@ curl -X PATCH "$WAPO_URL/v1/connections/CONNECTION_ID/business-profile" \
   -H "X-API-Key: $WAPO_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "about": "Atendemos todos los días",
-    "description": "Soporte y ventas por WhatsApp",
-    "email": "soporte@example.com",
+    "about": "Open every day",
+    "description": "Support and sales on WhatsApp",
+    "email": "support@example.com",
     "vertical": "PROF_SERVICES",
     "websites": ["https://example.com"]
   }'
