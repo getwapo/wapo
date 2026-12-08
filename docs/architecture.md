@@ -6,7 +6,7 @@ deployments.
 The first release is a developer preview, not full hosted-platform feature parity.
 
 ```text
-React dashboard / public clients / TypeScript SDK
+Console (TanStack Start) / public clients / TypeScript SDK
                     |
                   Go HTTP
           +---------+----------+
@@ -25,6 +25,23 @@ React dashboard / public clients / TypeScript SDK
      signed delivery outbox -> application webhooks
      email notification outbox -> SMTP / Amazon SES SMTP
 ```
+
+## Repository and deployables
+
+The repository is a bun + Turborepo monorepo with three deployables that share no
+runtime dependency:
+
+- **API** (`apps/server`, image `wapo-server`): the Go binary above. It is fully usable
+  headless through API keys and the SDK.
+- **Console** (`apps/console`, image `wapo-console`): an optional add-on. TanStack Start
+  renders a client-side app (SSR off) from a small Nitro Node server that serves
+  `/runtime-config.js` with `WAPO_API_URL`, so one image works against any API without
+  rebuilding. Routes are path-based; legacy `/#/…` links redirect.
+- **Landing** (`apps/web`): static, multilingual Astro marketing and legal site. The API reference is served by the API itself at `/docs`.
+
+Shared code lives in `packages/` (`@wapo/ui`, `@wapo/tsconfig`, the SDK and the OpenAPI
+contract). Deployment recipes are in `deploy/` and described in
+[Deployment](deployment.md); lint and format tooling is in [Tooling](tooling.md).
 
 ## Product hierarchy
 

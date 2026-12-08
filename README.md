@@ -9,7 +9,8 @@
 </p>
 
 Open source messaging infrastructure with a public API, customer onboarding and a
-multi-tenant management console. Go + PostgreSQL + React/Vite + TypeScript.
+multi-tenant management console. Go + PostgreSQL API, React console on TanStack Start,
+in a bun + Turborepo monorepo.
 
 Developer preview. The repository is runnable and tested locally; it is not a
 complete hosted messaging-platform replacement or a deployed public cloud service.
@@ -37,7 +38,7 @@ bun run dev
 - OpenAPI: http://localhost:8080/openapi.json
 - Readiness: http://localhost:8080/readyz
 
-For a production-built local console instead of Vite, use
+For a production-built local console instead of the dev server, use
 `docker compose --profile dashboard up --build -d` and open the same port 5173.
 
 Sign in with ADMIN_EMAIL and ADMIN_PASSWORD. The first administrator is created
@@ -149,14 +150,22 @@ Assignment labels are plain text, not user memberships.
 
 ## Repository
 
+A bun workspace orchestrated by Turborepo (`turbo.json`). The API does not depend on
+any frontend; the console and landing are separate deployables.
+
 ```text
-apps/server/          Go API, workers, migrations and backend tests
-apps/console/             React management console, components and frontend tests
-packages/sdk/         Typed native/operator clients
+apps/server/          Go API, workers, migrations and backend tests (`wapo`, `wapo worker`, `wapo all`)
+apps/console/         Management console: TanStack Start on a Nitro Node server, reads WAPO_API_URL at runtime
+apps/web/             Public landing and legal pages (Astro, static)
+packages/ui/          @wapo/ui: shared shadcn/Radix primitives, theme and styles
+packages/tsconfig/    @wapo/tsconfig: shared TypeScript presets
+packages/sdk/         Typed native/operator clients (published to npm)
 packages/openapi/     Public API contract
-scripts/              Contract and specification validation
-tests/e2e/           Real-browser management workflow
-docs/                Architecture, Meta setup and upstream compatibility
+deploy/               Fly.io, Unbroker, Railway and Compose (VPS) recipes
+skills/deploy-wapo/   Deploy runbook for coding agents
+scripts/              Contract, deploy-env and specification validation
+tests/e2e/            Real-browser management workflow
+docs/                 Architecture, operations, deployment, tooling and Meta setup
 ```
 
 ## Checks
@@ -170,7 +179,7 @@ make lint-go             # Go formatting and logical whitespace checks.
 make test-go             # Unit tests; database integration tests skip without TEST_DATABASE_URL.
 make test-integration    # Requires the local Compose PostgreSQL service.
 bun run test:contract     # Requires built wapo-api image and local Compose PostgreSQL.
-bun run test:e2e         # Requires running API + local .env and full request logging; starts Vite automatically.
+bun run test:e2e         # Requires running API + local .env and full request logging; starts the console dev server automatically.
 ```
 
 Set `REQUEST_LOG_SAMPLE_RATE=1` and `LOGIN_RATE_LIMIT_PER_MINUTE=100` for the
