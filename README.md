@@ -45,7 +45,7 @@ Sign in with ADMIN_EMAIL and ADMIN_PASSWORD. The first administrator is created
 once at startup; later password changes happen in the Users screen. Other
 administrators are created from inside the console. API keys are generated from
 the API keys screen after selecting a tenant. The login asks for email and password.
-Sessions survive refresh in the current tab; “Recordarme” also retains the session
+Sessions survive refresh in the current tab; “Remember me” also retains the session
 across browser restarts. Sessions expire after 12 hours and are revoked on logout
 or password reset.
 No credentials are committed. Local `.env` is ignored by Git.
@@ -250,7 +250,7 @@ that do not exactly match `packages/sdk/package.json` or commits not contained i
 
 Console user sessions survive refresh in the same browser tab until their 12-hour
 expiry or logout. The tab stores the session token and selected tenant in
-`sessionStorage`, or `localStorage` when “Recordarme” is checked; passwords and
+`sessionStorage`, or `localStorage` when “Remember me” is checked; passwords and
 technical API keys are never persisted. The server still expires sessions after
 12 hours.
 
@@ -266,8 +266,8 @@ The login asks only for email and password. Set the initial administrator with
 server reads `WAPO_API_URL` at runtime (default `http://localhost:8080`); restart it
 after changing the value, no rebuild needed.
 
-Sidebar navigation groups the main screens, Integraciones, Multitenant and
-Proyecto in one place. Sections collapse independently; `Cmd+K` / `Ctrl+K`
+Sidebar navigation groups the main screens, Integrations, Multitenant and
+Project in one place. Sections collapse independently; `Cmd+K` / `Ctrl+K`
 opens screen search. On mobile, navigation opens in a Sheet.
 
 Administrators can permanently delete users (revoking their sessions) and tenants

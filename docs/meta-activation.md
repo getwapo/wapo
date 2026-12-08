@@ -25,13 +25,12 @@ The open-source license does not answer these questions or waive Meta requiremen
 
 1. Open [Meta for Developers → My Apps](https://developers.facebook.com/apps/).
 2. Choose **Create app**, select the WhatsApp messaging use case, and associate
-   the business portfolio you control. For an existing app, open **Use cases
-   (Casos de uso)** and customize WhatsApp.
-3. Open **App settings → Basic (Configuración de la aplicación → Información
-   básica)**. Copy App ID and reveal App Secret into the server environment only.
+   the business portfolio you control. For an existing app, open **Use cases**
+   and customize WhatsApp.
+3. Open **App settings → Basic**. Copy App ID and reveal App Secret into the server environment only.
 4. Complete the required icon, category, contact email, privacy policy URL and
    data-deletion instructions/URL. Use truthful, public pages for this installation.
-5. Open WhatsApp **API Setup (Configuración de la API)** to locate the WABA ID,
+5. Open WhatsApp **API Setup** to locate the WABA ID,
    Phone Number ID and available test credentials. A temporary test token can expire.
 
 These identifiers are different: App ID identifies the application; business
@@ -42,15 +41,15 @@ boundary and appears in its webhook callback.
 
 ## 3. Enroll when connecting customer businesses
 
-In the app, open **Use cases → WhatsApp → Customize → Quickstart (Inicio rápido)**.
-Look for **Become a Tech Provider (Hazte proveedor de tecnología)** and
-**Continue onboarding (Continuar incorporación)**. The observed flow offers
+In the app, open **Use cases → WhatsApp → Customize → Quickstart**.
+Look for **Become a Tech Provider** and
+**Continue onboarding**. The observed flow offers
 **Independent Tech Provider** and a route working with a Solution Partner. Choose
 the route matching your actual arrangement; independent onboarding does not mean
 you must first become a Solution Partner. The owner reviews and accepts Meta's
 provider terms.
 
-Continue to **Onboarding (Incorporación)**. Complete business verification for
+Continue to **Onboarding**. Complete business verification for
 the associated portfolio and inspect the App Review requirements. Verification,
 provider enrollment, permission approval and app publication are separate steps.
 
@@ -72,14 +71,14 @@ observed recovery, not a universal explanation for error 1007.
 
 ## 4. Create a WhatsApp signup configuration
 
-1. Open **Facebook Login for Business → Configurations (Configuraciones)**.
+1. Open **Facebook Login for Business → Configurations**.
 2. Create a WhatsApp Embedded Signup configuration. After enrollment, also check
-   **WhatsApp → Embedded Signup Builder (Creador de registro insertado)**.
+   **WhatsApp → Embedded Signup Builder**.
 3. Choose the WhatsApp assets/permissions and signup variation offered for your
    use case. Coexistence needs the Business App onboarding variation and an eligible
    number. A generic Facebook login configuration alone is insufficient.
 4. Save and copy Configuration ID into `META_EMBEDDED_SIGNUP_CONFIG_ID`.
-5. In **Facebook Login for Business → Settings (Ajustes)**, enable the JavaScript
+5. In **Facebook Login for Business → Settings**, enable the JavaScript
    SDK login option and add the HTTPS origin serving Wapo's `/setup` page to
    **Allowed Domains for the JavaScript SDK**.
 6. In **App settings → Basic → App Domains**, add that hostname without scheme
@@ -151,16 +150,16 @@ than repeatedly running signup.
 
 ## 7. Prepare and submit App Review
 
-Open **Review → App Review (Revisión → Revisión de la aplicación)** or choose
+Open **Review → App Review** or choose
 **Edit App Review** in provider onboarding. Inspect the actual submission list:
 an onboarding card saying “In review” does not prove submission if the detail says
-**Not submitted (Sin enviar)**.
+**Not submitted**.
 
 Complete the review sections:
 
 1. **Verification:** confirm the portfolio's required verification is approved.
 2. **App configuration:** complete required basic settings and public policy pages.
-3. **Allowed usage (Uso permitido):** explain `whatsapp_business_messaging` for
+3. **Allowed usage:** explain `whatsapp_business_messaging` for
    sending/receiving business conversations and `whatsapp_business_management` for
    authorized account assets, numbers, templates and webhook subscriptions. Review
    `public_profile` and any other permission actually requested by your configuration.
@@ -173,7 +172,7 @@ Complete the review sections:
 5. Make the required successful API test calls. The observed form required at
    least one call for each WhatsApp permission and warned that recognition may
    take up to 24 hours. Follow the counters shown for your app.
-6. **Data handling (Gestión de datos):** identify actual service providers with
+6. **Data handling:** identify actual service providers with
    access, the responsible person/entity and country. Answer the questions about
    government requests over the last 12 months and implemented handling policies
    truthfully. Do not select safeguards merely because you plan to add them.
@@ -182,7 +181,7 @@ Complete the review sections:
    access it without your local machine, expiring tunnel or personal session.
 8. Save the draft, review the declarations, then submit when every requirement is
    satisfied. Check the submission status and any follow-up requests. Complete
-   **Publish (Publicar)** requirements before inviting external customers.
+   **Publish** requirements before inviting external customers.
 
 Open-source wording to adapt: “Wapo is open-source messaging software. This Meta
 app is operated by [entity] for [its own account / businesses using this hosted
